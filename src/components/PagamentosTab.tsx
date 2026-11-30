@@ -75,6 +75,7 @@ interface FaturaPendente {
   variacao: string;
   valor: number;
   valorPago: number;
+  valorDescontoCredito?: number;
   restante: number;
   data: string;
   isVenda?: boolean;
@@ -110,54 +111,6 @@ const PagamentosTab = ({ agendamentos, getClientName, onUpdate, onEdit, clientes
   const [sortField, setSortField] = useState<SortField>("data");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [wppLoadingKey, setWppLoadingKey] = useState<string | null>(null);
-
-  const handleEnviarCobrancaWpp = async (group: ClienteGroup) => {
-    // Busca o whatsapp do cliente pelo userId
-    const clienteData = clientes.find(c => c.id === group.userId);
-    const numero = clienteData?.whatsapp?.replace(/\D/g, "") || "";
-    if (!numero || numero.length < 10) {
-      toast.error("Cliente não tem WhatsApp cadastrado");
-      return;
-    }
-
-    const pendentes = group.faturas.filter(
-      f => f.fatura_tipo === "pendente" && !["cancelado", "falta"].includes(f.status)
-    );
-    if (pendentes.length === 0) {
-      toast.error("Nenhuma fatura pendente para este cliente");
-      return;
-    }
-
-    const totalOriginal = group.totalPendente + group.totalPago;
-    const linhasFaturas = pendentes
-      .map(f => `  • ${f.servico}${f.variacao ? ` · ${f.variacao}` : ""} — ${formatCurrency(Number(f.valor_fatura))}  (${formatDate(f.data_fatura)})`)
-      .join("\n");
-
-    const mensagem =
-`Olá, ${group.clienteNome}! 👋
-
-Passando para informar sobre sua fatura no *Estúdio Dyoli Godim*:
-
-💰 *Valor total:* ${formatCurrency(totalOriginal)}
-✅ *Valor já pago:* ${formatCurrency(group.totalPago)}
-⚠️ *Saldo pendente:* ${formatCurrency(group.totalPendente)}
-
-📋 *Faturas em aberto:*
-${linhasFaturas}
-
-Qualquer dúvida, estamos à disposição! 🙏`;
-
-    setWppLoadingKey(group.key);
-    try {
-      const result = await sendWhatsAppViaApi(numero, mensagem);
-      if (!result.ok) throw new Error(result.error || "Erro ao enviar");
-      toast.success(`✅ Cobrança enviada para ${group.clienteNome} via WhatsApp!`);
-    } catch (err: any) {
-      toast.error(err.message || "Erro ao enviar WhatsApp");
-    } finally {
-      setWppLoadingKey(null);
-    }
-  };
   const [dateFilter, setDateFilter] = useState<string>(() => {
     const now = new Date();
     return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().split("T")[0];
@@ -215,7 +168,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
           // Busca dados frescos do agendamento para recalcular com segurança
           const { data: freshAg, error: eFetch } = await supabase
             .from("agendamentos")
-            .select("valor, valor_pago")
+            .select("valor, valor_pago, valor_desconto_credito")
             .eq("id", ag.id)
             .single();
 
@@ -223,7 +176,8 @@ Qualquer dúvida, estamos à disposição! 🙏`;
 
           const currentPaid = Number(freshAg?.valor_pago ?? ag.valor_pago ?? 0);
           const novoValorPago = Math.max(0, currentPaid - Number(ag.valor_fatura));
-          const novoStatus = novoValorPago < Number(freshAg?.valor ?? ag.valor) ? "confirmado" : "concluido";
+          const totalAbatido = novoValorPago + Number(freshAg?.valor_desconto_credito ?? ag.valor_desconto_credito ?? 0);
+          const novoStatus = totalAbatido < Number(freshAg?.valor ?? ag.valor) ? "confirmado" : "concluido";
 
           const { error: e2 } = await supabase
             .from("agendamentos")
@@ -231,8 +185,12 @@ Qualquer dúvida, estamos à disposição! 🙏`;
             .eq("id", ag.id);
           if (e2) throw e2;
 
+          setLocalAgendamentos(prev => prev.map(a =>
+            a.id === ag.id ? { ...a, valor_pago: novoValorPago, status: novoStatus } : a
+          ));
+          setHistorico(prev => prev.filter(h => h.id !== histId));
+
           toast.success("Pagamento revertido com sucesso.");
-          setHistorico([]);
           setRefetchKey(k => k + 1);
           if (onUpdate) onUpdate();
         } catch (error: any) {
@@ -263,6 +221,11 @@ Qualquer dúvida, estamos à disposição! 🙏`;
           }
           const { error } = await supabase.from(tableType as any).delete().eq("id", id);
           if (error) throw error;
+
+          if (tableType === "agendamentos") setLocalAgendamentos(prev => prev.filter(a => a.id !== id));
+          else if (tableType === "vendas") setVendas(prev => prev.filter(v => v.id !== id));
+          else if (tableType === "despesas") setDespesas(prev => prev.filter(d => d.id !== id));
+
           toast.success("Transação excluída com sucesso.");
           if (onUpdate) onUpdate();
           else window.location.reload();
@@ -362,50 +325,76 @@ Qualquer dúvida, estamos à disposição! 🙏`;
         else { setHasMoreVendas(false); setVendas(vd); }
       } else { setVendas([]); }
 
-      let currentAgendamentos = agendamentos || [];
-      if (debouncedSearch.trim()) {
-        const term = `%${debouncedSearch.trim()}%`;
-        const { data: matchedAgs } = await supabase
-          .from("agendamentos")
-          .select("*")
-          .neq("status", "aguardando_pagamento")
-          .or(`cliente_nome.ilike.${term},servico.ilike.${term},id.ilike.${term},forma_pagamento.ilike.${term}`)
-          .order("data_agendamento", { ascending: false })
-          .limit(200);
-        if (matchedAgs) currentAgendamentos = matchedAgs as any[];
-      }
-
-      if (isCancelled) return;
-
-      const seenIds = new Set<string>();
-      currentAgendamentos = currentAgendamentos.filter(a => {
-        if (seenIds.has(a.id)) return false;
-        seenIds.add(a.id);
-        return true;
-      });
-
       // Busca o histórico diretamente com limite ordenado por created_at (usa índice idx_pagamento_historico_created_at_desc)
       // Substitui as rajadas de N requisições paralelas concorrentes por uma única consulta leve
-      const { data: histData } = await supabase
-        .from("pagamento_historico")
-        .select("id,agendamento_id,valor_delta,acao,observacao,created_at")
-        .order("created_at", { ascending: false })
-        .limit(500);
+      let matchedAgsPromise: Promise<any[] | null> = Promise.resolve(null);
+      if (debouncedSearch.trim()) {
+        const term = `%${debouncedSearch.trim()}%`;
+        const searchLower = debouncedSearch.trim().toLowerCase();
+        const matchingUserIds = clientes
+          .filter(c => (c.nome || "").toLowerCase().includes(searchLower) || (c.whatsapp || "").includes(searchLower))
+          .map(c => c.id)
+          .slice(0, 50);
+        const orFilter = matchingUserIds.length > 0
+          ? `cliente_nome.ilike.${term},servico.ilike.${term},id.ilike.${term},forma_pagamento.ilike.${term},user_id.in.(${matchingUserIds.join(",")})`
+          : `cliente_nome.ilike.${term},servico.ilike.${term},id.ilike.${term},forma_pagamento.ilike.${term}`;
+
+        matchedAgsPromise = Promise.resolve(
+          supabase
+            .from("agendamentos")
+            .select("*")
+            .neq("status", "aguardando_pagamento")
+            .or(orFilter)
+            .order("data_agendamento", { ascending: false })
+            .limit(200)
+            .then(({ data }) => (data as any[]) || null)
+        );
+      }
+
+      const [matchedAgs, histRes] = await Promise.all([
+        matchedAgsPromise,
+        supabase
+          .from("pagamento_historico")
+          .select("id,agendamento_id,valor_delta,acao,observacao,created_at")
+          .order("created_at", { ascending: false })
+          .limit(500),
+      ]);
 
       if (isCancelled) return;
 
-      setHistorico(histData || []);
-      setLocalAgendamentos(currentAgendamentos);
+      if (histRes.data) {
+        setHistorico(histRes.data);
+      }
+
+      // Só sobrescreve localAgendamentos quando veio busca remota fresca no banco;
+      // caso contrário, preserva o estado otimista até a prop `agendamentos` atualizar.
+      if (debouncedSearch.trim() && matchedAgs) {
+        const seenIds = new Set<string>();
+        setLocalAgendamentos(
+          matchedAgs.filter(a => {
+            if (seenIds.has(a.id)) return false;
+            seenIds.add(a.id);
+            return true;
+          })
+        );
+      }
     };
 
     fetchHistoricoEDespesas();
     return () => { isCancelled = true; };
   }, [debouncedSearch, despesasLimit, vendasLimit, refetchKey]);
 
-  // Sincroniza localAgendamentos instantaneamente quando o Admin atualizar agendamentos via Realtime
+  // Sincroniza localAgendamentos instantaneamente quando o Admin atualizar agendamentos via Realtime ou loadData
   useEffect(() => {
     if (!debouncedSearch.trim() && agendamentos && agendamentos.length > 0) {
-      setLocalAgendamentos(agendamentos);
+      const seenIds = new Set<string>();
+      setLocalAgendamentos(
+        agendamentos.filter(a => {
+          if (seenIds.has(a.id)) return false;
+          seenIds.add(a.id);
+          return true;
+        })
+      );
     }
   }, [agendamentos, debouncedSearch]);
 
@@ -529,6 +518,63 @@ Qualquer dúvida, estamos à disposição! 🙏`;
     return list;
   }, [localAgendamentos, historico, despesas, vendas]);
 
+  const handleEnviarCobrancaWpp = async (group: ClienteGroup) => {
+    // Busca o whatsapp do cliente pelo userId
+    const clienteData = clientes.find(c => c.id === group.userId);
+    const numero = clienteData?.whatsapp?.replace(/\D/g, "") || "";
+    if (!numero || numero.length < 10) {
+      toast.error("Cliente não tem WhatsApp cadastrado");
+      return;
+    }
+
+    const sourceFaturas = faturas.filter(
+      f => !f._is_saida && `${f.user_id}|${f.cliente_nome || ""}` === group.key
+    );
+    const baseFaturas = sourceFaturas.length > 0 ? sourceFaturas : group.faturas;
+
+    const pendentes = baseFaturas.filter(
+      f => f.fatura_tipo === "pendente" && !["cancelado", "falta"].includes(f.status)
+    );
+    if (pendentes.length === 0) {
+      toast.error("Nenhuma fatura pendente para este cliente");
+      return;
+    }
+
+    const totalPendenteAtual = pendentes.reduce((s, f) => s + Number(f.valor_fatura), 0);
+    const totalPagoAtual = baseFaturas
+      .filter(f => f.fatura_tipo === "pagamento" && !f.is_extra)
+      .reduce((s, f) => s + Number(f.valor_fatura), 0);
+    const totalOriginal = totalPendenteAtual + totalPagoAtual;
+    const linhasFaturas = pendentes
+      .map(f => `  • ${f.servico}${f.variacao ? ` · ${f.variacao}` : ""} — ${formatCurrency(Number(f.valor_fatura))}  (${formatDate(f.data_fatura)})`)
+      .join("\n");
+
+    const mensagem =
+`Olá, ${group.clienteNome}! 👋
+
+Passando para informar sobre sua fatura no *Estúdio Dyoli Godim*:
+
+💰 *Valor total:* ${formatCurrency(totalOriginal)}
+✅ *Valor já pago:* ${formatCurrency(totalPagoAtual)}
+⚠️ *Saldo pendente:* ${formatCurrency(totalPendenteAtual)}
+
+📋 *Faturas em aberto:*
+${linhasFaturas}
+
+Qualquer dúvida, estamos à disposição! 🙏`;
+
+    setWppLoadingKey(group.key);
+    try {
+      const result = await sendWhatsAppViaApi(numero, mensagem);
+      if (!result.ok) throw new Error(result.error || "Erro ao enviar");
+      toast.success(`✅ Cobrança enviada para ${group.clienteNome} via WhatsApp!`);
+    } catch (err: any) {
+      toast.error(err.message || "Erro ao enviar WhatsApp");
+    } finally {
+      setWppLoadingKey(null);
+    }
+  };
+
   const dateFilteredFaturas = useMemo(() => {
     if (!dateFilter) return faturas;
     return faturas.filter(a => a.data_fatura === dateFilter);
@@ -608,6 +654,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
             id: f.id, servico: f.servico, variacao: f.variacao || "",
             valor: Number(f.valor ?? f.valor_fatura ?? 0),
             valorPago: Number(f.valor_pago || 0) + Number(f.valor_desconto_credito || 0),
+            valorDescontoCredito: Number(f.valor_desconto_credito || 0),
             restante: Number(f.valor_fatura), data: f.data_fatura,
             isVenda: !!f._is_venda,
             userId: f.user_id,
@@ -735,56 +782,78 @@ Qualquer dúvida, estamos à disposição! 🙏`;
       const statusFromValor = (pago: number, total: number) =>
         pago <= 0 ? "nao_pago" : pago >= total ? "quitado" : "quitado_parcial";
 
+      const applyPaymentToFatura = async (fatura: FaturaPendente, valorPagar: number) => {
+        const descontoCredito = Number(fatura.valorDescontoCredito || 0);
+        const novoTotalAbatido = fatura.valorPago + valorPagar;
+        const novoValorPagoDb = Math.max(0, novoTotalAbatido - descontoCredito);
+        const quitada = novoTotalAbatido >= fatura.valor - 0.01;
+        const nowIso = new Date().toISOString();
+
+        if (fatura.isVenda) {
+          const { error: errV } = await supabase.from("vendas").update({
+            valor_pago: novoValorPagoDb,
+            pago: quitada,
+            forma_pagamento: payForma,
+            paid_at: nowIso,
+          }).eq("id", fatura.id);
+          if (errV) throw errV;
+
+          setVendas(prev => prev.map(v =>
+            v.id === fatura.id ? { ...v, valor_pago: novoValorPagoDb, pago: quitada, forma_pagamento: payForma, paid_at: nowIso } : v
+          ));
+          return;
+        }
+
+        const novoStatus = quitada ? "concluido" : undefined;
+        const updateData: any = {
+          valor_pago: novoValorPagoDb,
+          forma_pagamento: payForma,
+          paid_at: nowIso,
+        };
+        if (novoStatus) updateData.status = novoStatus;
+
+        const { error: err1 } = await supabase.from("agendamentos").update(updateData).eq("id", fatura.id);
+        if (err1) throw err1;
+
+        // Atualiza local imediatamente para UI e botão Cobrar refletirem o novo saldo
+        setLocalAgendamentos(prev => prev.map(a =>
+          a.id === fatura.id
+            ? { ...a, valor_pago: novoValorPagoDb, forma_pagamento: payForma, paid_at: nowIso, ...(novoStatus ? { status: novoStatus } : {}) }
+            : a
+        ));
+
+        // Histórico: tenta inserir mas não bloqueia se falhar
+        const { data: insertedHist, error: err2 } = await supabase
+          .from("pagamento_historico")
+          .insert({
+            agendamento_id: fatura.id,
+            status_anterior: statusFromValor(fatura.valorPago, fatura.valor),
+            status_novo: statusFromValor(novoTotalAbatido, fatura.valor),
+            valor_anterior: fatura.valorPago,
+            valor_novo: novoTotalAbatido,
+            valor_delta: valorPagar,
+            total: fatura.valor,
+            acao: "registro",
+            autor_id: autorId,
+            autor_nome: autorNome,
+            observacao: payObs || "",
+          })
+          .select("id,agendamento_id,valor_delta,acao,observacao,created_at")
+          .single();
+        if (err2) {
+          console.warn("[pagamento_historico] insert failed:", err2.message);
+        } else if (insertedHist) {
+          setHistorico(prev => [insertedHist, ...prev.filter(h => h.id !== insertedHist.id)]);
+        }
+      };
+
       if (payMode === "especifica") {
         const faturasSelecionadas = smartPayModal.pendentes.filter(p => paySelectedIds.includes(p.id));
         if (faturasSelecionadas.length === 0) { toast.error("Faturas não encontradas"); setPayLoading(false); return; }
         let totalPago = 0;
         for (const fatura of faturasSelecionadas) {
           const valorPagar = Math.min(valor / faturasSelecionadas.length, fatura.restante);
-          const novoValorPago = fatura.valorPago + valorPagar;
-          const quitada = novoValorPago >= fatura.valor - 0.01;
-
-          if (fatura.isVenda) {
-            const { error: errV } = await supabase.from("vendas").update({
-              valor_pago: novoValorPago,
-              pago: quitada,
-              forma_pagamento: payForma,
-              paid_at: new Date().toISOString(),
-            }).eq("id", fatura.id);
-            if (errV) throw errV;
-
-            setVendas(prev => prev.map(v =>
-              v.id === fatura.id ? { ...v, valor_pago: novoValorPago, pago: quitada, forma_pagamento: payForma } : v
-            ));
-          } else {
-            const novoStatus = quitada ? "concluido" : undefined;
-            const updateData: any = {
-              valor_pago: novoValorPago,
-              forma_pagamento: payForma,
-              paid_at: new Date().toISOString(),
-            };
-            if (novoStatus) updateData.status = novoStatus;
-
-            const { error: err1 } = await supabase.from("agendamentos").update(updateData).eq("id", fatura.id);
-            if (err1) throw err1;
-
-            // Atualiza local imediatamente para UI refletir
-            setLocalAgendamentos(prev => prev.map(a =>
-              a.id === fatura.id ? { ...a, valor_pago: novoValorPago, forma_pagamento: payForma, ...(novoStatus ? { status: novoStatus } : {}) } : a
-            ));
-
-            // Histórico: tenta inserir mas não bloqueia se falhar
-            const { error: err2 } = await supabase.from("pagamento_historico").insert({
-              agendamento_id: fatura.id,
-              status_anterior: statusFromValor(fatura.valorPago, fatura.valor),
-              status_novo: statusFromValor(novoValorPago, fatura.valor),
-              valor_anterior: fatura.valorPago, valor_novo: novoValorPago,
-              valor_delta: valorPagar, total: fatura.valor, acao: "registro",
-              autor_id: autorId, autor_nome: autorNome, observacao: payObs || "",
-            });
-            if (err2) console.warn("[pagamento_historico] insert failed:", err2.message);
-          }
-
+          await applyPaymentToFatura(fatura, valorPagar);
           totalPago += valorPagar;
         }
         toast.success(`✅ ${formatCurrency(totalPago)} registrado em ${faturasSelecionadas.length} fatura(s)`);
@@ -798,50 +867,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
         for (const fatura of pendentes) {
           if (saldo <= 0.01) break;
           const aPagar = Math.min(saldo, fatura.restante);
-          const novoValorPago = fatura.valorPago + aPagar;
-          const quitada = novoValorPago >= fatura.valor - 0.01;
-
-          if (fatura.isVenda) {
-            const { error: errV } = await supabase.from("vendas").update({
-              valor_pago: novoValorPago,
-              pago: quitada,
-              forma_pagamento: payForma,
-              paid_at: new Date().toISOString(),
-            }).eq("id", fatura.id);
-            if (errV) throw errV;
-
-            setVendas(prev => prev.map(v =>
-              v.id === fatura.id ? { ...v, valor_pago: novoValorPago, pago: quitada, forma_pagamento: payForma } : v
-            ));
-          } else {
-            const novoStatus = quitada ? "concluido" : undefined;
-            const updateData: any = {
-              valor_pago: novoValorPago,
-              forma_pagamento: payForma,
-              paid_at: new Date().toISOString(),
-            };
-            if (novoStatus) updateData.status = novoStatus;
-
-            const { error: err1 } = await supabase.from("agendamentos").update(updateData).eq("id", fatura.id);
-            if (err1) throw err1;
-
-            // Atualiza local imediatamente para UI refletir
-            setLocalAgendamentos(prev => prev.map(a =>
-              a.id === fatura.id ? { ...a, valor_pago: novoValorPago, forma_pagamento: payForma, ...(novoStatus ? { status: novoStatus } : {}) } : a
-            ));
-
-            // Histórico: tenta inserir mas não bloqueia se falhar
-            const { error: err2 } = await supabase.from("pagamento_historico").insert({
-              agendamento_id: fatura.id,
-              status_anterior: statusFromValor(fatura.valorPago, fatura.valor),
-              status_novo: statusFromValor(novoValorPago, fatura.valor),
-              valor_anterior: fatura.valorPago, valor_novo: novoValorPago,
-              valor_delta: aPagar, total: fatura.valor, acao: "registro",
-              autor_id: autorId, autor_nome: autorNome, observacao: payObs || "",
-            });
-            if (err2) console.warn("[pagamento_historico] insert failed:", err2.message);
-          }
-
+          await applyPaymentToFatura(fatura, aPagar);
           saldo -= aPagar;
           totalAbatido += aPagar;
           count++;
@@ -856,8 +882,6 @@ Qualquer dúvida, estamos à disposição! 🙏`;
 
       setSmartPayModal(null);
       setPayValor(""); setPayForma("pix"); setPayObs(""); setPaySelectedIds([]);
-      // Força refetch local fresco do banco (sem depender do ciclo do pai)
-      setHistorico([]);
       setRefetchKey(k => k + 1);
       if (onUpdate) onUpdate();
     } catch (err: any) {
@@ -1207,6 +1231,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                             variacao: f.variacao || "",
                             valor: Number(f.valor ?? f.valor_fatura ?? 0),
                             valorPago: Number(f.valor_pago || 0) + Number(f.valor_desconto_credito || 0),
+                            valorDescontoCredito: Number(f.valor_desconto_credito || 0),
                             restante: Number(f.valor_fatura),
                             data: f.data_fatura,
                             isVenda: !!f._is_venda,
