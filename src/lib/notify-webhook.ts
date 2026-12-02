@@ -327,3 +327,34 @@ export const notifyAgendamentoConfirmadoById = async (
 ): Promise<NotifyResult> => {
   return await notifyLembreteById(agendamentoId, "confirmacao", options);
 };
+
+/**
+ * Determina se a confirmação/lembrete deve ser reenviada ao salvar edição de agendamento.
+ * Reenvia quando data ou horário mudam em agendamentos ativos (ou remarcados para hoje/futuro).
+ */
+export function shouldResendConfirmationOnScheduleChange(params: {
+  previousDate: string;
+  previousTime: string;
+  newDate: string;
+  newTime: string;
+  status?: string | null;
+  todayDateKey: string;
+  enabled?: boolean;
+}): boolean {
+  if (params.enabled === false) return false;
+  const prevDate = (params.previousDate || "").trim();
+  const nextDate = (params.newDate || "").trim();
+  const prevTime = (params.previousTime || "").trim().slice(0, 5);
+  const nextTime = (params.newTime || "").trim().slice(0, 5);
+  const scheduleChanged = prevDate !== nextDate || prevTime !== nextTime;
+  if (!scheduleChanged) return false;
+
+  const st = (params.status || "").toLowerCase();
+  if (st === "cancelado" || st === "falta" || st === "aguardando_pagamento") {
+    return false;
+  }
+  if (st === "concluido" && nextDate < params.todayDateKey) {
+    return false;
+  }
+  return true;
+}

@@ -3,7 +3,7 @@ import { parseCurrencyStr, safeParseLocalStorageSet } from "@/lib/utils";
 import { motion, useAnimation } from "framer-motion";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { notifyAgendamentoConfirmadoById, notifyLembreteById, normalizeWhatsappNumber } from "@/lib/notify-webhook";
+import { notifyAgendamentoConfirmadoById, notifyLembreteById, normalizeWhatsappNumber, shouldResendConfirmationOnScheduleChange } from "@/lib/notify-webhook";
 import { sendPush } from "@/lib/push-notify";
 import {
   BarChart3, Calendar, Users, Clock, Settings, LogOut, Search,
@@ -657,6 +657,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
   const [editAgValorPago, setEditAgValorPago] = useState<string | number>(0);
   const [editAgDuracao, setEditAgDuracao] = useState(60);
   const [editAgFormaPagamento, setEditAgFormaPagamento] = useState("");
+  const [editAgReenviarWpp, setEditAgReenviarWpp] = useState(true);
   const [editAgSaving, setEditAgSaving] = useState(false);
 
   const openEditAgendamento = (ag: Agendamento & { _faturaId?: string, valor_fatura?: number }) => {
@@ -669,6 +670,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
     setEditAgValorPago(Number(ag.valor_pago || 0));
     setEditAgDuracao(ag.duracao_minutos || 60);
     setEditAgFormaPagamento((ag.forma_pagamento && ag.forma_pagamento.includes("|")) ? "" : (ag.forma_pagamento || ""));
+    setEditAgReenviarWpp(true);
     setShowEditAgendamento(true);
     setDetalheAgendamento(null);
   };
@@ -778,8 +780,41 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
         duracao_minutos: editAgDuracao,
         forma_pagamento: newForma
       } : a));
+
+      const shouldNotifyNewSchedule = shouldResendConfirmationOnScheduleChange({
+        previousDate: editingAg.data_agendamento,
+        previousTime: editingAg.horario,
+        newDate: editAgData,
+        newTime: editAgHorario,
+        status: editingAg.status,
+        todayDateKey: getDateKey(new Date()),
+        enabled: editAgReenviarWpp,
+      });
+
       toast.success("Agendamento atualizado!");
       setShowEditAgendamento(false);
+
+      if (shouldNotifyNewSchedule) {
+        void notifyAgendamentoConfirmadoById(editingAg.id).then((res) => {
+          if (!res) return;
+          if (res.ok) {
+            toast.success("Nova data enviada para a cliente via WhatsApp!");
+          } else if (res.reason === "NO_NUMBER") {
+            toast.info("Agendamento atualizado (cliente sem WhatsApp cadastrado para reenviar).");
+          } else if (!res.skipped) {
+            toast.error(`Agendamento atualizado, mas o WhatsApp via API falhou: ${res.error || "use o botão nos detalhes do agendamento"}`);
+          }
+        });
+        if (editingAg.user_id) {
+          void sendPush({
+            role: "cliente",
+            user_id: editingAg.user_id,
+            title: "📅 Horário atualizado!",
+            message: `Seu atendimento (${editAgServico}) foi reagendado para ${editAgData.split("-").reverse().join("/")} às ${editAgHorario}.`,
+            url: "/",
+          }).catch(() => {});
+        }
+      }
     } catch (e: any) {
       toast.error("Erro ao atualizar agendamento");
     } finally {
@@ -2443,6 +2478,27 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                         </select>
                       </div>
                     </div>
+                    {editingAg &&
+                      shouldResendConfirmationOnScheduleChange({
+                        previousDate: editingAg.data_agendamento,
+                        previousTime: editingAg.horario,
+                        newDate: editAgData,
+                        newTime: editAgHorario,
+                        status: editingAg.status,
+                        todayDateKey: getDateKey(new Date()),
+                      }) && (
+                      <label className="flex items-start gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] px-3 py-2.5 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={editAgReenviarWpp}
+                          onChange={(e) => setEditAgReenviarWpp(e.target.checked)}
+                          className="mt-0.5 h-4 w-4 rounded border-emerald-500/50 accent-emerald-500 shrink-0"
+                        />
+                        <span className="font-body text-[12px] text-emerald-200/90 leading-snug">
+                          Reenviar confirmação/lembrete no WhatsApp com a nova data e horário ao salvar
+                        </span>
+                      </label>
+                    )}
                   </div>
                   <div className="flex items-center gap-3 mt-6">
                     <button

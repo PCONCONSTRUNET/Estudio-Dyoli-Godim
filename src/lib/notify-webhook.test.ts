@@ -3,6 +3,7 @@ import {
   normalizeWhatsappNumber,
   notifyAgendamentoConfirmadoById,
   sendWhatsAppViaApi,
+  shouldResendConfirmationOnScheduleChange,
 } from "./notify-webhook";
 
 const { invokeMock, fromMock } = vi.hoisted(() => ({
@@ -160,5 +161,97 @@ describe("notifyAgendamentoConfirmadoById", () => {
     expect(res.ok).toBe(false);
     expect(res.reason).toBe("NO_NUMBER");
     expect(fromMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("shouldResendConfirmationOnScheduleChange", () => {
+  it("retorna true quando data ou horário mudam em agendamento confirmado", () => {
+    expect(
+      shouldResendConfirmationOnScheduleChange({
+        previousDate: "2026-12-04",
+        previousTime: "15:30:00",
+        newDate: "2026-12-05",
+        newTime: "15:30",
+        status: "confirmado",
+        todayDateKey: "2026-12-02",
+        enabled: true,
+      })
+    ).toBe(true);
+
+    expect(
+      shouldResendConfirmationOnScheduleChange({
+        previousDate: "2026-12-04",
+        previousTime: "15:30",
+        newDate: "2026-12-04",
+        newTime: "16:00",
+        status: "confirmado",
+        todayDateKey: "2026-12-02",
+        enabled: true,
+      })
+    ).toBe(true);
+  });
+
+  it("retorna false quando só alterou valor/pagamento ou tem :00 equivalente no horário", () => {
+    expect(
+      shouldResendConfirmationOnScheduleChange({
+        previousDate: "2026-12-04",
+        previousTime: "15:30:00",
+        newDate: "2026-12-04",
+        newTime: "15:30",
+        status: "confirmado",
+        todayDateKey: "2026-12-02",
+        enabled: true,
+      })
+    ).toBe(false);
+  });
+
+  it("respeita checkbox desmarcado, status cancelado/falta e concluido no passado", () => {
+    expect(
+      shouldResendConfirmationOnScheduleChange({
+        previousDate: "2026-12-04",
+        previousTime: "15:30",
+        newDate: "2026-12-05",
+        newTime: "15:30",
+        status: "confirmado",
+        todayDateKey: "2026-12-02",
+        enabled: false,
+      })
+    ).toBe(false);
+
+    expect(
+      shouldResendConfirmationOnScheduleChange({
+        previousDate: "2026-12-04",
+        previousTime: "15:30",
+        newDate: "2026-12-05",
+        newTime: "15:30",
+        status: "cancelado",
+        todayDateKey: "2026-12-02",
+        enabled: true,
+      })
+    ).toBe(false);
+
+    expect(
+      shouldResendConfirmationOnScheduleChange({
+        previousDate: "2026-11-30",
+        previousTime: "15:30",
+        newDate: "2026-12-01",
+        newTime: "15:30",
+        status: "concluido",
+        todayDateKey: "2026-12-02",
+        enabled: true,
+      })
+    ).toBe(false);
+
+    expect(
+      shouldResendConfirmationOnScheduleChange({
+        previousDate: "2026-12-01",
+        previousTime: "15:30",
+        newDate: "2026-12-10",
+        newTime: "15:30",
+        status: "concluido",
+        todayDateKey: "2026-12-02",
+        enabled: true,
+      })
+    ).toBe(true);
   });
 });
