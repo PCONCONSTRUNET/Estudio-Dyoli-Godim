@@ -15,7 +15,33 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const { amount, description, agendamento_id, payment_method, customer_email, customer_name, customer_cpf } = await req.json();
+    const body = await req.json();
+    const {
+      mode,
+      amount,
+      description,
+      agendamento_id,
+      payment_method,
+      customer_email,
+      customer_name,
+      customer_cpf,
+      user_id,
+      cliente_nome,
+      whatsapp,
+      allowed_methods,
+    } = body;
+
+    if (mode === "payment_link") {
+      return await handleCreatePaymentLink(supabase, {
+        amount: Number(amount),
+        description: String(description || "Atendimento").trim(),
+        user_id: user_id || null,
+        cliente_nome: String(cliente_nome || customer_name || "Cliente").trim(),
+        whatsapp: String(whatsapp || "").replace(/\D/g, ""),
+        customer_email,
+        allowed_methods: allowed_methods || { pix: true, cartao: true, boleto: false },
+      });
+    }
 
     if (!amount || !agendamento_id) {
       return new Response(JSON.stringify({ error: "amount and agendamento_id are required" }), {
@@ -180,9 +206,9 @@ async function handleMercadoPago(
           installments: 6,
         },
         back_urls: {
-          success: `${Deno.env.get("SUPABASE_URL")?.replace('.supabase.co', '.lovable.app')}/sucesso`,
-          failure: `${Deno.env.get("SUPABASE_URL")?.replace('.supabase.co', '.lovable.app')}`,
-          pending: `${Deno.env.get("SUPABASE_URL")?.replace('.supabase.co', '.lovable.app')}`,
+          success: "https://www.estudiodyoligodim.com.br/sucesso",
+          failure: "https://www.estudiodyoligodim.com.br",
+          pending: "https://www.estudiodyoligodim.com.br",
         },
         auto_return: "approved",
         notification_url: notificationUrl,
@@ -282,4 +308,149 @@ async function handleMercadoPago(
     status: 400,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
+}
+
+async function handleCreatePaymentLink(
+  supabase: any,
+  params: {
+    amount: number;
+    description: string;
+    user_id: string | null;
+    cliente_nome: string;
+    whatsapp: string;
+    customer_email?: string;
+    allowed_methods: { pix?: boolean; cartao?: boolean; boleto?: boolean };
+  },
+) {
+  const { amount, description, user_id, cliente_nome, whatsapp, customer_email, allowed_methods } = params;
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return new Response(JSON.stringify({ error: "Informe um valor maior que zero" }), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+  if (!cliente_nome) {
+    return new Response(JSON.stringify({ error: "Informe o nome do cliente" }), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  const { data: config } = await supabase
+    .from("gateway_configs")
+    .select("*")
+    .eq("gateway", "mercadopago")
+    .eq("ativo", true)
+    .maybeSingle();
+
+  if (!config?.access_token) {
+    return new Response(JSON.stringify({ error: "Mercado Pago não está ativo ou configurado" }), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  const { data: linkRow, error: insErr } = await supabase
+    .from("payment_links")
+    .insert({
+      user_id,
+      cliente_nome,
+      whatsapp,
+      descricao: description || "Atendimento",
+      valor: Math.round(amount * 100) / 100,
+      status: "pendente",
+      gateway: "mercadopago",
+    })
+    .select("*")
+    .single();
+
+  if (insErr || !linkRow) {
+    return new Response(JSON.stringify({ error: insErr?.message || "Erro ao criar registro do link" }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  try {
+    const excludedTypes: Array<{ id: string }> = [];
+    if (allowed_methods.boleto === false || (!allowed_methods.boleto && config.boleto_enabled === false)) {
+      excludedTypes.push({ id: "ticket" });
+    } else if (!allowed_methods.boleto) {
+      excludedTypes.push({ id: "ticket" });
+    }
+    if (allowed_methods.pix === false) {
+      excludedTypes.push({ id: "bank_transfer" });
+    }
+    if (allowed_methods.cartao === false) {
+      excludedTypes.push({ id: "credit_card" }, { id: "debit_card" }, { id: "prepaid_card" });
+    }
+
+    const notificationUrl = getWebhookUrl(config.webhook_url, "mercadopago-webhook");
+    const preference = {
+      items: [{
+        title: `${description || "Atendimento"} — Estúdio Dyoli Godim`,
+        quantity: 1,
+        unit_price: Math.round(amount * 100) / 100,
+        currency_id: "BRL",
+      }],
+      payer: {
+        name: cliente_nome,
+        email: customer_email || "pagamentos@estudiodyoligodim.com.br",
+      },
+      external_reference: `LINK_${linkRow.id}`,
+      payment_methods: {
+        excluded_payment_types: excludedTypes,
+        installments: 12,
+      },
+      back_urls: {
+        success: "https://www.estudiodyoligodim.com.br/sucesso",
+        failure: "https://www.estudiodyoligodim.com.br",
+        pending: "https://www.estudiodyoligodim.com.br",
+      },
+      auto_return: "approved",
+      ...(notificationUrl ? { notification_url: notificationUrl } : {}),
+    };
+
+    const mpRes = await fetch("https://api.mercadopago.com/checkout/preferences", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${config.access_token}`,
+      },
+      body: JSON.stringify(preference),
+    });
+
+    const mpData = await mpRes.json();
+    if (!mpRes.ok || !mpData?.id || !mpData?.init_point) {
+      await supabase.from("payment_links").delete().eq("id", linkRow.id);
+      return new Response(
+        JSON.stringify({ error: mpData?.message || "Mercado Pago recusou a geração do link", details: mpData }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    const { data: updatedLink, error: updErr } = await supabase
+      .from("payment_links")
+      .update({
+        preference_id: String(mpData.id),
+        init_point: String(mpData.init_point),
+      })
+      .eq("id", linkRow.id)
+      .select("*")
+      .single();
+
+    if (updErr) throw updErr;
+
+    return new Response(JSON.stringify({ ok: true, link: updatedLink }), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (err) {
+    await supabase.from("payment_links").delete().eq("id", linkRow.id);
+    console.error("handleCreatePaymentLink error:", err);
+    return new Response(JSON.stringify({ error: "Erro ao gerar link no Mercado Pago" }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
 }

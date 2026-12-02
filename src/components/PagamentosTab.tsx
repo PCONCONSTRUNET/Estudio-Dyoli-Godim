@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import {
   Search, CreditCard, Barcode, Clock, CheckCircle, XCircle,
   ChevronDown, ChevronUp, Filter, AlertCircle, Trash2, Wallet,
-  Edit3, DollarSign, Zap, ListChecks, X, Users,
+  Edit3, DollarSign, Zap, ListChecks, X, Users, Link2,
 } from "lucide-react";
 import pixIcon from "@/assets/pix-icon.png";
 import { useConfirm } from "@/contexts/ConfirmContext";
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { getPaymentDate } from "@/lib/utils";
 import { sendWhatsAppViaApi } from "@/lib/notify-webhook";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
+import PaymentLinkModal, { type PaymentLinkInitialClient } from "@/components/PaymentLinkModal";
 
 interface Agendamento {
   id: string;
@@ -118,6 +119,8 @@ const PagamentosTab = ({ agendamentos, getClientName, onUpdate, onEdit, clientes
 
   // Smart payment modal state
   const [smartPayModal, setSmartPayModal] = useState<SmartPayModalState | null>(null);
+  const [paymentLinkOpen, setPaymentLinkOpen] = useState(false);
+  const [paymentLinkClient, setPaymentLinkClient] = useState<PaymentLinkInitialClient | null>(null);
   const [payMode, setPayMode] = useState<"livre" | "especifica">("livre");
   const [payValor, setPayValor] = useState("");
   const [payForma, setPayForma] = useState("pix");
@@ -517,6 +520,22 @@ const PagamentosTab = ({ agendamentos, getClientName, onUpdate, onEdit, clientes
 
     return list;
   }, [localAgendamentos, historico, despesas, vendas]);
+
+  const pendingByUserId = useMemo(() => {
+    const map: Record<string, number> = {};
+    faturas.forEach((f) => {
+      if (
+        !f._is_saida &&
+        f.fatura_tipo === "pendente" &&
+        !["cancelado", "falta"].includes(f.status) &&
+        f.user_id &&
+        f.user_id !== "admin"
+      ) {
+        map[f.user_id] = Math.round(((map[f.user_id] || 0) + (Number(f.valor_fatura) || 0)) * 100) / 100;
+      }
+    });
+    return map;
+  }, [faturas]);
 
   const handleEnviarCobrancaWpp = async (group: ClienteGroup) => {
     // Busca o whatsapp do cliente pelo userId
@@ -1134,6 +1153,18 @@ Qualquer dúvida, estamos à disposição! 🙏`;
               <XCircle className="h-4 w-4 text-primary-foreground/80" />
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => {
+              setPaymentLinkClient(null);
+              setPaymentLinkOpen(true);
+            }}
+            className="flex items-center gap-1.5 rounded-xl bg-gold/15 border border-gold/30 hover:bg-gold/25 px-3.5 py-3 text-gold font-body text-[12px] font-semibold transition-colors shrink-0"
+            title="Gerar link de pagamento (Mercado Pago)"
+          >
+            <Link2 className="h-4 w-4" />
+            <span>Gerar Link</span>
+          </button>
         </div>
       </div>
 
@@ -1269,6 +1300,46 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                         </span>
                       </button>
                     )}
+
+                    {/* Botão Link de Pagamento */}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const validUserId = group.userId && group.userId !== "admin" ? group.userId : undefined;
+                        const clienteData = validUserId ? clientes.find(c => c.id === validUserId) : undefined;
+                        const pendingTotal = validUserId
+                          ? pendingByUserId[validUserId] || 0
+                          : Math.round(
+                              faturas
+                                .filter(
+                                  (f) =>
+                                    !f._is_saida &&
+                                    f.fatura_tipo === "pendente" &&
+                                    !["cancelado", "falta"].includes(f.status) &&
+                                    f.cliente_nome &&
+                                    group.clienteNome &&
+                                    f.cliente_nome.toLowerCase() === group.clienteNome.toLowerCase()
+                                )
+                                .reduce((s, f) => s + (Number(f.valor_fatura) || 0), 0) * 100
+                            ) / 100;
+
+                        setPaymentLinkClient({
+                          userId: validUserId,
+                          nome: group.clienteNome,
+                          whatsapp: clienteData?.whatsapp || "",
+                          pendingAmount: pendingTotal,
+                        });
+                        setPaymentLinkOpen(true);
+                      }}
+                      className="shrink-0 flex items-center gap-1.5 border-l border-primary-foreground/[0.07] px-3 py-2.5 hover:bg-gold/10 transition-all group"
+                      title="Gerar link de pagamento para este cliente"
+                    >
+                      <Link2 className="h-4 w-4 text-gold/75 group-hover:text-gold transition-colors" />
+                      <span className="font-body text-[9px] font-bold text-gold/75 group-hover:text-gold uppercase tracking-wider transition-colors hidden sm:block">
+                        Link
+                      </span>
+                    </button>
                   </div>
 
                   {/* Group faturas */}
@@ -1589,6 +1660,18 @@ Qualquer dúvida, estamos à disposição! 🙏`;
           </div>
         </div>
       )}
+
+      <PaymentLinkModal
+        open={paymentLinkOpen}
+        onClose={() => setPaymentLinkOpen(false)}
+        clientes={clientes}
+        pendingByUserId={pendingByUserId}
+        initialClient={paymentLinkClient}
+        onSynced={() => {
+          setRefetchKey((k) => k + 1);
+          onUpdate?.();
+        }}
+      />
     </div>
   );
 };

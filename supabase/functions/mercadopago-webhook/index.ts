@@ -1,8 +1,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { processApprovedPaymentLink } from "../_shared/process-payment-link.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-connection-encrypted",
 };
 
 Deno.serve(async (req) => {
@@ -39,98 +40,103 @@ Deno.serve(async (req) => {
         const payment = await paymentRes.json();
         console.log("Payment details:", JSON.stringify(payment));
 
-        // If payment is approved, update the agendamento
+        // If payment is approved, handle LINK_<id> or WEB_<agendamentoId>
         if (payment.status === "approved" && payment.external_reference) {
-          // Aceita "WEB_<uuid>" (vindo do app/site) ou UUID puro (legado)
-          const agendamentoId = String(payment.external_reference).replace(/^WEB_/, "");
-
-          // Monta nome do pagador (first + last, ou e-mail como fallback)
-          const payerName = [payment.payer?.first_name, payment.payer?.last_name]
-            .filter(Boolean).join(" ").trim() || payment.payer?.email || null;
-          // Link do comprovante (ticket PIX). Em cartão fica vazio.
-          const receiptUrl = payment.point_of_interaction?.transaction_data?.ticket_url
-            || payment.transaction_details?.external_resource_url
-            || null;
-          // Data de aprovação
-          const paidAt = payment.date_approved || new Date().toISOString();
-
-          const { error } = await supabase
-            .from("agendamentos")
-            .update({
-              status: "confirmado",
-              valor_pago: payment.transaction_amount,
-              forma_pagamento: payment.payment_type_id || "mercadopago",
-              payment_id: String(payment.id),
-              paid_at: paidAt,
-              payer_name: payerName,
-              receipt_url: receiptUrl,
-            })
-            .eq("id", agendamentoId);
-
-
-          if (error) {
-            console.error("Error updating agendamento:", error);
+          const extRef = String(payment.external_reference);
+          if (extRef.startsWith("LINK_")) {
+            await processApprovedPaymentLink(supabase, payment);
           } else {
-            console.log(`Agendamento ${agendamentoId} updated with payment`);
-            // Buscar dados do agendamento pra montar a notificação
-            const { data: ag } = await supabase
+            // Aceita "WEB_<uuid>" (vindo do app/site) ou UUID puro (legado)
+            const agendamentoId = extRef.replace(/^WEB_/, "");
+
+            // Monta nome do pagador (first + last, ou e-mail como fallback)
+            const payerName = [payment.payer?.first_name, payment.payer?.last_name]
+              .filter(Boolean).join(" ").trim() || payment.payer?.email || null;
+            // Link do comprovante (ticket PIX). Em cartão fica vazio.
+            const receiptUrl = payment.point_of_interaction?.transaction_data?.ticket_url
+              || payment.transaction_details?.external_resource_url
+              || null;
+            // Data de aprovação
+            const paidAt = payment.date_approved || new Date().toISOString();
+
+            const { error } = await supabase
               .from("agendamentos")
-              .select("servico, valor_pago, cliente_nome, user_id, data_agendamento, horario, origem")
-              .eq("id", agendamentoId)
-              .single();
-            if (ag) {
-              // Push pra admin — pagamento confirmado
-              try {
-                await supabase.functions.invoke("send-push", {
-                  body: {
-                    role: "admin",
-                    title: "💰 Pagamento confirmado!",
-                    message: `${ag.cliente_nome || "Cliente"} pagou R$ ${Number(ag.valor_pago || 0).toFixed(2)} — ${ag.servico}`,
-                    url: "/admin",
-                  },
-                });
-              } catch (e) {
-                console.warn("send-push (pagamento) failed:", e);
-              }
+              .update({
+                status: "confirmado",
+                valor_pago: payment.transaction_amount,
+                forma_pagamento: payment.payment_type_id || "mercadopago",
+                payment_id: String(payment.id),
+                paid_at: paidAt,
+                payer_name: payerName,
+                receipt_url: receiptUrl,
+              })
+              .eq("id", agendamentoId);
 
-              // Push pra admin — novo agendamento confirmado
-              try {
-                await supabase.functions.invoke("send-push", {
-                  body: {
-                    role: "admin",
-                    title: ag.origem === "whatsapp_bot" ? "🔔 Novo Agendamento (WhatsApp)" : "🔔 Novo Agendamento!",
-                    message: `${ag.cliente_nome || "Cliente"} — ${ag.servico} em ${ag.data_agendamento} às ${ag.horario}`,
-                    url: "/admin",
-                  },
-                });
-              } catch (e) {
-                console.warn("send-push (novo) failed:", e);
-              }
 
-              // WhatsApp de confirmação pro cliente
-              try {
-                const { data: prof } = await supabase
-                  .from("profiles")
-                  .select("nome, whatsapp")
-                  .eq("id", ag.user_id)
-                  .maybeSingle();
-                if (prof?.whatsapp) {
-                  let numero = prof.whatsapp.replace(/\D/g, "").replace(/^0+/, "");
-                  if (numero.length === 10 || numero.length === 11) {
-                    numero = `55${numero}`;
-                  }
-                  const [y, mo, d] = String(ag.data_agendamento).split("-");
-                  const dataFmt = `${d}/${mo}/${y}`;
-                  const nome = prof.nome || ag.cliente_nome || "";
-                  const mensagem = `✅ *Agendamento Confirmado no Estudio Dyoli Godim!* 🌸\n\nOlá ${nome}, recebemos a confirmação do seu pagamento e do agendamento para o dia ${dataFmt} às ${ag.horario}. Te esperamos!`;
-                  fetch("http://217.76.50.145:3001/webhook/notificacao", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ numero, mensagem, token: "dyoli123" }),
-                  }).catch((e) => console.log("notify webhook failed", e));
+            if (error) {
+              console.error("Error updating agendamento:", error);
+            } else {
+              console.log(`Agendamento ${agendamentoId} updated with payment`);
+              // Buscar dados do agendamento pra montar a notificação
+              const { data: ag } = await supabase
+                .from("agendamentos")
+                .select("servico, valor_pago, cliente_nome, user_id, data_agendamento, horario, origem")
+                .eq("id", agendamentoId)
+                .single();
+              if (ag) {
+                // Push pra admin — pagamento confirmado
+                try {
+                  await supabase.functions.invoke("send-push", {
+                    body: {
+                      role: "admin",
+                      title: "💰 Pagamento confirmado!",
+                      message: `${ag.cliente_nome || "Cliente"} pagou R$ ${Number(ag.valor_pago || 0).toFixed(2)} — ${ag.servico}`,
+                      url: "/admin",
+                    },
+                  });
+                } catch (e) {
+                  console.warn("send-push (pagamento) failed:", e);
                 }
-              } catch (e) {
-                console.warn("whatsapp confirm failed:", e);
+
+                // Push pra admin — novo agendamento confirmado
+                try {
+                  await supabase.functions.invoke("send-push", {
+                    body: {
+                      role: "admin",
+                      title: ag.origem === "whatsapp_bot" ? "🔔 Novo Agendamento (WhatsApp)" : "🔔 Novo Agendamento!",
+                      message: `${ag.cliente_nome || "Cliente"} — ${ag.servico} em ${ag.data_agendamento} às ${ag.horario}`,
+                      url: "/admin",
+                    },
+                  });
+                } catch (e) {
+                  console.warn("send-push (novo) failed:", e);
+                }
+
+                // WhatsApp de confirmação pro cliente
+                try {
+                  const { data: prof } = await supabase
+                    .from("profiles")
+                    .select("nome, whatsapp")
+                    .eq("id", ag.user_id)
+                    .maybeSingle();
+                  if (prof?.whatsapp) {
+                    let numero = prof.whatsapp.replace(/\D/g, "").replace(/^0+/, "");
+                    if (numero.length === 10 || numero.length === 11) {
+                      numero = `55${numero}`;
+                    }
+                    const [y, mo, d] = String(ag.data_agendamento).split("-");
+                    const dataFmt = `${d}/${mo}/${y}`;
+                    const nome = prof.nome || ag.cliente_nome || "";
+                    const mensagem = `✅ *Agendamento Confirmado no Estudio Dyoli Godim!* 🌸\n\nOlá ${nome}, recebemos a confirmação do seu pagamento e do agendamento para o dia ${dataFmt} às ${ag.horario}. Te esperamos!`;
+                    fetch("http://217.76.50.145:3001/webhook/notificacao", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ numero, mensagem, token: "dyoli123" }),
+                    }).catch((e) => console.log("notify webhook failed", e));
+                  }
+                } catch (e) {
+                  console.warn("whatsapp confirm failed:", e);
+                }
               }
             }
           }

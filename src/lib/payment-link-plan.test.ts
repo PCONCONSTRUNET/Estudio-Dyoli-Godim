@@ -1,0 +1,185 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  normalizeMpPaymentMethod,
+  planPaymentLinkAmortization,
+  roundCurrency2,
+  type PendingInvoiceInput,
+} from "../../supabase/functions/_shared/payment-link-plan.ts";
+import { processApprovedPaymentLink } from "../../supabase/functions/_shared/process-payment-link.ts";
+
+describe("normalizeMpPaymentMethod", () => {
+  it("mapeia métodos retornados pelo Mercado Pago para os formatos do sistema", () => {
+    expect(normalizeMpPaymentMethod("bank_transfer", "pix")).toBe("pix");
+    expect(normalizeMpPaymentMethod("pix", "pix")).toBe("pix");
+    expect(normalizeMpPaymentMethod("credit_card", "visa")).toBe("cartao");
+    expect(normalizeMpPaymentMethod("debit_card", "elo")).toBe("cartao");
+    expect(normalizeMpPaymentMethod("ticket", "bolbradesco")).toBe("boleto");
+    expect(normalizeMpPaymentMethod("account_money", "account_money")).toBe("mercadopago");
+  });
+});
+
+describe("planPaymentLinkAmortization", () => {
+  it("abate da menor pendência para a maior deixando saldo restante em aberto (ex: R$ 500 devendo, link R$ 200)", () => {
+    const pendentes: PendingInvoiceInput[] = [
+      {
+        id: "ag-maior",
+        tipo: "agendamento",
+        servico: "Mechas",
+        data: "2026-11-10",
+        valorTotal: 360,
+        valorPagoDb: 0,
+        valorDescontoCredito: 0,
+      },
+      {
+        id: "ag-menor",
+        tipo: "agendamento",
+        servico: "Hidratação",
+        data: "2026-11-20",
+        valorTotal: 140,
+        valorPagoDb: 0,
+        valorDescontoCredito: 0,
+      },
+    ];
+
+    const plan = planPaymentLinkAmortization(200, pendentes);
+
+    expect(plan.valorAbatido).toBe(200);
+    expect(plan.saldoExcedente).toBe(0);
+    expect(plan.allocations).toHaveLength(2);
+
+    // 1a alocação: menor pendência (R$ 140) quitada integralmente
+    expect(plan.allocations[0]).toMatchObject({
+      id: "ag-menor",
+      restanteAntes: 140,
+      aPagar: 140,
+      novoValorPagoDb: 140,
+      quitada: true,
+    });
+
+    // 2a alocação: R$ 60 abatidos da de R$ 360 -> ficam R$ 300 pendentes
+    expect(plan.allocations[1]).toMatchObject({
+      id: "ag-maior",
+      restanteAntes: 360,
+      aPagar: 60,
+      novoValorPagoDb: 60,
+      quitada: false,
+    });
+  });
+
+  it("considera pagamento prévio e desconto de crédito ao calcular o restante e joga sobra para saldoExcedente", () => {
+    const pendentes: PendingInvoiceInput[] = [
+      {
+        id: "ag-parcial",
+        tipo: "agendamento",
+        servico: "Escova",
+        data: "2026-11-15",
+        valorTotal: 250,
+        valorPagoDb: 60,
+        valorDescontoCredito: 40, // restante real = 150
+      },
+      {
+        id: "ag-quitada",
+        tipo: "agendamento",
+        servico: "Sobrancelha",
+        data: "2026-11-01",
+        valorTotal: 50,
+        valorPagoDb: 50,
+        valorDescontoCredito: 0, // já quitada -> ignorada
+      },
+    ];
+
+    const plan = planPaymentLinkAmortization(200, pendentes);
+
+    expect(plan.allocations).toHaveLength(1);
+    expect(plan.allocations[0]).toMatchObject({
+      id: "ag-parcial",
+      restanteAntes: 150,
+      aPagar: 150,
+      novoValorPagoDb: 210, // 60 + 150 (+ 40 crédito = 250 total)
+      quitada: true,
+    });
+    expect(plan.valorAbatido).toBe(150);
+    expect(plan.saldoExcedente).toBe(50);
+  });
+
+  it("cliente sem pendências ou avulso envia 100% para saldoExcedente", () => {
+    const plan = planPaymentLinkAmortization(189.9, []);
+    expect(plan.allocations).toEqual([]);
+    expect(plan.valorAbatido).toBe(0);
+    expect(plan.saldoExcedente).toBe(189.9);
+  });
+
+  it("mantém precisão de 2 casas decimais e ordena empates por data e id", () => {
+    const pendentes: PendingInvoiceInput[] = [
+      {
+        id: "vd-2",
+        tipo: "venda",
+        servico: "Venda de Produtos",
+        data: "2026-11-25",
+        valorTotal: 33.33,
+        valorPagoDb: 0,
+        valorDescontoCredito: 0,
+      },
+      {
+        id: "ag-1",
+        tipo: "agendamento",
+        servico: "Corte",
+        data: "2026-11-20",
+        valorTotal: 33.33,
+        valorPagoDb: 0,
+        valorDescontoCredito: 0,
+      },
+    ];
+
+    const plan = planPaymentLinkAmortization(50, pendentes);
+    expect(roundCurrency2(plan.valorAbatido + plan.saldoExcedente)).toBe(50);
+    expect(plan.allocations[0].id).toBe("ag-1");
+    expect(plan.allocations[0].aPagar).toBe(33.33);
+    expect(plan.allocations[1].id).toBe("vd-2");
+    expect(plan.allocations[1].aPagar).toBe(16.67);
+    expect(plan.allocations[1].quitada).toBe(false);
+  });
+});
+
+describe("processApprovedPaymentLink (idempotência e filtro)", () => {
+  it("ignora pagamentos cuja external_reference não começa com LINK_", async () => {
+    const mockSupabase = { from: vi.fn() };
+    const res = await processApprovedPaymentLink(mockSupabase, {
+      id: 123,
+      external_reference: "ag-uuid-comum",
+    });
+    expect(res).toEqual({ handled: false });
+    expect(mockSupabase.from).not.toHaveBeenCalled();
+  });
+
+  it("retorna alreadyProcessed=true quando o link já foi pago em webhook anterior", async () => {
+    const existingLink = { id: "link-1", status: "pago", valor: 200 };
+    const claimBuilder = {
+      update: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      select: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+    };
+    const fetchBuilder = {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({ data: existingLink, error: null }),
+    };
+
+    const from = vi
+      .fn()
+      .mockReturnValueOnce(claimBuilder)
+      .mockReturnValueOnce(fetchBuilder);
+
+    const res = await processApprovedPaymentLink(
+      { from },
+      { id: 999, external_reference: "LINK_link-1" },
+    );
+
+    expect(res).toEqual({
+      handled: true,
+      alreadyProcessed: true,
+      link: existingLink,
+    });
+  });
+});
