@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { parseCurrencyStr } from "@/lib/utils";
+import { parseCurrencyStr, safeParseLocalStorageSet } from "@/lib/utils";
 import { motion, useAnimation } from "framer-motion";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,7 +9,7 @@ import {
   BarChart3, Calendar, Users, Clock, Settings, LogOut, Search,
   X, Edit2, Trash2, Plus, Minus, Save, CheckCircle, Bell, MessageSquare,
   UserX, DollarSign, CreditCard, ShoppingBag, Download, ChevronLeft, ChevronRight, Receipt, ClipboardList, Wallet, Timer, PlusCircle, Menu,
-  Sparkles, Folder, Filter, TrendingUp, Power, Eye, EyeOff, ChevronUp, ChevronDown, FileText, Loader2
+  Sparkles, Folder, Filter, TrendingUp, Power, Eye, EyeOff, ChevronUp, ChevronDown, FileText, Loader2, RefreshCw, AlertTriangle, WifiOff
 } from "lucide-react";
 import {
   Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetDescription
@@ -46,6 +46,10 @@ import { unlockNotificationAudio } from "@/lib/notification-sound";
 import { Switch } from "@/components/ui/switch";
 import { useConfirm } from "@/contexts/ConfirmContext";
 import { AnimatedSearch } from "@/components/AnimatedSearch";
+import ErrorBoundary from "@/components/ErrorBoundary";
+
+const AGENDAMENTOS_ADMIN_COLUMNS =
+  "id,servico,variacao,data_agendamento,horario,valor,valor_pago,valor_troco,valor_gorjeta,valor_credito,valor_desconto_credito,status,forma_pagamento,cliente_nome,user_id,origem,created_at,observacao,duracao_minutos,paid_at,payment_id,payer_name,receipt_url";
 
 // ─── Types ───
 interface Agendamento {
@@ -499,6 +503,11 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
   const [agendamentos, setAgendamentos] = useState<Agendamento[]>([]);
   const [clientes, setClientes] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const lastLoadAtRef = useRef<number>(0);
+  const isLoadingDataRef = useRef(false);
+  const loadErrorRef = useRef<string | null>(null);
+  const hasDataRef = useRef(false);
   const [statusFilter, setStatusFilter] = useState("todos");
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -576,10 +585,9 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
   const [tempCredito, setTempCredito] = useState("0");
   const [savingCredito, setSavingCredito] = useState(false);
   const [selectedAgendaDate, setSelectedAgendaDate] = useState(() => getDateKey(new Date()));
-  const [agendaDismissed, setAgendaDismissed] = useState<Set<string>>(() => {
-    const saved = localStorage.getItem("agenda_dismissed");
-    return saved ? new Set(JSON.parse(saved)) : new Set();
-  });
+  const [agendaDismissed, setAgendaDismissed] = useState<Set<string>>(() =>
+    safeParseLocalStorageSet("agenda_dismissed")
+  );
 
   // Manual registration state
   const [showManualRegister, setShowManualRegister] = useState(false);
@@ -819,10 +827,10 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
   }, []);
 
   const handleAgendamentoChange = useCallback(() => {
-    // Reload completo como fallback de segurança
+    // Reload leve usando apenas as colunas necessárias
     supabase
       .from("agendamentos")
-      .select("*")
+      .select(AGENDAMENTOS_ADMIN_COLUMNS)
       .neq("status", "aguardando_pagamento")
       .order("data_agendamento", { ascending: false })
       .limit(1000)
@@ -857,9 +865,94 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
     agendamentos
   );
 
-  useEffect(() => {
-    loadData();
+  const loadData = useCallback(async (options?: { silent?: boolean }) => {
+    if (isLoadingDataRef.current) return;
+    isLoadingDataRef.current = true;
+    if (!options?.silent) setLoading(true);
+
+    const retryDelays = [0, 700, 1500];
+    let lastError: any = null;
+
+    try {
+      for (let attempt = 0; attempt < retryDelays.length; attempt++) {
+        if (retryDelays[attempt] > 0) {
+          await new Promise((r) => setTimeout(r, retryDelays[attempt]));
+        }
+
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+
+        try {
+          const [agRes, clRes] = await Promise.all([
+            supabase.from("agendamentos")
+              .select(AGENDAMENTOS_ADMIN_COLUMNS)
+              .neq("status", "aguardando_pagamento")
+              .order("data_agendamento", { ascending: false })
+              .limit(1500)
+              .abortSignal(controller.signal),
+            supabase.from("profiles")
+              .select("id, nome, whatsapp, cpf, created_at, credito_saldo")
+              .order("created_at", { ascending: false })
+              .limit(1000)
+              .abortSignal(controller.signal),
+          ]);
+          if (agRes.error) throw agRes.error;
+          if (clRes.error) throw clRes.error;
+
+          if (agRes.data) {
+            setAgendamentos(agRes.data as Agendamento[]);
+            hasDataRef.current = true;
+          }
+          if (clRes.data) setClientes(clRes.data as Profile[]);
+          lastLoadAtRef.current = Date.now();
+          loadErrorRef.current = null;
+          setLoadError(null);
+          return;
+        } catch (err) {
+          lastError = err;
+          if (typeof navigator !== "undefined" && !navigator.onLine) {
+            break;
+          }
+        } finally {
+          window.clearTimeout(timeoutId);
+        }
+      }
+
+      console.error("Erro ao carregar dados:", lastError);
+      const isOffline = typeof navigator !== "undefined" && !navigator.onLine;
+      const errMsg = isOffline
+        ? "Sem conexão com a internet no celular. Assim que o sinal voltar, tentaremos novamente."
+        : "Conexão instável com o servidor ao carregar os dados. Toque em Reconectar.";
+      loadErrorRef.current = errMsg;
+      setLoadError(errMsg);
+      if (!options?.silent || !hasDataRef.current) {
+        toast.error(errMsg);
+      }
+    } finally {
+      isLoadingDataRef.current = false;
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadData();
+
+    const handleResume = () => {
+      if (document.visibilityState && document.visibilityState !== "visible") return;
+      const elapsed = Date.now() - lastLoadAtRef.current;
+      if (loadErrorRef.current || elapsed >= 60_000) {
+        void loadData({ silent: hasDataRef.current });
+      }
+    };
+
+    window.addEventListener("online", handleResume);
+    document.addEventListener("visibilitychange", handleResume);
+    return () => {
+      window.removeEventListener("online", handleResume);
+      document.removeEventListener("visibilitychange", handleResume);
+    };
+  }, [loadData]);
+
   // Desbloqueia o áudio de notificação no primeiro toque/clique (iOS/Safari)
   useEffect(() => {
     const unlock = () => {
@@ -874,31 +967,6 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
       window.removeEventListener("keydown", unlock);
     };
   }, []);
-
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const [agRes, clRes] = await Promise.all([
-        // FIX: SELECT de colunas necessárias em vez de wildcard para otimizar transferência e memória no Nano
-        supabase.from("agendamentos")
-          .select("id,servico,variacao,data_agendamento,horario,valor,valor_pago,valor_troco,valor_gorjeta,valor_credito,valor_desconto_credito,status,forma_pagamento,cliente_nome,user_id,origem,created_at,observacao,duracao_minutos,paid_at,payment_id,payer_name,receipt_url")
-          .neq("status", "aguardando_pagamento")
-          .order("data_agendamento", { ascending: false })
-          .limit(1500),
-        // Profiles: seleciona só as colunas necessárias para reduzir I/O
-        supabase.from("profiles").select("id, nome, whatsapp, cpf, created_at, credito_saldo").order("created_at", { ascending: false }).limit(1000),
-      ]);
-      if (agRes.error) throw agRes.error;
-      if (clRes.error) throw clRes.error;
-      if (agRes.data) setAgendamentos(agRes.data as Agendamento[]);
-      if (clRes.data) setClientes(clRes.data as Profile[]);
-    } catch (e: any) {
-      console.error("Erro ao carregar dados:", e);
-      toast.error("Falha ao carregar dados. O banco de dados pode estar offline ou pausado.");
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const updateStatus = async (id: string, status: string) => {
     await supabase.from("agendamentos").update({ status }).eq("id", id);
@@ -1235,38 +1303,45 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
             const fakeEmail = `manual_${globalThis.crypto?.randomUUID?.() || Date.now()}@estudiodyoligodim.com.br`;
             const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || "https://vlepenxinekoljxecomr.supabase.co";
             const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZsZXBlbnhpbmVrb2xqeGVjb21yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwNjI0NDksImV4cCI6MjA5MDYzODQ0OX0.5U3grLWxVeHl2JnuTRWh4P3lPmiv04YAOFosjDZmjMA";
+            const signupAbort = new AbortController();
+            const signupTimer = window.setTimeout(() => signupAbort.abort(), 10000);
 
-            const authResponse = await fetch(`${supabaseUrl}/auth/v1/signup`, {
-              method: "POST",
-              headers: {
-                "apikey": supabaseKey,
-                "Authorization": `Bearer ${supabaseKey}`,
-                "Content-Type": "application/json"
-              },
-              body: JSON.stringify({
-                email: fakeEmail,
-                password: `Manual@${Date.now()}!XyZ`,
-                data: {
-                  nome: clienteNome,
-                  whatsapp: cleanManualPhone
+            try {
+              const authResponse = await fetch(`${supabaseUrl}/auth/v1/signup`, {
+                method: "POST",
+                headers: {
+                  "apikey": supabaseKey,
+                  "Authorization": `Bearer ${supabaseKey}`,
+                  "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                  email: fakeEmail,
+                  password: `Manual@${Date.now()}!XyZ`,
+                  data: {
+                    nome: clienteNome,
+                    whatsapp: cleanManualPhone
+                  }
+                }),
+                signal: signupAbort.signal,
+              });
+
+              if (authResponse.ok) {
+                const result = await authResponse.json();
+                const newId = result.id || result.user?.id;
+                if (newId) {
+                  userId = newId;
+                  setClientes(prev => [{
+                    id: newId,
+                    nome: clienteNome,
+                    whatsapp: cleanManualPhone,
+                    created_at: new Date().toISOString()
+                  }, ...prev]);
                 }
-              })
-            });
-
-            if (authResponse.ok) {
-              const result = await authResponse.json();
-              const newId = result.id || result.user?.id;
-              if (newId) {
-                userId = newId;
-                setClientes(prev => [{
-                  id: newId,
-                  nome: clienteNome,
-                  whatsapp: cleanManualPhone,
-                  created_at: new Date().toISOString()
-                }, ...prev]);
+              } else {
+                console.error("Falha ao criar cliente automaticamente:", await authResponse.text());
               }
-            } else {
-              console.error("Falha ao criar cliente automaticamente:", await authResponse.text());
+            } finally {
+              window.clearTimeout(signupTimer);
             }
           } catch (authErr) {
             console.error("Erro na requisição para criar cliente:", authErr);
@@ -1383,8 +1458,9 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
       }
     } catch (err: any) {
       toast.error("Erro ao registrar: " + (err.message || "Tente novamente"));
+    } finally {
+      setManualSaving(false);
     }
-    setManualSaving(false);
   };
 
   const handleEnviarConfirmacaoWpp = async (ag: Agendamento) => {
@@ -1697,6 +1773,26 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
 
         {/* Content */}
         <div className="mx-auto w-full max-w-md overflow-x-hidden px-3 py-4 pb-24 sm:px-4 lg:max-w-4xl lg:px-8 lg:py-6 lg:pb-6">
+          {loadError && (
+            <div className="mb-4 flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-amber-200">
+              {typeof navigator !== "undefined" && !navigator.onLine ? (
+                <WifiOff className="h-4 w-4 shrink-0 text-amber-400" />
+              ) : (
+                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+              )}
+              <p className="flex-1 font-body text-[12px] leading-snug">{loadError}</p>
+              <button
+                type="button"
+                onClick={() => void loadData()}
+                disabled={loading}
+                className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-amber-500/20 border border-amber-500/30 px-3 py-1.5 font-body text-[11px] font-semibold text-amber-200 hover:bg-amber-500/30 disabled:opacity-50"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+                Reconectar
+              </button>
+            </div>
+          )}
+          <ErrorBoundary key={tab}>
           {tab === "dashboard" && (
             <AdminDashboard
               agendamentos={agendamentos.filter(a => !(a.servico === "Adição de Crédito" || a.servico === "Entrada Manual" || (a.servico && a.servico.startsWith("Pagamento de Dívida"))))}
@@ -3476,6 +3572,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
           {tab === "horarios" && <HorariosTab />}
           {tab === "servicos" && <ServicosTab tableName="servicos" storageKey="admin_custom_categorias_servicos" scopeLabel="Catálogo WhatsApp" scopeHint="Estes serviços são enviados pelo chatbot do WhatsApp" />}
           {tab === "servicos_app" && <ServicosTab tableName="servicos_app" storageKey="admin_custom_categorias_servicos_app" scopeLabel="Catálogo App" scopeHint="Estes serviços aparecem somente no aplicativo dos clientes" />}
+          </ErrorBoundary>
         </div>
       </div>
 

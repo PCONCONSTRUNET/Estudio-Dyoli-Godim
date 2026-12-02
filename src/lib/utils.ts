@@ -54,3 +54,16 @@ export function getPaymentDate(item: {
     return String(iso).split("T")[0] || item.data_agendamento || "";
   }
 }
+
+export function safeParseLocalStorageSet(key: string): Set<string> {
+  try {
+    if (typeof window === "undefined") return new Set();
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? new Set(parsed.map(String)) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+

@@ -11,6 +11,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { useConfirm } from "@/contexts/ConfirmContext";
+import { safeParseLocalStorageSet } from "@/lib/utils";
 
 interface Despesa {
  id: string;
@@ -106,10 +107,9 @@ const DespesasTab = () => {
  const [showCharts, setShowCharts] = useState(false);
  const [chartView, setChartView] = useState<"mensal" | "categoria">("mensal");
 
- const [dismissedIds, setDismissedIds] = useState<Set<string>>(() => {
- const saved = localStorage.getItem("despesas_dismissed");
- return saved ? new Set(JSON.parse(saved)) : new Set();
- });
+ const [dismissedIds, setDismissedIds] = useState<Set<string>>(() =>
+ safeParseLocalStorageSet("despesas_dismissed")
+ );
 
  // Form state
  const [descricao, setDescricao] = useState("");

@@ -26,16 +26,22 @@ async function fetchAppId(): Promise<string> {
 async function initOneSignal(): Promise<void> {
   if (initPromise) return initPromise;
   initPromise = (async () => {
-    const appId = await fetchAppId();
-    await OneSignal.init({
-      appId,
-      allowLocalhostAsSecureOrigin: true,
-      serviceWorkerParam: { scope: "/" },
-      serviceWorkerPath: "OneSignalSDKWorker.js",
-      welcomeNotification: {
-        disable: true,
-      },
-    } as any);
+    try {
+      const appId = await fetchAppId();
+      await OneSignal.init({
+        appId,
+        allowLocalhostAsSecureOrigin: true,
+        serviceWorkerParam: { scope: "/" },
+        serviceWorkerPath: "OneSignalSDKWorker.js",
+        welcomeNotification: {
+          disable: true,
+        },
+      } as any);
+    } catch (err) {
+      // Permite nova tentativa se a config falhar transitoriamente no PWA
+      initPromise = null;
+      throw err;
+    }
   })();
   return initPromise;
 }

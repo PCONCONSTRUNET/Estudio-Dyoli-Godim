@@ -1,4 +1,4 @@
-import { parseCurrencyStr } from "@/lib/utils";
+import { parseCurrencyStr, safeParseLocalStorageSet } from "@/lib/utils";
 import { useState, useMemo, useEffect } from "react";
 import { Search, CheckCircle, X, UserX, ChevronDown, Bell, Clock, AlertTriangle, Eye, Wallet, History, Plus, Edit2 } from "lucide-react";
 import BinButton from "@/components/ui/bin-button";
@@ -111,10 +111,9 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
   const [pagamentoFilter, setPagamentoFilter] = useState<PagamentoFilter>("todos");
   const [dateFilter, setDateFilter] = useState<string>("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [dismissedIds, setDismissedIds] = useState<Set<string>>(() => {
-    const saved = localStorage.getItem("pedidos_dismissed");
-    return saved ? new Set(JSON.parse(saved)) : new Set();
-  });
+  const [dismissedIds, setDismissedIds] = useState<Set<string>>(() =>
+    safeParseLocalStorageSet("pedidos_dismissed")
+  );
 
   const today = new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split("T")[0];
 

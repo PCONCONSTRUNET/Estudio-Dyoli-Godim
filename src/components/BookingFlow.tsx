@@ -101,6 +101,8 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
 
 
   const [businessHours, setBusinessHours] = useState<Record<number, { open: string; close: string } | null>>({});
+  const [hoursLoaded, setHoursLoaded] = useState(false);
+  const [slotsError, setSlotsError] = useState(false);
   const [bookedSlots, setBookedSlots] = useState<Record<string, string[]>>({});
   const [serviceDuration, setServiceDuration] = useState(60);
   const [servicePrice, setServicePrice] = useState<number | null>(null);
@@ -109,37 +111,52 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
   const [anamneseEnviada, setAnamneseEnviada] = useState(false);
   const [anamneseOpen, setAnamneseOpen] = useState(false);
 
-  useEffect(() => {
-    supabase.from("horarios_funcionamento").select("*").then(({ data }) => {
-      if (data) {
+  const loadInitialBookingData = async () => {
+    setSlotsError(false);
+    try {
+      const [hoursRes, svcRes, gwRes] = await Promise.all([
+        supabase.from("horarios_funcionamento").select("*"),
+        supabase.from("servicos_app").select("duracao_minutos, nome, preco, descricao, categoria").eq("nome", service).maybeSingle(),
+        (supabase.from as any)("gateway_configs").select("gateway, pix_enabled, cartao_enabled, boleto_enabled").eq("ativo", true),
+      ]);
+
+      if (hoursRes.error) throw hoursRes.error;
+      if (hoursRes.data) {
         const map: Record<number, { open: string; close: string } | null> = {};
-        data.forEach(d => {
+        hoursRes.data.forEach(d => {
           map[d.dia_semana] = d.aberto ? { open: d.hora_inicio, close: d.hora_fim } : null;
         });
         setBusinessHours(map);
       }
-    });
-    // Load service duration
-    supabase.from("servicos_app").select("duracao_minutos, nome, preco, descricao, categoria").eq("nome", service).maybeSingle().then(({ data }) => {
-      if (data?.duracao_minutos) setServiceDuration(data.duracao_minutos);
-      if (data?.preco) setServicePrice(data.preco);
-      if ((data as any)?.descricao) setServiceDescricao((data as any).descricao);
-      if ((data as any)?.categoria) setServiceCategoria((data as any).categoria);
-    });
-    // Load active gateway payment methods
-    (supabase.from as any)("gateway_configs").select("gateway, pix_enabled, cartao_enabled, boleto_enabled").eq("ativo", true).then(({ data }: any) => {
-      if (data && data.length > 0) {
+
+      if (svcRes.data?.duracao_minutos) setServiceDuration(svcRes.data.duracao_minutos);
+      if (svcRes.data?.preco) setServicePrice(svcRes.data.preco);
+      if ((svcRes.data as any)?.descricao) setServiceDescricao((svcRes.data as any).descricao);
+      if ((svcRes.data as any)?.categoria) setServiceCategoria((svcRes.data as any).categoria);
+
+      if (gwRes.data && gwRes.data.length > 0) {
         const methods = { pix: false, cartao: false, boleto: false };
-        (data as GatewayInfo[]).forEach((gw) => {
+        (gwRes.data as GatewayInfo[]).forEach((gw) => {
           if (gw.pix_enabled) methods.pix = true;
           if (gw.cartao_enabled) methods.cartao = true;
           if (gw.boleto_enabled) methods.boleto = true;
         });
         setAvailableMethods(methods);
-        setGatewayInfo(data[0]);
+        setGatewayInfo(gwRes.data[0]);
       }
-    });
-    loadBookedSlots();
+
+      await loadBookedSlots();
+    } catch (err) {
+      console.error("Erro ao carregar horários para agendamento:", err);
+      setSlotsError(true);
+      toast.error("Não foi possível carregar os horários. Verifique sua conexão e tente novamente.");
+    } finally {
+      setHoursLoaded(true);
+    }
+  };
+
+  useEffect(() => {
+    void loadInitialBookingData();
   }, []);
 
   const loadBookedSlots = async () => {
@@ -156,6 +173,8 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
       supabase.from("horarios_bloqueados").select("data, horario")
         .gte("data", todayStr).lte("data", futureStr),
     ]);
+    if (agRes.error) throw agRes.error;
+    if (blockRes.error) throw blockRes.error;
 
     const map: Record<string, string[]> = {};
 
@@ -314,23 +333,27 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
     let active = true;
     const poll = setInterval(async () => {
       if (!active || document.visibilityState === "hidden") return; // pausa em background
-      const { data } = await supabase.from("agendamentos").select("status").eq("id", agendamentoId).maybeSingle();
-      if (data?.status === "confirmado") {
-        clearInterval(poll);
-        toast.success("Pagamento confirmado! ✅");
-        onConfirm({ date: selectedDate, time: selectedTime, price: numericPrice, paidAmount: paymentAmount, durationMinutes: serviceDuration });
+      try {
+        const { data } = await supabase.from("agendamentos").select("status").eq("id", agendamentoId).maybeSingle();
+        if (data?.status === "confirmado") {
+          clearInterval(poll);
+          toast.success("Pagamento confirmado! ✅");
+          onConfirm({ date: selectedDate, time: selectedTime, price: numericPrice, paidAmount: paymentAmount, durationMinutes: serviceDuration });
+        }
+      } catch (err) {
+        console.warn("Payment poll error:", err);
       }
     }, 5000); // 5s é suficiente — o webhook precisa de tempo para atualizar
     return () => { active = false; clearInterval(poll); };
   }, [step, agendamentoId, paymentData]);
 
   const handleCreatePayment = async () => {
+    if (paymentLoading) return;
     setPaymentLoading(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        toast.error("Faça login para continuar");
-        setPaymentLoading(false);
+      const { data: { user }, error: authErr } = await supabase.auth.getUser();
+      if (authErr || !user) {
+        toast.error(authErr ? "Sua sessão expirou. Faça login novamente." : "Faça login para continuar");
         return;
       }
 
@@ -353,8 +376,7 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
       }).select("id").single();
 
       if (agError || !agData) {
-        toast.error("Erro ao criar agendamento");
-        setPaymentLoading(false);
+        toast.error("Erro ao criar agendamento. Tente novamente.");
         return;
       }
 
@@ -377,12 +399,15 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
         },
       });
 
-      const result = res.data as PaymentResponse;
-      if (result?.error) {
-        toast.error(result.error);
+      const result = res.data as PaymentResponse | null;
+      if (res.error || !result || result?.error) {
+        toast.error(result?.error || res.error?.message || "Erro ao iniciar pagamento. Tente novamente.");
         // Cancel the pending agendamento
-        await supabase.from("agendamentos").update({ status: "cancelado" }).eq("id", realAgendamentoId);
-        setPaymentLoading(false);
+        try {
+          await supabase.from("agendamentos").update({ status: "cancelado" }).eq("id", realAgendamentoId);
+        } catch (cancelErr) {
+          console.warn("Erro ao cancelar agendamento pendente:", cancelErr);
+        }
         return;
       }
 
@@ -396,18 +421,118 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
       setStep("payment");
     } catch (err) {
       console.error("Payment error:", err);
-      toast.error("Erro ao criar pagamento");
+      toast.error("Erro ao criar pagamento. Verifique sua conexão.");
+    } finally {
+      setPaymentLoading(false);
     }
-    setPaymentLoading(false);
   };
 
   const handleGoToPayment = async () => {
+    if (paymentLoading) return;
     // Serviço gratuito (R$ 0): não passa pelo gateway de pagamento.
     // Cria o agendamento já confirmado, igual ao fluxo de recepção.
     if (numericPrice === 0 || paymentAmount === 0) {
       setPaymentLoading(true);
-      const id = await createAgendamento("pix");
-      setPaymentLoading(false);
+      try {
+        const id = await createAgendamento("pix");
+        if (!id) return;
+        onConfirm({
+          date: selectedDate,
+          time: selectedTime,
+          price: numericPrice,
+          paidAmount: 0,
+          durationMinutes: serviceDuration,
+        });
+      } finally {
+        setPaymentLoading(false);
+      }
+      return;
+    }
+    await handleCreatePayment();
+  };
+
+  // Cria agendamento e dispara notificações; status sempre "confirmado".
+  // forma: "pendente" → pagar na recepção. forma: "pix" → mostra QR local.
+  const createAgendamento = async (forma: "pix" | "pendente") => {
+    try {
+      const { data: { user }, error: authErr } = await supabase.auth.getUser();
+      if (authErr || !user) {
+        toast.error(authErr ? "Sua sessão expirou. Faça login novamente." : "Faça login para continuar");
+        return null;
+      }
+      const { data: agData, error: agError } = await supabase.from("agendamentos").insert({
+        user_id: user.id,
+        servico: service,
+        variacao: variation || null,
+        data_agendamento: selectedDate,
+        horario: selectedTime,
+        valor: numericPrice,
+        valor_pago: 0,
+        forma_pagamento: forma,
+        status: "confirmado",
+        duracao_minutos: serviceDuration,
+        observacao: observacao.trim(),
+      }).select("id").single();
+
+      if (agError || !agData) {
+        console.error("Erro insert agendamento:", agError);
+        toast.error("Erro ao criar agendamento. Tente novamente.");
+        return null;
+      }
+
+      setAgendamentoId(agData.id);
+
+      // Notificações em segundo plano para nunca travar a confirmação do cliente
+      void (async () => {
+        try {
+          const { data: prof } = await supabase
+            .from("profiles")
+            .select("nome, whatsapp")
+            .eq("id", user.id)
+            .maybeSingle();
+          void notifyAgendamentoConfirmado({
+            numero: prof?.whatsapp || "",
+            nome: prof?.nome || user.user_metadata?.nome || "",
+            data: selectedDate,
+            horario: selectedTime,
+          }).catch(() => {});
+          const formaTxt = forma === "pix" ? "(PIX online)" : "(pagar na recepção)";
+          void sendPush({
+            role: "admin",
+            title: "🔔 Novo Agendamento!",
+            message: `${prof?.nome || "Cliente"} — ${service} em ${selectedDate} às ${selectedTime} ${formaTxt}`,
+            url: "/admin/",
+          }).catch((e) => console.warn("admin push failed", e));
+
+          const clienteMsg = forma === "pix"
+            ? `${service} em ${selectedDate} às ${selectedTime}.`
+            : `${service} em ${selectedDate} às ${selectedTime}. Pagamento na recepção.`;
+          void sendPush({
+            role: "cliente",
+            user_id: user.id,
+            title: "✅ Agendamento confirmado!",
+            message: clienteMsg,
+            url: "/",
+          }).catch((e) => console.warn("cliente push failed", e));
+          showLocalNotification("✅ Agendamento confirmado!", clienteMsg);
+        } catch (e) {
+          console.log("notify webhook skipped", e);
+        }
+      })();
+
+      return agData.id;
+    } catch (err) {
+      console.error("Erro inesperado ao criar agendamento:", err);
+      toast.error("Falha de conexão ao agendar. Tente novamente.");
+      return null;
+    }
+  };
+
+  const handleConfirmRecepcao = async () => {
+    if (paymentLoading) return;
+    setPaymentLoading(true);
+    try {
+      const id = await createAgendamento("pendente");
       if (!id) return;
       onConfirm({
         date: selectedDate,
@@ -416,104 +541,24 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
         paidAmount: 0,
         durationMinutes: serviceDuration,
       });
-      return;
+    } finally {
+      setPaymentLoading(false);
     }
-    handleCreatePayment();
-  };
-
-  // Cria agendamento e dispara notificações; status sempre "confirmado".
-  // forma: "pendente" → pagar na recepção. forma: "pix" → mostra QR local.
-  const createAgendamento = async (forma: "pix" | "pendente") => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      toast.error("Faça login para continuar");
-      return null;
-    }
-    const { data: agData, error: agError } = await supabase.from("agendamentos").insert({
-      user_id: user.id,
-      servico: service,
-      variacao: variation || null,
-      data_agendamento: selectedDate,
-      horario: selectedTime,
-      valor: numericPrice,
-      valor_pago: 0,
-      forma_pagamento: forma,
-      status: "confirmado",
-      duracao_minutos: serviceDuration,
-      observacao: observacao.trim(),
-    }).select("id").single();
-
-    if (agError || !agData) {
-      toast.error("Erro ao criar agendamento");
-      return null;
-    }
-
-    setAgendamentoId(agData.id);
-
-    try {
-      const { data: prof } = await supabase
-        .from("profiles")
-        .select("nome, whatsapp")
-        .eq("id", user.id)
-        .maybeSingle();
-      notifyAgendamentoConfirmado({
-        numero: prof?.whatsapp || "",
-        nome: prof?.nome || user.user_metadata?.nome || "",
-        data: selectedDate,
-        horario: selectedTime,
-      });
-      const formaTxt = forma === "pix" ? "(PIX online)" : "(pagar na recepção)";
-      void sendPush({
-        role: "admin",
-        title: "🔔 Novo Agendamento!",
-        message: `${prof?.nome || "Cliente"} — ${service} em ${selectedDate} às ${selectedTime} ${formaTxt}`,
-        url: "/admin/",
-      }).catch((e) => console.warn("admin push failed", e));
-
-      const clienteMsg = forma === "pix"
-        ? `${service} em ${selectedDate} às ${selectedTime}.`
-        : `${service} em ${selectedDate} às ${selectedTime}. Pagamento na recepção.`;
-      await sendPush({
-        role: "cliente",
-        user_id: user.id,
-        title: "✅ Agendamento confirmado!",
-        message: clienteMsg,
-        url: "/",
-      });
-      showLocalNotification("✅ Agendamento confirmado!", clienteMsg);
-    } catch (e) {
-      console.log("notify webhook skipped", e);
-    }
-
-    return agData.id;
-  };
-
-  const handleConfirmRecepcao = async () => {
-    setPaymentLoading(true);
-    const id = await createAgendamento("pendente");
-    setPaymentLoading(false);
-    if (!id) return;
-    onConfirm({
-      date: selectedDate,
-      time: selectedTime,
-      price: numericPrice,
-      paidAmount: 0,
-      durationMinutes: serviceDuration,
-    });
   };
 
   const handleConfirmPixAgora = async () => {
+    if (paymentLoading) return;
     setPaymentLoading(true);
-    const id = await createAgendamento("pix");
-    if (!id) {
+    try {
+      const id = await createAgendamento("pix");
+      if (!id) return;
+      setPaymentData({ gateway: "local", method: "pix" });
+      setPaymentExpiry(Date.now() + 5 * 60 * 1000);
+      setTimeLeft(300);
+      setStep("payment");
+    } finally {
       setPaymentLoading(false);
-      return;
     }
-    setPaymentData({ gateway: "local", method: "pix" });
-    setPaymentExpiry(Date.now() + 5 * 60 * 1000);
-    setTimeLeft(300);
-    setStep("payment");
-    setPaymentLoading(false);
   };
 
 
@@ -876,19 +921,34 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
         </div>
         <div className="pt-6 pb-4">
           {isLocalPix ? (
-            <button onClick={async () => {
-              // Mark local PIX agendamento as confirmado
-              if (agendamentoId) {
-                await supabase.from("agendamentos").update({
-                  status: "confirmado",
-                  valor_pago: paymentAmount,
-                  paid_at: new Date().toISOString(),
-                }).eq("id", agendamentoId);
-              }
-              onConfirm({ date: selectedDate, time: selectedTime, price: numericPrice, paidAmount: paymentAmount, durationMinutes: serviceDuration });
-            }}
-              className="ios-press w-full py-4 rounded-full bg-rose text-primary-foreground font-body font-semibold text-[15px] tracking-wide shadow-[0_4px_20px_-4px_hsl(340_30%_50%/0.4)] transition-all">
-              Confirmar Agendamento
+            <button
+              disabled={paymentLoading}
+              onClick={async () => {
+                if (paymentLoading) return;
+                setPaymentLoading(true);
+                try {
+                  // Mark local PIX agendamento as confirmado
+                  if (agendamentoId) {
+                    const { error } = await supabase.from("agendamentos").update({
+                      status: "confirmado",
+                      valor_pago: paymentAmount,
+                      paid_at: new Date().toISOString(),
+                    }).eq("id", agendamentoId);
+                    if (error) {
+                      toast.error("Erro ao confirmar pagamento. Tente novamente.");
+                      return;
+                    }
+                  }
+                  onConfirm({ date: selectedDate, time: selectedTime, price: numericPrice, paidAmount: paymentAmount, durationMinutes: serviceDuration });
+                } catch {
+                  toast.error("Falha de conexão ao confirmar. Tente novamente.");
+                } finally {
+                  setPaymentLoading(false);
+                }
+              }}
+              className="ios-press w-full py-4 rounded-full bg-rose text-primary-foreground font-body font-semibold text-[15px] tracking-wide shadow-[0_4px_20px_-4px_hsl(340_30%_50%/0.4)] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              {paymentLoading ? <><Loader2 className="w-5 h-5 animate-spin" /> Confirmando...</> : "Confirmar Agendamento"}
             </button>
           ) : (
             <p className="text-center font-body text-[12px] text-muted-foreground">
@@ -926,6 +986,26 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
           <Calendar className="w-4 h-4 text-gold" />
           <span className="font-body text-[11px] uppercase tracking-widest text-muted-foreground font-medium">Selecione o dia</span>
         </div>
+        {!hoursLoaded ? (
+          <div className="flex items-center gap-2.5 py-6 text-muted-foreground font-body text-[13px]">
+            <Loader2 className="w-4 h-4 animate-spin text-gold" />
+            <span>Carregando datas disponíveis...</span>
+          </div>
+        ) : slotsError ? (
+          <div className="rounded-2xl border border-rose/30 bg-rose/5 p-4 text-center space-y-2.5">
+            <p className="font-body text-[13px] text-foreground">Não foi possível carregar os horários.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setHoursLoaded(false);
+                void loadInitialBookingData();
+              }}
+              className="ios-press px-4 py-2 rounded-full bg-rose text-primary-foreground font-body text-[12px] font-medium"
+            >
+              Tentar novamente
+            </button>
+          </div>
+        ) : (
         <div className="flex gap-2.5 overflow-x-auto pb-2 -mx-2 px-2 scrollbar-hide">
           {dates.map((d) => {
             const info = formatDate(d);
@@ -948,6 +1028,7 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
             );
           })}
         </div>
+        )}
       </div>
 
       {/* Time picker */}

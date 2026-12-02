@@ -22,40 +22,45 @@ import AnamnesePdfView from "./pages/AnamnesePdfView";
 import NotFound from "./pages/NotFound";
 import PushPromptModal from "./components/PushPromptModal";
 import InstallAppBanner from "./components/InstallAppBanner";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 const queryClient = new QueryClient();
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <ConfirmProvider>
-      <TooltipProvider>
-        <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/agendar" element={<Agendar />} />
-          <Route path="/simplificada" element={<Agendamento />} />
-          <Route path="/servicos" element={<Servicos />} />
-          <Route path="/produtos" element={<Produtos />} />
-          <Route path="/confirmar" element={<Confirmar />} />
-          <Route path="/sucesso" element={<Sucesso />} />
-          <Route path="/admin/*" element={<Admin />} />
-          <Route path="/cuidados" element={<Cuidados />} />
-          <Route path="/instalar" element={<Instalar />} />
-          <Route path="/admin-bot-wpp" element={<AdminBotWpp />} />
-          <Route path="/avaliar" element={<Avaliar />} />
-          <Route path="/anamnese/:id/pdf" element={<AnamnesePdfView />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-        <PushPromptModal excludePaths={["/admin", "/auth"]} />
-        <InstallAppBanner />
-      </BrowserRouter>
-      </TooltipProvider>
-    </ConfirmProvider>
-  </QueryClientProvider>
+  <ErrorBoundary>
+    <QueryClientProvider client={queryClient}>
+      <ConfirmProvider>
+        <TooltipProvider>
+          <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <ErrorBoundary>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/agendar" element={<Agendar />} />
+              <Route path="/simplificada" element={<Agendamento />} />
+              <Route path="/servicos" element={<Servicos />} />
+              <Route path="/produtos" element={<Produtos />} />
+              <Route path="/confirmar" element={<Confirmar />} />
+              <Route path="/sucesso" element={<Sucesso />} />
+              <Route path="/admin/*" element={<Admin />} />
+              <Route path="/cuidados" element={<Cuidados />} />
+              <Route path="/instalar" element={<Instalar />} />
+              <Route path="/admin-bot-wpp" element={<AdminBotWpp />} />
+              <Route path="/avaliar" element={<Avaliar />} />
+              <Route path="/anamnese/:id/pdf" element={<AnamnesePdfView />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </ErrorBoundary>
+          <PushPromptModal excludePaths={["/admin", "/auth"]} />
+          <InstallAppBanner />
+        </BrowserRouter>
+        </TooltipProvider>
+      </ConfirmProvider>
+    </QueryClientProvider>
+  </ErrorBoundary>
 );
 
 export default App;

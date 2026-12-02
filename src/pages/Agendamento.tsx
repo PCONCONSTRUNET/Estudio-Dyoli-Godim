@@ -43,6 +43,7 @@ const Agendamento = () => {
 
   const handleIdentificar = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     const wa = whatsapp.replace(/\D/g, "");
     if (!nome.trim() || nome.trim().length < 2) {
       toast.error("Informe seu nome completo");
@@ -59,8 +60,7 @@ const Agendamento = () => {
         body: { nome: nome.trim(), whatsapp: wa },
       });
       if (error || !data?.session) {
-        toast.error(data?.error || "Não foi possível iniciar. Tente novamente.");
-        setLoading(false);
+        toast.error(data?.error || error?.message || "Não foi possível iniciar. Tente novamente.");
         return;
       }
       const { error: setErr } = await supabase.auth.setSession({
@@ -69,7 +69,6 @@ const Agendamento = () => {
       });
       if (setErr) {
         toast.error("Falha ao iniciar sessão.");
-        setLoading(false);
         return;
       }
       // Mantém o nome cadastrado se já existia
@@ -78,20 +77,28 @@ const Agendamento = () => {
       setStep("categoria");
     } catch (err) {
       console.error(err);
-      toast.error("Erro ao identificar. Tente novamente.");
+      toast.error("Erro ao identificar. Verifique sua conexão e tente novamente.");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const loadServicos = useCallback(async (showLoader = true) => {
     if (showLoader) setLoadingServicos(true);
-    const { data } = await supabase
-      .from("servicos_app")
-      .select("id, nome, preco, duracao_minutos, categoria")
-      .eq("ativo", true)
-      .order("ordem", { ascending: true });
-    setServicos((data as Servico[]) || []);
-    if (showLoader) setLoadingServicos(false);
+    try {
+      const { data, error } = await supabase
+        .from("servicos_app")
+        .select("id, nome, preco, duracao_minutos, categoria")
+        .eq("ativo", true)
+        .order("ordem", { ascending: true });
+      if (error) throw error;
+      setServicos((data as Servico[]) || []);
+    } catch (err) {
+      console.error("Erro ao carregar serviços:", err);
+      if (showLoader) toast.error("Não foi possível carregar os serviços. Tente novamente.");
+    } finally {
+      if (showLoader) setLoadingServicos(false);
+    }
   }, []);
 
   // ─── Realtime: sincroniza serviços/categorias instantaneamente ───

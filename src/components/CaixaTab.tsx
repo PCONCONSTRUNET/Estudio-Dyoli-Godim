@@ -42,6 +42,14 @@ import {
  CommissionHistoryEntry,
 } from "@/lib/caixa";
 
+const ALL_TIME_CACHE_TTL_MS = 120_000;
+let allTimeCaixaCache: {
+  fetchedAt: number;
+  movs: CaixaMovimentacao[];
+  desp: { valor: number; pago: boolean }[];
+  ajuste: number | null;
+} | null = null;
+
 interface Agendamento {
  id: string;
  servico: string;
@@ -149,6 +157,8 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
      setRetiradaJustificativa("");
       if (insertedData) {
         setDespesas((prev) => [...prev, ...insertedData]);
+        setAllTimeDespesasComissao((prev) => [...prev, ...insertedData]);
+        allTimeCaixaCache = null;
       }
    } catch (err: any) {
      toast.error("Erro ao registrar retirada: " + err.message);
@@ -235,14 +245,17 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
       .select("valor,pago,data_vencimento,tipo,observacao,descricao")
       .gte("data_vencimento", ciclo.startISO)
       .lte("data_vencimento", ciclo.endISO)
+      .limit(1000)
       .then(({ data }: any) => {
         if (!cancelled && data) setDespesas(data);
       });
 
     // 2. Vendas agendadas/realizadas no ciclo (usadas apenas no previsto)
-    (supabase.from as any)("vendas").select("*")
+    (supabase.from as any)("vendas")
+      .select("id,cliente_id,cliente_nome,valor_total,forma_pagamento,pago,data_venda,created_at")
       .gte("data_venda", ciclo.startISO)
       .lte("data_venda", ciclo.endISO)
+      .limit(1000)
       .then(({ data }: any) => {
         if (!cancelled && data) setVendas(data);
       });
@@ -250,31 +263,51 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
     return () => { cancelled = true; };
   }, [ciclo.startISO, ciclo.endISO]);
 
-  // Busca ALL-TIME para comissão acumulada — roda uma vez na montagem
-  // LIMITE: 20.000 registros para evitar full scan no Nano (cresce ~1/agendamento)
+  // Busca ALL-TIME para comissão acumulada — cache curto em memória + queries paralelas
   useEffect(() => {
     let cancelled = false;
+    if (allTimeCaixaCache && Date.now() - allTimeCaixaCache.fetchedAt < ALL_TIME_CACHE_TTL_MS) {
+      setAllTimeMovimentacoes(allTimeCaixaCache.movs);
+      setAllTimeDespesasComissao(allTimeCaixaCache.desp);
+      if (allTimeCaixaCache.ajuste != null) setComissaoAjusteSaldo(allTimeCaixaCache.ajuste);
+      return;
+    }
+
     (async () => {
-      const { data: movs } = await (supabase.from as any)("caixa_movimentacoes")
-        .select("valor,tipo,contabiliza_comissao,forma_pagamento,referencia_tipo,referencia_id,data_pagamento,ocorrido_em,origem,cliente_nome,inferido")
-        .order("ocorrido_em", { ascending: false })
-        .limit(20000); // FIX: sem limit = full scan; 20k cobre anos de histórico
-      if (!cancelled && movs) {
-        setAllTimeMovimentacoes(movs.map((m: any) => ({ ...m, valor: Number(m.valor) })));
-      }
+      const [movsRes, despRes, configRes] = await Promise.all([
+        (supabase.from as any)("caixa_movimentacoes")
+          .select("valor,tipo,contabiliza_comissao,forma_pagamento,referencia_tipo,referencia_id,data_pagamento,ocorrido_em,origem,cliente_nome,inferido")
+          .order("ocorrido_em", { ascending: false })
+          .limit(20000),
+        (supabase.from as any)("despesas")
+          .select("valor,pago")
+          .eq("tipo", "comissao")
+          .eq("pago", true)
+          .limit(5000),
+        (supabase.from as any)("caixa_config")
+          .select("saldo_fisico_manual")
+          .eq("id", "comissao_ajuste_saldo")
+          .maybeSingle(),
+      ]);
 
-      const { data: desp } = await (supabase.from as any)("despesas")
-        .select("valor,pago")
-        .eq("tipo", "comissao")
-        .eq("pago", true);
-      if (!cancelled && desp) setAllTimeDespesasComissao(desp);
+      if (cancelled) return;
+      const normalizedMovs = (movsRes.data || []).map((m: any) => ({ ...m, valor: Number(m.valor) }));
+      const despData = despRes.data || [];
+      const ajusteVal = configRes.data?.saldo_fisico_manual != null
+        ? Number(configRes.data.saldo_fisico_manual)
+        : null;
 
-      const { data: configAjuste } = await (supabase.from as any)("caixa_config")
-        .select("saldo_fisico_manual")
-        .eq("id", "comissao_ajuste_saldo")
-        .maybeSingle();
-      if (!cancelled && configAjuste?.saldo_fisico_manual != null) {
-        setComissaoAjusteSaldo(Number(configAjuste.saldo_fisico_manual));
+      if (movsRes.data) setAllTimeMovimentacoes(normalizedMovs);
+      if (despRes.data) setAllTimeDespesasComissao(despData);
+      if (ajusteVal != null) setComissaoAjusteSaldo(ajusteVal);
+
+      if (!movsRes.error && !despRes.error) {
+        allTimeCaixaCache = {
+          fetchedAt: Date.now(),
+          movs: normalizedMovs,
+          desp: despData,
+          ajuste: ajusteVal,
+        };
       }
     })();
     return () => { cancelled = true; };
@@ -323,6 +356,7 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
         "postgres_changes",
         { event: "*", schema: "public", table: "caixa_movimentacoes" },
         () => {
+          allTimeCaixaCache = null;
           // Incrementa o tick para re-disparar o useEffect de dados sem recriar o canal
           setMovimentacoesRefreshTick(t => t + 1);
         },
