@@ -21,6 +21,8 @@ interface ClienteItem {
   id: string;
   nome: string;
   whatsapp: string;
+  agendamentoAlias?: boolean;
+  viaNome?: string;
 }
 
 export interface PaymentLinkInitialClient {
@@ -212,20 +214,55 @@ export default function PaymentLinkModal({
     const timer = setTimeout(async () => {
       try {
         const digits = q.replace(/\D/g, "");
-        let req = supabase.from("profiles").select("id, nome, whatsapp").limit(10);
-        req =
+        const baseReq = supabase.from("profiles").select("id, nome, whatsapp");
+        const req = (
           digits.length >= 4
-            ? req.or(`nome.ilike.%${q}%,whatsapp.ilike.%${digits}%`)
-            : req.ilike("nome", `%${q}%`);
-        const { data } = await req;
-        if (!cancelled && Array.isArray(data)) {
-          setRemoteClientes(
-            data.map((r: any) => ({
-              id: String(r.id),
-              nome: String(r.nome || ""),
-              whatsapp: String(r.whatsapp || ""),
-            })),
-          );
+            ? baseReq.or(`nome.ilike.%${q}%,whatsapp.ilike.%${digits}%`)
+            : baseReq.ilike("nome", `%${q}%`)
+        ).limit(10);
+        const [{ data: profData }, { data: agData }] = await Promise.all([
+          req,
+          supabase
+            .from("agendamentos")
+            .select("user_id, cliente_nome")
+            .ilike("cliente_nome", `%${q}%`)
+            .limit(10),
+        ]);
+        if (!cancelled) {
+          const list: ClienteItem[] = [];
+          const seenNames = new Set(clientes.map((c) => c.nome.trim().toLowerCase()));
+          if (Array.isArray(profData)) {
+            for (const r of profData as any[]) {
+              const nm = String(r.nome || "");
+              seenNames.add(nm.trim().toLowerCase());
+              list.push({
+                id: String(r.id),
+                nome: nm,
+                whatsapp: String(r.whatsapp || ""),
+              });
+            }
+          }
+          if (Array.isArray(agData)) {
+            for (const ag of agData as any[]) {
+              const nm = String(ag.cliente_nome || "").trim();
+              if (!nm || nm === "Registro de Pagamento") continue;
+              const key = nm.toLowerCase();
+              if (seenNames.has(key)) continue;
+              seenNames.add(key);
+              const linked = ag.user_id
+                ? clientes.find((c) => c.id === ag.user_id) ||
+                  list.find((c) => c.id === ag.user_id)
+                : undefined;
+              list.push({
+                id: `ag-alias:${key}`,
+                nome: nm,
+                whatsapp: linked?.whatsapp || "",
+                agendamentoAlias: true,
+                viaNome: linked?.nome,
+              });
+            }
+          }
+          setRemoteClientes(list);
         }
       } catch {
         // ignora erro de busca complementar
@@ -246,6 +283,8 @@ export default function PaymentLinkModal({
     for (const c of remoteClientes) {
       const existing = map.get(c.id);
       map.set(c.id, {
+        ...existing,
+        ...c,
         id: c.id,
         nome: c.nome || existing?.nome || "",
         whatsapp: c.whatsapp || existing?.whatsapp || "",
@@ -295,7 +334,7 @@ export default function PaymentLinkModal({
   if (!open) return null;
 
   const handleSelectCliente = (c: ClienteItem) => {
-    setSelectedUserId(c.id);
+    setSelectedUserId(c.agendamentoAlias ? null : c.id);
     setClienteNome(c.nome);
     const formatted = formatWhatsappDisplay(c.whatsapp);
     setWhatsapp(formatted);
@@ -330,7 +369,7 @@ export default function PaymentLinkModal({
           mode: "payment_link",
           amount: valorNum,
           description: descricao.trim() || "Atendimento / Pagamento",
-          user_id: selectedUserId,
+          user_id: selectedUserId && !selectedUserId.startsWith("ag-alias:") ? selectedUserId : null,
           cliente_nome: nomeFinal,
           whatsapp: whatsapp.replace(/\D/g, ""),
           allowed_methods: {
@@ -573,8 +612,11 @@ export default function PaymentLinkModal({
                       >
                         <div className="min-w-0">
                           <p className="font-body text-[12px] font-medium text-primary-foreground truncate">{c.nome}</p>
-                          <p className="font-body text-[10px] text-primary-foreground/45">
+                          <p className="font-body text-[10px] text-primary-foreground/45 truncate">
                             {c.whatsapp ? formatWhatsappDisplay(c.whatsapp) : "Sem WhatsApp cadastrado"}
+                            {c.agendamentoAlias
+                              ? ` · Do agendamento${c.viaNome ? ` (via ${c.viaNome})` : ""}`
+                              : ""}
                           </p>
                         </div>
                         {pend > 0 && (

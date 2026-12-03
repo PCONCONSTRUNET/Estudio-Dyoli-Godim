@@ -1318,16 +1318,28 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
         ? (clientes.find(c => c.id === manualCliente)?.nome || "")
         : manualClienteNome.trim();
 
+      const normalizePersonText = (s: string) =>
+        (s || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .trim();
+
       // Auto-registrar o cliente caso seja inserido apenas o nome
       if (!userId && clienteNome) {
         let existingClient = null;
         const cleanManualPhone = manualClienteTelefone.replace(/\D/g, "");
         if (cleanManualPhone) {
           const normalizedManualPhone = normalizeWhatsappNumber(cleanManualPhone);
+          const typedFirstName = normalizePersonText(clienteNome).split(/\s+/)[0] || "";
           existingClient = clientes.find((c) => {
             const cClean = (c.whatsapp || "").replace(/\D/g, "");
             if (!cClean) return false;
-            return cClean === cleanManualPhone || normalizeWhatsappNumber(cClean) === normalizedManualPhone;
+            const phoneMatch = cClean === cleanManualPhone || normalizeWhatsappNumber(cClean) === normalizedManualPhone;
+            if (!phoneMatch) return false;
+            // Só vincula pelo telefone se o primeiro nome também coincidir (evita misturar familiares como mãe/filha)
+            const cFirstName = normalizePersonText(c.nome).split(/\s+/)[0] || "";
+            return !typedFirstName || !cFirstName || cFirstName === typedFirstName;
           });
         }
         
@@ -2838,45 +2850,111 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                             >
                               Sem cliente (presencial)
                             </button>
-                            {clientes
-                              .filter(c =>
-                                c.nome.toLowerCase().includes(manualClienteSearch.toLowerCase()) ||
-                                c.whatsapp.includes(manualClienteSearch)
-                              )
-                              .length === 0 && manualClienteSearch ? (
-                              <p className="px-4 py-3 font-body text-[12px] text-primary-foreground/30 text-center">Nenhum cliente encontrado</p>
-                            ) : (
-                              clientes
-                                .filter(c =>
-                                  c.nome.toLowerCase().includes(manualClienteSearch.toLowerCase()) ||
-                                  c.whatsapp.includes(manualClienteSearch)
-                                )
-                                .map(c => (
-                                  <button
-                                    key={c.id}
-                                    onMouseDown={(e) => e.preventDefault()}
-                                    onClick={() => {
-                                      setManualCliente(c.id);
-                                      setManualClienteNome(c.nome);
-                                      setManualClienteSearch("");
-                                      setManualClienteOpen(false);
-                                    }}
-                                    className={`w-full text-left px-4 py-3 font-body text-[13px] transition-all hover:bg-gold/10 flex items-center justify-between gap-3 ${
-                                      manualCliente === c.id ? "bg-gold/10 text-gold" : "text-primary-foreground"
-                                    }`}
-                                  >
-                                    <span className="font-medium truncate">{c.nome}</span>
-                                    <span className="flex items-center gap-2 shrink-0">
-                                      {Number(c.credito_saldo || 0) > 0 && (
-                                        <span className="inline-flex items-center gap-1 rounded-full border border-blue-400/30 bg-blue-500/15 px-1.5 py-0.5 text-[9px] font-bold text-blue-300">
-                                          💳 R$ {Number(c.credito_saldo).toFixed(2).replace(".", ",")}
+                            {(() => {
+                              const q = manualClienteSearch.trim().toLowerCase();
+                              const matchedClientes = clientes.filter(
+                                (c) =>
+                                  c.nome.toLowerCase().includes(q) ||
+                                  c.whatsapp.includes(manualClienteSearch),
+                              );
+
+                              // Inclui nomes registrados apenas em agendamentos (ex: atendimento para familiar/presencial sem perfil próprio)
+                              const profileNamesSet = new Set(
+                                clientes.map((c) => c.nome.trim().toLowerCase()),
+                              );
+                              const agAliasesMap = new Map<
+                                string,
+                                { nome: string; whatsapp: string; viaNome?: string }
+                              >();
+                              if (q) {
+                                for (const a of agendamentos) {
+                                  const rawNome = (a.cliente_nome || "").trim();
+                                  if (
+                                    !rawNome ||
+                                    rawNome === "Registro de Pagamento" ||
+                                    !rawNome.toLowerCase().includes(q)
+                                  ) {
+                                    continue;
+                                  }
+                                  const key = rawNome.toLowerCase();
+                                  if (profileNamesSet.has(key) || agAliasesMap.has(key)) continue;
+                                  const linked = a.user_id
+                                    ? clientes.find((c) => c.id === a.user_id)
+                                    : undefined;
+                                  agAliasesMap.set(key, {
+                                    nome: rawNome,
+                                    whatsapp: linked?.whatsapp || "",
+                                    viaNome: linked?.nome,
+                                  });
+                                  if (agAliasesMap.size >= 10) break;
+                                }
+                              }
+                              const matchedAgAliases = Array.from(agAliasesMap.values());
+
+                              if (matchedClientes.length === 0 && matchedAgAliases.length === 0 && manualClienteSearch) {
+                                return (
+                                  <p className="px-4 py-3 font-body text-[12px] text-primary-foreground/30 text-center">
+                                    Nenhum cliente encontrado
+                                  </p>
+                                );
+                              }
+
+                              return (
+                                <>
+                                  {matchedClientes.map((c) => (
+                                    <button
+                                      key={c.id}
+                                      onMouseDown={(e) => e.preventDefault()}
+                                      onClick={() => {
+                                        setManualCliente(c.id);
+                                        setManualClienteNome(c.nome);
+                                        setManualClienteSearch("");
+                                        setManualClienteOpen(false);
+                                      }}
+                                      className={`w-full text-left px-4 py-3 font-body text-[13px] transition-all hover:bg-gold/10 flex items-center justify-between gap-3 ${
+                                        manualCliente === c.id ? "bg-gold/10 text-gold" : "text-primary-foreground"
+                                      }`}
+                                    >
+                                      <span className="font-medium truncate">{c.nome}</span>
+                                      <span className="flex items-center gap-2 shrink-0">
+                                        {Number(c.credito_saldo || 0) > 0 && (
+                                          <span className="inline-flex items-center gap-1 rounded-full border border-blue-400/30 bg-blue-500/15 px-1.5 py-0.5 text-[9px] font-bold text-blue-300">
+                                            💳 R$ {Number(c.credito_saldo).toFixed(2).replace(".", ",")}
+                                          </span>
+                                        )}
+                                        <span className="text-[11px] text-primary-foreground/40 tabular-nums">{c.whatsapp}</span>
+                                      </span>
+                                    </button>
+                                  ))}
+                                  {matchedAgAliases.map((alias) => (
+                                    <button
+                                      key={`ag-alias-${alias.nome}`}
+                                      onMouseDown={(e) => e.preventDefault()}
+                                      onClick={() => {
+                                        setManualCliente("");
+                                        setManualClienteNome(alias.nome);
+                                        setManualClienteTelefone(alias.whatsapp || "");
+                                        setManualClienteSearch("");
+                                        setManualClienteOpen(false);
+                                      }}
+                                      className="w-full text-left px-4 py-3 font-body text-[13px] transition-all hover:bg-gold/10 flex items-center justify-between gap-3 text-primary-foreground border-t border-white/[0.04]"
+                                    >
+                                      <div className="min-w-0">
+                                        <span className="font-medium truncate block">{alias.nome}</span>
+                                        <span className="text-[10px] text-amber-300/80 block truncate">
+                                          Do agendamento{alias.viaNome ? ` · via ${alias.viaNome}` : ""} (cria cadastro ao salvar)
+                                        </span>
+                                      </div>
+                                      {alias.whatsapp && (
+                                        <span className="text-[11px] text-primary-foreground/40 tabular-nums shrink-0">
+                                          {alias.whatsapp}
                                         </span>
                                       )}
-                                      <span className="text-[11px] text-primary-foreground/40 tabular-nums">{c.whatsapp}</span>
-                                    </span>
-                                  </button>
-                                ))
-                            )}
+                                    </button>
+                                  ))}
+                                </>
+                              );
+                            })()}
                           </div>
                         </div>
                       )}
@@ -3231,10 +3309,38 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                 (a) => a.status !== "cancelado" && a.status !== "falta" && (Number(a.valor_pago || 0) + Number(a.valor_desconto_credito || 0)) < Number(a.valor)
               ).length;
 
-              const clientSearch = searchTerm.toLowerCase();
-              const filteredClientes = activeClientes.filter((c) => {
+              const clientSearch = searchTerm.toLowerCase().trim();
+              const matchedAgNomeByUserId: Record<string, string> = {};
+              if (clientSearch) {
+                for (const a of activeAgendamentos) {
+                  if (a.user_id && a.cliente_nome && a.cliente_nome.toLowerCase().includes(clientSearch)) {
+                    if (!matchedAgNomeByUserId[a.user_id]) {
+                      matchedAgNomeByUserId[a.user_id] = a.cliente_nome;
+                    }
+                  }
+                }
+              }
+              const mergedSearchClientes = clientSearch
+                ? (() => {
+                    const map = new Map<string, Profile>();
+                    for (const c of activeClientes) map.set(c.id, c);
+                    for (const uid of Object.keys(matchedAgNomeByUserId)) {
+                      if (!map.has(uid)) {
+                        const prof = clientes.find((c) => c.id === uid);
+                        if (prof) map.set(uid, prof);
+                      }
+                    }
+                    return Array.from(map.values());
+                  })()
+                : activeClientes;
+
+              const filteredClientes = mergedSearchClientes.filter((c) => {
                 if (!clientSearch) return true;
-                return c.nome.toLowerCase().includes(clientSearch) || c.whatsapp.includes(clientSearch);
+                return (
+                  c.nome.toLowerCase().includes(clientSearch) ||
+                  c.whatsapp.includes(clientSearch) ||
+                  Boolean(matchedAgNomeByUserId[c.id])
+                );
               });
 
               const totalClientes = clientes.length;
@@ -3316,6 +3422,12 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                               </div>
                               <div className="flex-1 min-w-0">
                                 <p className="font-body text-[16px] font-medium text-white/90 truncate">{c.nome}</p>
+                                {matchedAgNomeByUserId[c.id] &&
+                                  matchedAgNomeByUserId[c.id].trim().toLowerCase() !== c.nome.trim().toLowerCase() && (
+                                    <p className="font-body text-[11px] text-amber-300/90 truncate">
+                                      Em agendamento: {matchedAgNomeByUserId[c.id]}
+                                    </p>
+                                  )}
                                 <div className="flex items-center gap-2 mt-0.5">
                                   <p className="font-body text-[13px] text-white/40">{formatWhatsapp(c.whatsapp)}</p>
                                 </div>

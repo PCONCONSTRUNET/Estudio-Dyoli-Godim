@@ -220,4 +220,89 @@ describe("PaymentLinkModal fluxo de seleção de cliente e envio WhatsApp via AP
     expect(sentMessage).toContain("Escova Modelada");
     expect(sentMessage).toContain("120,00");
   });
+
+  it("encontra cliente presente apenas em agendamentos.cliente_nome, preenche WhatsApp vinculado e mantém user_id nulo", async () => {
+    const makeChain = (rows: any[]) => {
+      const chain: any = {
+        select: () => chain,
+        neq: () => chain,
+        eq: () => chain,
+        ilike: () => chain,
+        or: () => chain,
+        order: () => chain,
+        limit: vi.fn().mockResolvedValue({ data: rows, error: null }),
+        update: () => ({
+          eq: vi.fn().mockResolvedValue({ error: null }),
+        }),
+      };
+      return chain;
+    };
+
+    fromMock.mockImplementation((table: string) => {
+      if (table === "agendamentos") {
+        return makeChain([
+          { user_id: "catia-id", cliente_nome: "Edith Theresinha Linck" },
+        ]);
+      }
+      return makeChain([]);
+    });
+
+    const generatedUrl = "https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=edith-789";
+    invokeMock.mockResolvedValue({
+      data: {
+        ok: true,
+        link: {
+          id: "pl-edith",
+          user_id: null,
+          cliente_nome: "Edith Theresinha Linck",
+          whatsapp: "48991684714",
+          descricao: "Retoque",
+          valor: 150,
+          status: "pendente",
+          init_point: generatedUrl,
+          forma_pagamento: null,
+          valor_abatido: 0,
+          valor_excedente: 0,
+          paid_at: null,
+          created_at: "2026-12-03T18:00:00Z",
+        },
+      },
+      error: null,
+    });
+
+    render(
+      <PaymentLinkModal
+        open={true}
+        onClose={vi.fn()}
+        clientes={[{ id: "catia-id", nome: "Catia Linck", whatsapp: "48991684714" }]}
+        pendingByUserId={{}}
+      />,
+    );
+
+    const nomeInput = screen.getByPlaceholderText("Digite o nome ou selecione...");
+    fireEvent.focus(nomeInput);
+    fireEvent.change(nomeInput, { target: { value: "edith" } });
+
+    const edithOpt = await screen.findByText("Edith Theresinha Linck");
+    fireEvent.click(edithOpt);
+
+    const wppInput = screen.getByPlaceholderText("(48) 99999-9999") as HTMLInputElement;
+    expect(wppInput.value).toBe("(48) 99168-4714");
+
+    fireEvent.change(screen.getByPlaceholderText("Ex: 200,00"), {
+      target: { value: "150" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Gerar Link/i }));
+
+    await waitFor(() => {
+      expect(invokeMock).toHaveBeenCalledTimes(1);
+    });
+    expect(invokeMock.mock.calls[0][1].body).toMatchObject({
+      mode: "payment_link",
+      user_id: null,
+      cliente_nome: "Edith Theresinha Linck",
+      whatsapp: "48991684714",
+      amount: 150,
+    });
+  });
 });
