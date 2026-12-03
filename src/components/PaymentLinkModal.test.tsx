@@ -1,0 +1,223 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import PaymentLinkModal, {
+  buildPaymentLinkWhatsappMessage,
+  formatWhatsappDisplay,
+} from "./PaymentLinkModal";
+
+const { invokeMock, sendWhatsAppViaApiMock, fromMock, toastSuccessMock, toastErrorMock } = vi.hoisted(() => ({
+  invokeMock: vi.fn(),
+  sendWhatsAppViaApiMock: vi.fn(),
+  fromMock: vi.fn(),
+  toastSuccessMock: vi.fn(),
+  toastErrorMock: vi.fn(),
+}));
+
+vi.mock("@/lib/notify-webhook", () => ({
+  sendWhatsAppViaApi: sendWhatsAppViaApiMock,
+}));
+
+vi.mock("sonner", () => ({
+  toast: {
+    success: toastSuccessMock,
+    error: toastErrorMock,
+    info: vi.fn(),
+  },
+}));
+
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    functions: {
+      invoke: invokeMock,
+    },
+    from: fromMock,
+  },
+}));
+
+describe("PaymentLinkModal helpers", () => {
+  it("formata WhatsApp com ou sem DDI 55 para exibição limpa", () => {
+    expect(formatWhatsappDisplay("5548999991234")).toBe("(48) 99999-1234");
+    expect(formatWhatsappDisplay("48999991234")).toBe("(48) 99999-1234");
+    expect(formatWhatsappDisplay("4832221111")).toBe("(48) 3222-1111");
+  });
+
+  it("monta mensagem clara com link de pagamento, valor e serviço", () => {
+    const msg = buildPaymentLinkWhatsappMessage({
+      clienteNome: "Maria Silva",
+      valor: 200,
+      descricao: "Mechas + Hidratação",
+      initPoint: "https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=abc",
+    });
+
+    expect(msg).toContain("Maria");
+    expect(msg).toContain("link de pagamento");
+    expect(msg).toContain("Mechas + Hidratação");
+    expect(msg).toContain("200,00");
+    expect(msg).toContain("https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=abc");
+  });
+});
+
+describe("PaymentLinkModal fluxo de seleção de cliente e envio WhatsApp via API", () => {
+  const clientes = [
+    { id: "cli-1", nome: "Maria Silva", whatsapp: "5548999991234" },
+    { id: "cli-2", nome: "Ana Costa", whatsapp: "" },
+  ];
+
+  beforeEach(() => {
+    invokeMock.mockReset();
+    sendWhatsAppViaApiMock.mockReset().mockResolvedValue({ ok: true });
+    toastSuccessMock.mockReset();
+    toastErrorMock.mockReset();
+
+    const makeChain = (rows: any[]) => {
+      const chain: any = {
+        select: () => chain,
+        neq: () => chain,
+        eq: () => chain,
+        ilike: () => chain,
+        or: () => chain,
+        order: () => chain,
+        limit: vi.fn().mockResolvedValue({ data: rows, error: null }),
+        update: () => ({
+          eq: vi.fn().mockResolvedValue({ error: null }),
+        }),
+      };
+      return chain;
+    };
+
+    fromMock.mockImplementation(() => makeChain([]));
+  });
+
+  it("preenche o WhatsApp automaticamente ao selecionar cliente e envia o mesmo link gerado via API", async () => {
+    const generatedUrl = "https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=link-123";
+    invokeMock.mockResolvedValue({
+      data: {
+        ok: true,
+        link: {
+          id: "pl-1",
+          user_id: "cli-1",
+          cliente_nome: "Maria Silva",
+          whatsapp: "48999991234",
+          descricao: "Progressiva",
+          valor: 200,
+          status: "pendente",
+          init_point: generatedUrl,
+          forma_pagamento: null,
+          valor_abatido: 0,
+          valor_excedente: 0,
+          paid_at: null,
+          created_at: "2026-12-02T20:00:00Z",
+        },
+      },
+      error: null,
+    });
+
+    render(
+      <PaymentLinkModal
+        open={true}
+        onClose={vi.fn()}
+        clientes={clientes}
+        pendingByUserId={{ "cli-1": 500 }}
+      />,
+    );
+
+    const nomeInput = screen.getByPlaceholderText("Digite o nome ou selecione...");
+    fireEvent.focus(nomeInput);
+
+    const mariaOpt = await screen.findByText("Maria Silva");
+    fireEvent.click(mariaOpt);
+
+    const wppInput = screen.getByPlaceholderText("(48) 99999-9999") as HTMLInputElement;
+    expect(wppInput.value).toBe("(48) 99999-1234");
+    expect(screen.getByText("✓ do cadastro")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText("Ex: 200,00"), {
+      target: { value: "200,00" },
+    });
+    fireEvent.change(
+      screen.getByPlaceholderText("Ex: Micropigmentação, Sinal, Pagamento parcial..."),
+      { target: { value: "Progressiva" } },
+    );
+
+    // 1. Clica em "Gerar Link"
+    fireEvent.click(screen.getByRole("button", { name: /Gerar Link/i }));
+
+    await waitFor(() => {
+      expect(invokeMock).toHaveBeenCalledTimes(1);
+    });
+    expect(await screen.findByText(generatedUrl)).toBeInTheDocument();
+
+    // 2. Agora clica no botão principal de envio ("Enviar Link no WhatsApp") — NÃO deve gerar outro link
+    fireEvent.click(screen.getByRole("button", { name: /Enviar Link no WhatsApp/i }));
+
+    await waitFor(() => {
+      expect(sendWhatsAppViaApiMock).toHaveBeenCalledTimes(1);
+    });
+    expect(invokeMock).toHaveBeenCalledTimes(1);
+
+    const [sentNumber, sentMessage] = sendWhatsAppViaApiMock.mock.calls[0];
+    expect(sentNumber).toBe("48999991234");
+    expect(sentMessage).toContain(generatedUrl);
+    expect(sentMessage).toContain("Progressiva");
+    expect(sentMessage).toContain("200,00");
+  });
+
+  it("gera o link e já envia automaticamente pela API ao clicar em 'Gerar e Enviar WhatsApp'", async () => {
+    const generatedUrl = "https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=direto-456";
+    invokeMock.mockResolvedValue({
+      data: {
+        ok: true,
+        link: {
+          id: "pl-2",
+          user_id: "cli-1",
+          cliente_nome: "Maria Silva",
+          whatsapp: "48999991234",
+          descricao: "Escova Modelada",
+          valor: 120,
+          status: "pendente",
+          init_point: generatedUrl,
+          forma_pagamento: null,
+          valor_abatido: 0,
+          valor_excedente: 0,
+          paid_at: null,
+          created_at: "2026-12-02T20:00:00Z",
+        },
+      },
+      error: null,
+    });
+
+    render(
+      <PaymentLinkModal
+        open={true}
+        onClose={vi.fn()}
+        clientes={clientes}
+        pendingByUserId={{}}
+      />,
+    );
+
+    const nomeInput = screen.getByPlaceholderText("Digite o nome ou selecione...");
+    fireEvent.focus(nomeInput);
+    fireEvent.click(await screen.findByText("Maria Silva"));
+
+    fireEvent.change(screen.getByPlaceholderText("Ex: 200,00"), {
+      target: { value: "120" },
+    });
+    fireEvent.change(
+      screen.getByPlaceholderText("Ex: Micropigmentação, Sinal, Pagamento parcial..."),
+      { target: { value: "Escova Modelada" } },
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Gerar e Enviar WhatsApp/i }));
+
+    await waitFor(() => {
+      expect(invokeMock).toHaveBeenCalledTimes(1);
+      expect(sendWhatsAppViaApiMock).toHaveBeenCalledTimes(1);
+    });
+
+    const [sentNumber, sentMessage] = sendWhatsAppViaApiMock.mock.calls[0];
+    expect(sentNumber).toBe("48999991234");
+    expect(sentMessage).toContain(generatedUrl);
+    expect(sentMessage).toContain("Escova Modelada");
+    expect(sentMessage).toContain("120,00");
+  });
+});

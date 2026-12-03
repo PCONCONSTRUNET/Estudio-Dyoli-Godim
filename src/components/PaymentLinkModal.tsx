@@ -58,6 +58,36 @@ interface PaymentLinkModalProps {
 const formatBRL = (v: number) =>
   (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
+export function formatWhatsappDisplay(raw?: string | null): string {
+  let digits = (raw || "").replace(/\D/g, "").replace(/^0+/, "");
+  if ((digits.length === 12 || digits.length === 13) && digits.startsWith("55")) {
+    digits = digits.slice(2);
+  }
+  if (digits.length === 11) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+  }
+  if (digits.length === 10) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  }
+  return raw?.trim() || digits;
+}
+
+export function buildPaymentLinkWhatsappMessage(params: {
+  clienteNome: string;
+  valor: number;
+  descricao: string;
+  initPoint: string;
+}): string {
+  const primeiroNome = (params.clienteNome || "cliente").trim().split(/\s+/)[0] || "cliente";
+  const desc = (params.descricao || "Atendimento").trim();
+  return (
+    `Olá, ${primeiroNome}! 🌸\n\n` +
+    `Segue o *link de pagamento* referente a *${desc}* no valor de *${formatBRL(params.valor)}* — *Estúdio Dyoli Godim*:\n\n` +
+    `🔗 ${params.initPoint}\n\n` +
+    `Assim que concluir o pagamento, já fica registrado automaticamente no nosso sistema. Qualquer dúvida estou por aqui! 🤍`
+  );
+}
+
 export default function PaymentLinkModal({
   open,
   onClose,
@@ -69,14 +99,18 @@ export default function PaymentLinkModal({
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [clienteNome, setClienteNome] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
+  const [whatsappAutoFilled, setWhatsappAutoFilled] = useState(false);
   const [clientDropdownOpen, setClientDropdownOpen] = useState(false);
+  const [remoteClientes, setRemoteClientes] = useState<ClienteItem[]>([]);
   const [descricao, setDescricao] = useState("");
   const [valorInput, setValorInput] = useState("");
   const [allowPix, setAllowPix] = useState(true);
   const [allowCartao, setAllowCartao] = useState(true);
   const [allowBoleto, setAllowBoleto] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [sendingDirectWpp, setSendingDirectWpp] = useState(false);
   const [generatedLink, setGeneratedLink] = useState<PaymentLinkRow | null>(null);
+  const [generatedSignature, setGeneratedSignature] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [sendingWppId, setSendingWppId] = useState<string | null>(null);
   const [checkingId, setCheckingId] = useState<string | null>(null);
@@ -101,43 +135,137 @@ export default function PaymentLinkModal({
 
   useEffect(() => {
     if (!open) return;
+    let cancelled = false;
     setGeneratedLink(null);
+    setGeneratedSignature(null);
+
     if (initialClient) {
       const validUid =
         initialClient.userId && initialClient.userId !== "admin"
           ? initialClient.userId
           : null;
-      setSelectedUserId(validUid);
+      const nomeLimpo = (initialClient.nome || "").trim();
+      const matched =
+        (validUid ? clientes.find((c) => c.id === validUid) : undefined) ||
+        (nomeLimpo
+          ? clientes.find((c) => c.nome.trim().toLowerCase() === nomeLimpo.toLowerCase())
+          : undefined);
+
+      const resolvedUid = validUid || matched?.id || null;
+      const resolvedWpp = initialClient.whatsapp || matched?.whatsapp || "";
+
+      setSelectedUserId(resolvedUid);
       setClienteNome(initialClient.nome || "");
-      const matched = validUid ? clientes.find((c) => c.id === validUid) : undefined;
-      setWhatsapp(initialClient.whatsapp || matched?.whatsapp || "");
+      setWhatsapp(formatWhatsappDisplay(resolvedWpp));
+      setWhatsappAutoFilled(Boolean(resolvedWpp));
       setValorInput(
         initialClient.pendingAmount && initialClient.pendingAmount > 0
           ? initialClient.pendingAmount.toFixed(2).replace(".", ",")
           : "",
       );
       setDescricao("Atendimento / Pagamento");
+
+      // Se o cliente não veio com WhatsApp em memória, tenta buscar diretamente em profiles
+      if (!resolvedWpp && (resolvedUid || nomeLimpo)) {
+        void (async () => {
+          try {
+            let query = supabase.from("profiles").select("id, nome, whatsapp").limit(1);
+            query = resolvedUid ? query.eq("id", resolvedUid) : query.ilike("nome", nomeLimpo);
+            const { data } = await query;
+            if (!cancelled && data?.[0]?.whatsapp) {
+              setSelectedUserId((cur) => cur || data[0].id);
+              setWhatsapp((cur) => cur || formatWhatsappDisplay(data[0].whatsapp));
+              setWhatsappAutoFilled(true);
+            }
+          } catch {
+            // ignora erro silenciosamente
+          }
+        })();
+      }
     } else {
       setSelectedUserId(null);
       setClienteNome("");
       setWhatsapp("");
+      setWhatsappAutoFilled(false);
       setValorInput("");
       setDescricao("");
     }
     void loadRecentLinks();
+
+    return () => {
+      cancelled = true;
+    };
   }, [open, initialClient]);
+
+  // Busca remota complementar em profiles caso haja mais clientes além do limite inicial do Admin
+  useEffect(() => {
+    if (!open) {
+      setRemoteClientes([]);
+      return;
+    }
+    const q = clienteNome.trim();
+    if (q.length < 2) {
+      setRemoteClientes([]);
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const digits = q.replace(/\D/g, "");
+        let req = supabase.from("profiles").select("id, nome, whatsapp").limit(10);
+        req =
+          digits.length >= 4
+            ? req.or(`nome.ilike.%${q}%,whatsapp.ilike.%${digits}%`)
+            : req.ilike("nome", `%${q}%`);
+        const { data } = await req;
+        if (!cancelled && Array.isArray(data)) {
+          setRemoteClientes(
+            data.map((r: any) => ({
+              id: String(r.id),
+              nome: String(r.nome || ""),
+              whatsapp: String(r.whatsapp || ""),
+            })),
+          );
+        }
+      } catch {
+        // ignora erro de busca complementar
+      }
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [open, clienteNome]);
+
+  const allClientes = useMemo(() => {
+    const map = new Map<string, ClienteItem>();
+    for (const c of clientes) {
+      map.set(c.id, c);
+    }
+    for (const c of remoteClientes) {
+      const existing = map.get(c.id);
+      map.set(c.id, {
+        id: c.id,
+        nome: c.nome || existing?.nome || "",
+        whatsapp: c.whatsapp || existing?.whatsapp || "",
+      });
+    }
+    return Array.from(map.values());
+  }, [clientes, remoteClientes]);
 
   const filteredClientes = useMemo(() => {
     const q = clienteNome.trim().toLowerCase();
-    if (!q) return clientes.slice(0, 8);
-    return clientes
+    if (!q) return allClientes.slice(0, 8);
+    const qDigits = q.replace(/\D/g, "");
+    return allClientes
       .filter(
         (c) =>
           c.nome.toLowerCase().includes(q) ||
-          (c.whatsapp || "").replace(/\D/g, "").includes(q.replace(/\D/g, "")),
+          (qDigits.length > 0 && (c.whatsapp || "").replace(/\D/g, "").includes(qDigits)),
       )
       .slice(0, 8);
-  }, [clientes, clienteNome]);
+  }, [allClientes, clienteNome]);
 
   const currentPending = useMemo(() => {
     if (selectedUserId && pendingByUserId[selectedUserId] > 0) {
@@ -146,29 +274,53 @@ export default function PaymentLinkModal({
     return 0;
   }, [selectedUserId, pendingByUserId]);
 
+  const currentPayloadSignature = useMemo(() => {
+    const valorNum = parseCurrencyStr(valorInput);
+    return JSON.stringify({
+      u: selectedUserId || "",
+      n: clienteNome.trim(),
+      v: Number.isFinite(valorNum) ? valorNum.toFixed(2) : "0",
+      d: descricao.trim() || "Atendimento / Pagamento",
+      p: allowPix,
+      c: allowCartao,
+      b: allowBoleto,
+    });
+  }, [selectedUserId, clienteNome, valorInput, descricao, allowPix, allowCartao, allowBoleto]);
+
+  const activeGeneratedLink =
+    generatedLink && generatedLink.init_point && generatedSignature === currentPayloadSignature
+      ? generatedLink
+      : null;
+
   if (!open) return null;
 
   const handleSelectCliente = (c: ClienteItem) => {
     setSelectedUserId(c.id);
     setClienteNome(c.nome);
-    setWhatsapp(c.whatsapp || "");
+    const formatted = formatWhatsappDisplay(c.whatsapp);
+    setWhatsapp(formatted);
+    setWhatsappAutoFilled(Boolean((c.whatsapp || "").replace(/\D/g, "")));
     setClientDropdownOpen(false);
   };
 
-  const handleGenerate = async () => {
+  const createOrReusePaymentLink = async (): Promise<{ link: PaymentLinkRow; reused: boolean } | null> => {
     const nomeFinal = clienteNome.trim();
     const valorNum = parseCurrencyStr(valorInput);
     if (!nomeFinal) {
       toast.error("Informe o nome do cliente");
-      return;
+      return null;
     }
     if (!Number.isFinite(valorNum) || valorNum <= 0) {
       toast.error("Informe um valor válido maior que zero");
-      return;
+      return null;
     }
     if (!allowPix && !allowCartao && !allowBoleto) {
       toast.error("Selecione pelo menos uma forma de pagamento");
-      return;
+      return null;
+    }
+
+    if (activeGeneratedLink) {
+      return { link: activeGeneratedLink, reused: true };
     }
 
     setGenerating(true);
@@ -191,18 +343,27 @@ export default function PaymentLinkModal({
 
       if (error || !data?.ok || !data?.link) {
         toast.error(data?.error || error?.message || "Erro ao gerar link no Mercado Pago");
-        return;
+        return null;
       }
 
       const created = data.link as PaymentLinkRow;
       setGeneratedLink(created);
+      setGeneratedSignature(currentPayloadSignature);
       setRecentLinks((prev) => [created, ...prev.filter((l) => l.id !== created.id)]);
-      toast.success("Link de pagamento gerado!");
+      return { link: created, reused: false };
     } catch (err: any) {
       console.error("Erro ao gerar link:", err);
       toast.error(err?.message || "Erro ao gerar link de pagamento");
+      return null;
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const handleGenerate = async () => {
+    const result = await createOrReusePaymentLink();
+    if (result) {
+      toast.success(result.reused ? "Este link já está pronto logo abaixo!" : "Link de pagamento gerado!");
     }
   };
 
@@ -218,25 +379,63 @@ export default function PaymentLinkModal({
     }
   };
 
-  const handleSendWpp = async (link: PaymentLinkRow) => {
-    const num = (link.whatsapp || whatsapp || "").replace(/\D/g, "");
+  const handleSendWpp = async (link: PaymentLinkRow, overrideWhatsapp?: string) => {
+    const rawNum = overrideWhatsapp !== undefined ? overrideWhatsapp : link.whatsapp || whatsapp;
+    const num = (rawNum || "").replace(/\D/g, "");
     if (num.length < 10) {
       toast.error("Informe o WhatsApp do cliente para enviar pela API");
-      return;
+      return false;
     }
-    if (!link.init_point) return;
+    if (!link.init_point) return false;
 
     setSendingWppId(link.id);
     try {
-      const msg = `Olá, ${link.cliente_nome}! 🌸\n\nSegue o link seguro para pagamento de *${formatBRL(link.valor)}* (${link.descricao}) no *Estúdio Dyoli Godim*:\n\n🔗 ${link.init_point}\n\nAssim que confirmar o pagamento, já fica registrado no sistema automaticamente. Qualquer dúvida estou por aqui! 🤍`;
+      // Atualiza o WhatsApp salvo no registro caso tenha sido editado manualmente após gerar
+      if (num !== (link.whatsapp || "").replace(/\D/g, "")) {
+        void (supabase.from as any)("payment_links")
+          .update({ whatsapp: num })
+          .eq("id", link.id);
+        setRecentLinks((prev) =>
+          prev.map((l) => (l.id === link.id ? { ...l, whatsapp: num } : l)),
+        );
+        if (generatedLink?.id === link.id) {
+          setGeneratedLink((cur) => (cur ? { ...cur, whatsapp: num } : cur));
+        }
+      }
+
+      const msg = buildPaymentLinkWhatsappMessage({
+        clienteNome: link.cliente_nome,
+        valor: link.valor,
+        descricao: link.descricao,
+        initPoint: link.init_point,
+      });
       const res = await sendWhatsAppViaApi(num, msg);
       if (res.ok) {
         toast.success("Link enviado para a cliente no WhatsApp!");
+        return true;
       } else {
         toast.error(res.error || "Não foi possível enviar o link via WhatsApp");
+        return false;
       }
     } finally {
       setSendingWppId(null);
+    }
+  };
+
+  const handleGenerateAndSendWpp = async () => {
+    const numDigits = whatsapp.replace(/\D/g, "");
+    if (numDigits.length < 10) {
+      toast.error("Informe o WhatsApp do cliente para enviar pela API");
+      return;
+    }
+
+    setSendingDirectWpp(true);
+    try {
+      const result = await createOrReusePaymentLink();
+      if (!result) return;
+      await handleSendWpp(result.link, numDigits);
+    } finally {
+      setSendingDirectWpp(false);
     }
   };
 
@@ -316,14 +515,46 @@ export default function PaymentLinkModal({
                 type="text"
                 value={clienteNome}
                 onFocus={() => setClientDropdownOpen(true)}
+                onBlur={() => {
+                  // Se digitou exatamente o nome de uma cliente sem clicar no dropdown, preenche automático
+                  if (!selectedUserId && clienteNome.trim()) {
+                    const exact = allClientes.find(
+                      (c) => c.nome.trim().toLowerCase() === clienteNome.trim().toLowerCase(),
+                    );
+                    if (exact) {
+                      handleSelectCliente(exact);
+                    }
+                  }
+                }}
                 onChange={(e) => {
-                  setClienteNome(e.target.value);
+                  const val = e.target.value;
+                  setClienteNome(val);
                   setSelectedUserId(null);
+                  setWhatsappAutoFilled(false);
+                  if (!val.trim()) {
+                    setWhatsapp("");
+                  }
                   setClientDropdownOpen(true);
                 }}
                 placeholder="Digite o nome ou selecione..."
-                className="w-full rounded-xl bg-primary-foreground/[0.06] border border-primary-foreground/[0.12] pl-9 pr-3 py-2.5 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/45 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
+                className="w-full rounded-xl bg-primary-foreground/[0.06] border border-primary-foreground/[0.12] pl-9 pr-8 py-2.5 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/45 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
               />
+              {clienteNome && (
+                <button
+                  type="button"
+                  aria-label="Limpar cliente"
+                  onClick={() => {
+                    setSelectedUserId(null);
+                    setClienteNome("");
+                    setWhatsapp("");
+                    setWhatsappAutoFilled(false);
+                    setClientDropdownOpen(true);
+                  }}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-primary-foreground/45 hover:text-primary-foreground/80"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
             {clientDropdownOpen && filteredClientes.length > 0 && (
@@ -342,9 +573,9 @@ export default function PaymentLinkModal({
                       >
                         <div className="min-w-0">
                           <p className="font-body text-[12px] font-medium text-primary-foreground truncate">{c.nome}</p>
-                          {c.whatsapp && (
-                            <p className="font-body text-[10px] text-primary-foreground/45">{c.whatsapp}</p>
-                          )}
+                          <p className="font-body text-[10px] text-primary-foreground/45">
+                            {c.whatsapp ? formatWhatsappDisplay(c.whatsapp) : "Sem WhatsApp cadastrado"}
+                          </p>
                         </div>
                         {pend > 0 && (
                           <span className="shrink-0 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 font-body text-[10px] font-semibold text-amber-300">
@@ -368,13 +599,23 @@ export default function PaymentLinkModal({
           {/* WhatsApp + Valor */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider mb-1 block">
-                WhatsApp (opcional)
-              </label>
+              <div className="flex items-center justify-between gap-1 mb-1">
+                <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider block">
+                  WhatsApp
+                </label>
+                {whatsappAutoFilled && whatsapp.replace(/\D/g, "").length >= 10 ? (
+                  <span className="font-body text-[9px] text-emerald-400">✓ do cadastro</span>
+                ) : selectedUserId && !whatsapp.replace(/\D/g, "") ? (
+                  <span className="font-body text-[9px] text-amber-300/80">sem número</span>
+                ) : null}
+              </div>
               <input
                 type="tel"
                 value={whatsapp}
-                onChange={(e) => setWhatsapp(e.target.value)}
+                onChange={(e) => {
+                  setWhatsapp(e.target.value);
+                  setWhatsappAutoFilled(false);
+                }}
                 placeholder="(48) 99999-9999"
                 className="w-full rounded-xl bg-primary-foreground/[0.06] border border-primary-foreground/[0.12] px-3 py-2.5 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/40 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
               />
@@ -436,22 +677,42 @@ export default function PaymentLinkModal({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleGenerate}
-            disabled={generating}
-            className="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-body font-semibold text-[13px] flex items-center justify-center gap-2 transition-all disabled:opacity-50 shadow-lg"
-          >
-            {generating ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" /> Gerando link...
-              </>
-            ) : (
-              <>
-                <CreditCard className="w-4 h-4" /> Gerar Link de Pagamento
-              </>
-            )}
-          </button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={handleGenerate}
+              disabled={generating || sendingDirectWpp}
+              className="w-full py-3 px-3 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-body font-semibold text-[12px] flex items-center justify-center gap-2 transition-all disabled:opacity-50 shadow-lg"
+            >
+              {generating && !sendingDirectWpp ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" /> Gerando...
+                </>
+              ) : (
+                <>
+                  <CreditCard className="w-4 h-4" /> Gerar Link
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleGenerateAndSendWpp}
+              disabled={generating || sendingDirectWpp || sendingWppId === activeGeneratedLink?.id}
+              className="w-full py-3 px-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-body font-semibold text-[12px] flex items-center justify-center gap-2 transition-all disabled:opacity-50 shadow-lg"
+            >
+              {sendingDirectWpp || (activeGeneratedLink && sendingWppId === activeGeneratedLink.id) ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" /> Enviando...
+                </>
+              ) : (
+                <>
+                  <WhatsAppIcon className="w-4 h-4" />{" "}
+                  {activeGeneratedLink ? "Enviar Link no WhatsApp" : "Gerar e Enviar WhatsApp"}
+                </>
+              )}
+            </button>
+          </div>
 
           {/* Link recém-gerado */}
           {generatedLink && generatedLink.init_point && (
@@ -483,8 +744,8 @@ export default function PaymentLinkModal({
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleSendWpp(generatedLink)}
-                  disabled={sendingWppId === generatedLink.id}
+                  onClick={() => handleSendWpp(generatedLink, whatsapp)}
+                  disabled={sendingWppId === generatedLink.id || sendingDirectWpp}
                   className="flex-1 py-2 rounded-xl bg-green-500/20 border border-green-500/40 hover:bg-green-500/30 text-green-300 font-body text-[12px] font-medium flex items-center justify-center gap-1.5 disabled:opacity-50"
                 >
                   {sendingWppId === generatedLink.id ? (
