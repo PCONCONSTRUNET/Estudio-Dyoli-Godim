@@ -19,6 +19,24 @@ Deno.serve(async (req) => {
     const { payment_id, gateway, agendamento_id, payment_link_id } = await req.json();
 
     if (payment_link_id) {
+      const { data: existingLink } = await supabase
+        .from("payment_links")
+        .select("*")
+        .eq("id", payment_link_id)
+        .maybeSingle();
+
+      if (existingLink?.status === "pago") {
+        return new Response(JSON.stringify({
+          paid: true,
+          status: "approved",
+          payment_id: existingLink.payment_id,
+          link: existingLink,
+        }), {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
       const { data: config } = await supabase
         .from("gateway_configs")
         .select("access_token")

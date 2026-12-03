@@ -19,6 +19,7 @@ import Instalar from "./pages/Instalar";
 import AdminBotWpp from "./pages/AdminBotWpp";
 import Avaliar from "./pages/Avaliar";
 import AnamnesePdfView from "./pages/AnamnesePdfView";
+import PagarLink from "./pages/PagarLink";
 import NotFound from "./pages/NotFound";
 import PushPromptModal from "./components/PushPromptModal";
 import InstallAppBanner from "./components/InstallAppBanner";
@@ -51,10 +52,11 @@ const App = () => (
               <Route path="/admin-bot-wpp" element={<AdminBotWpp />} />
               <Route path="/avaliar" element={<Avaliar />} />
               <Route path="/anamnese/:id/pdf" element={<AnamnesePdfView />} />
+              <Route path="/pagar/:id" element={<PagarLink />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </ErrorBoundary>
-          <PushPromptModal excludePaths={["/admin", "/auth"]} />
+          <PushPromptModal excludePaths={["/admin", "/auth", "/pagar"]} />
           <InstallAppBanner />
         </BrowserRouter>
         </TooltipProvider>

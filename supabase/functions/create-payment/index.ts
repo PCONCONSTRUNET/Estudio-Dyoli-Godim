@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { processApprovedPaymentLink } from "../_shared/process-payment-link.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -29,6 +30,12 @@ Deno.serve(async (req) => {
       cliente_nome,
       whatsapp,
       allowed_methods,
+      payment_link_id,
+      method,
+      card_data,
+      payer_email,
+      payer_name,
+      payer_cpf,
     } = body;
 
     if (mode === "payment_link") {
@@ -40,6 +47,21 @@ Deno.serve(async (req) => {
         whatsapp: String(whatsapp || "").replace(/\D/g, ""),
         customer_email,
         allowed_methods: allowed_methods || { pix: true, cartao: true, boleto: false },
+      });
+    }
+
+    if (mode === "get_payment_link") {
+      return await handleGetPaymentLink(supabase, String(payment_link_id || ""));
+    }
+
+    if (mode === "pay_payment_link") {
+      return await handlePayPaymentLink(supabase, {
+        payment_link_id: String(payment_link_id || ""),
+        method: String(method || "pix"),
+        card_data,
+        payer_email,
+        payer_name,
+        payer_cpf,
       });
     }
 
@@ -310,6 +332,35 @@ async function handleMercadoPago(
   });
 }
 
+function encodeTransparentMethods(allowed: { pix?: boolean; cartao?: boolean; boleto?: boolean }): string {
+  const parts: string[] = [];
+  if (allowed.pix !== false) parts.push("pix");
+  if (allowed.cartao !== false) parts.push("cartao");
+  if (allowed.boleto) parts.push("boleto");
+  return `transparent:${parts.join(",") || "pix"}`;
+}
+
+function translateMpCardError(statusDetail?: string | null, fallbackMsg?: string | null): string {
+  const map: Record<string, string> = {
+    cc_rejected_bad_filled_card_number: "Número do cartão inválido. Confira os dígitos e tente novamente.",
+    cc_rejected_bad_filled_date: "Data de validade do cartão incorreta.",
+    cc_rejected_bad_filled_other: "Dados do cartão inválidos. Revise as informações.",
+    cc_rejected_bad_filled_security_code: "Código de segurança (CVV) inválido.",
+    cc_rejected_blacklist: "Não foi possível processar com este cartão. Tente outro cartão ou PIX.",
+    cc_rejected_call_for_authorize: "Pagamento não autorizado pela operadora. Tente outro cartão ou PIX.",
+    cc_rejected_card_disabled: "Cartão bloqueado ou ainda não liberado para compras.",
+    cc_rejected_card_error: "Não foi possível processar o cartão. Tente novamente ou use PIX.",
+    cc_rejected_duplicated_payment: "Tentativa duplicada detectada. Aguarde alguns segundos antes de tentar novamente.",
+    cc_rejected_high_risk: "Pagamento recusado por segurança. Recomendamos finalizar via PIX.",
+    cc_rejected_insufficient_amount: "Saldo ou limite insuficiente no cartão.",
+    cc_rejected_invalid_installments: "Parcelamento não aceito para este cartão.",
+    cc_rejected_max_attempts: "Limite de tentativas atingido para este cartão.",
+    cc_rejected_other_reason: "Pagamento recusado pela operadora do cartão.",
+  };
+  if (statusDetail && map[statusDetail]) return map[statusDetail];
+  return fallbackMsg || "Não foi possível aprovar o pagamento. Tente novamente ou pague via PIX.";
+}
+
 async function handleCreatePaymentLink(
   supabase: any,
   params: {
@@ -322,7 +373,7 @@ async function handleCreatePaymentLink(
     allowed_methods: { pix?: boolean; cartao?: boolean; boleto?: boolean };
   },
 ) {
-  const { amount, description, user_id, cliente_nome, whatsapp, customer_email, allowed_methods } = params;
+  const { amount, description, user_id, cliente_nome, whatsapp, allowed_methods } = params;
   if (!Number.isFinite(amount) || amount <= 0) {
     return new Response(JSON.stringify({ error: "Informe um valor maior que zero" }), {
       status: 400,
@@ -338,32 +389,52 @@ async function handleCreatePaymentLink(
 
   const { data: config } = await supabase
     .from("gateway_configs")
-    .select("*")
+    .select("id, ativo")
     .eq("gateway", "mercadopago")
     .eq("ativo", true)
     .maybeSingle();
 
-  if (!config?.access_token) {
+  if (!config) {
     return new Response(JSON.stringify({ error: "Mercado Pago não está ativo ou configurado" }), {
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 
-  const { data: linkRow, error: insErr } = await supabase
+  const cleanAllowed = {
+    pix: allowed_methods.pix !== false,
+    cartao: allowed_methods.cartao !== false,
+    boleto: Boolean(allowed_methods.boleto),
+  };
+  const encodedMethods = encodeTransparentMethods(cleanAllowed);
+
+  const basePayload = {
+    user_id,
+    cliente_nome,
+    whatsapp,
+    descricao: description || "Atendimento",
+    valor: Math.round(amount * 100) / 100,
+    status: "pendente",
+    gateway: "mercadopago",
+    preference_id: encodedMethods,
+  };
+
+  let insertRes = await supabase
     .from("payment_links")
-    .insert({
-      user_id,
-      cliente_nome,
-      whatsapp,
-      descricao: description || "Atendimento",
-      valor: Math.round(amount * 100) / 100,
-      status: "pendente",
-      gateway: "mercadopago",
-    })
+    .insert({ ...basePayload, allowed_methods: cleanAllowed })
     .select("*")
     .single();
 
+  // Fallback seguro caso a coluna allowed_methods ainda não exista no banco antes da migration
+  if (insertRes.error && String(insertRes.error.message || "").toLowerCase().includes("allowed_methods")) {
+    insertRes = await supabase
+      .from("payment_links")
+      .insert(basePayload)
+      .select("*")
+      .single();
+  }
+
+  const { data: linkRow, error: insErr } = insertRes;
   if (insErr || !linkRow) {
     return new Response(JSON.stringify({ error: insErr?.message || "Erro ao criar registro do link" }), {
       status: 500,
@@ -371,84 +442,377 @@ async function handleCreatePaymentLink(
     });
   }
 
-  try {
-    const excludedTypes: Array<{ id: string }> = [];
-    if (allowed_methods.boleto === false || (!allowed_methods.boleto && config.boleto_enabled === false)) {
-      excludedTypes.push({ id: "ticket" });
-    } else if (!allowed_methods.boleto) {
-      excludedTypes.push({ id: "ticket" });
-    }
-    if (allowed_methods.pix === false) {
-      excludedTypes.push({ id: "bank_transfer" });
-    }
-    if (allowed_methods.cartao === false) {
-      excludedTypes.push({ id: "credit_card" }, { id: "debit_card" }, { id: "prepaid_card" });
-    }
+  const siteBase = (Deno.env.get("SITE_URL") || "https://www.estudiodyoligodim.com.br").replace(/\/+$/, "");
+  const customCheckoutUrl = `${siteBase}/pagar/${linkRow.id}`;
 
-    const notificationUrl = getWebhookUrl(config.webhook_url, "mercadopago-webhook");
-    const preference = {
-      items: [{
-        title: `${description || "Atendimento"} — Estúdio Dyoli Godim`,
-        quantity: 1,
-        unit_price: Math.round(amount * 100) / 100,
-        currency_id: "BRL",
-      }],
-      payer: {
-        name: cliente_nome,
-        email: customer_email || "pagamentos@estudiodyoligodim.com.br",
-      },
-      external_reference: `LINK_${linkRow.id}`,
-      payment_methods: {
-        excluded_payment_types: excludedTypes,
-        installments: 12,
-      },
-      back_urls: {
-        success: "https://www.estudiodyoligodim.com.br/sucesso",
-        failure: "https://www.estudiodyoligodim.com.br",
-        pending: "https://www.estudiodyoligodim.com.br",
-      },
-      auto_return: "approved",
-      ...(notificationUrl ? { notification_url: notificationUrl } : {}),
-    };
+  const { data: updatedLink, error: updErr } = await supabase
+    .from("payment_links")
+    .update({
+      init_point: customCheckoutUrl,
+    })
+    .eq("id", linkRow.id)
+    .select("*")
+    .single();
 
-    const mpRes = await fetch("https://api.mercadopago.com/checkout/preferences", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${config.access_token}`,
-      },
-      body: JSON.stringify(preference),
+  if (updErr) {
+    await supabase.from("payment_links").delete().eq("id", linkRow.id);
+    return new Response(JSON.stringify({ error: updErr.message || "Erro ao salvar URL do link" }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
+  }
 
-    const mpData = await mpRes.json();
-    if (!mpRes.ok || !mpData?.id || !mpData?.init_point) {
-      await supabase.from("payment_links").delete().eq("id", linkRow.id);
+  return new Response(JSON.stringify({ ok: true, link: updatedLink }), {
+    status: 200,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+async function handleGetPaymentLink(supabase: any, paymentLinkId: string) {
+  if (!paymentLinkId) {
+    return new Response(JSON.stringify({ error: "Link não informado" }), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  const [{ data: link, error: linkErr }, { data: config }] = await Promise.all([
+    supabase.from("payment_links").select("*").eq("id", paymentLinkId).maybeSingle(),
+    supabase
+      .from("gateway_configs")
+      .select("public_key, pix_enabled, cartao_enabled, boleto_enabled, ativo")
+      .eq("gateway", "mercadopago")
+      .eq("ativo", true)
+      .maybeSingle(),
+  ]);
+
+  if (linkErr || !link) {
+    return new Response(JSON.stringify({ error: "Link de pagamento não encontrado" }), {
+      status: 404,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  return new Response(
+    JSON.stringify({
+      ok: true,
+      link: {
+        id: link.id,
+        cliente_nome: link.cliente_nome,
+        descricao: link.descricao,
+        valor: link.valor,
+        status: link.status,
+        forma_pagamento: link.forma_pagamento,
+        paid_at: link.paid_at,
+        created_at: link.created_at,
+        preference_id: link.preference_id,
+        allowed_methods: link.allowed_methods || null,
+      },
+      public_key: config?.public_key || null,
+      gateway_methods: {
+        pix: config?.pix_enabled !== false,
+        cartao: config?.cartao_enabled !== false,
+        boleto: Boolean(config?.boleto_enabled),
+      },
+    }),
+    {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    },
+  );
+}
+
+async function handlePayPaymentLink(
+  supabase: any,
+  params: {
+    payment_link_id: string;
+    method: string;
+    card_data?: any;
+    payer_email?: string;
+    payer_name?: string;
+    payer_cpf?: string;
+  },
+) {
+  const { payment_link_id, method, card_data, payer_email, payer_name, payer_cpf } = params;
+  if (!payment_link_id) {
+    return new Response(JSON.stringify({ error: "Link de pagamento inválido" }), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  const [{ data: linkRow, error: linkErr }, { data: config }] = await Promise.all([
+    supabase.from("payment_links").select("*").eq("id", payment_link_id).maybeSingle(),
+    supabase
+      .from("gateway_configs")
+      .select("access_token, webhook_url, ativo")
+      .eq("gateway", "mercadopago")
+      .eq("ativo", true)
+      .maybeSingle(),
+  ]);
+
+  if (linkErr || !linkRow) {
+    return new Response(JSON.stringify({ error: "Link de pagamento não encontrado" }), {
+      status: 404,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  if (linkRow.status === "pago") {
+    return new Response(JSON.stringify({
+      ok: true,
+      already_paid: true,
+      paid: true,
+      status: "approved",
+      link: {
+        id: linkRow.id,
+        cliente_nome: linkRow.cliente_nome,
+        descricao: linkRow.descricao,
+        valor: linkRow.valor,
+        status: linkRow.status,
+        forma_pagamento: linkRow.forma_pagamento,
+        paid_at: linkRow.paid_at,
+      },
+    }), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  if (linkRow.status === "cancelado" || linkRow.status === "expirado") {
+    return new Response(JSON.stringify({ error: "Este link de pagamento foi cancelado ou expirou" }), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  if (!config?.access_token) {
+    return new Response(JSON.stringify({ error: "Gateway Mercado Pago não configurado" }), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  const amount = Math.round(Number(linkRow.valor) * 100) / 100;
+  const notificationUrl = getWebhookUrl(config.webhook_url, "mercadopago-webhook");
+  const fullName = String(payer_name || linkRow.cliente_nome || "Cliente").trim();
+  const [firstName, ...restName] = fullName.split(/\s+/);
+  const lastName = restName.join(" ") || "Cliente";
+  const safeEmail = String(payer_email || card_data?.payer?.email || "pagamentos@estudiodyoligodim.com.br").trim();
+
+  try {
+    if (method === "pix") {
+      const expDate = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+      const pixBody: Record<string, unknown> = {
+        transaction_amount: amount,
+        description: `${linkRow.descricao || "Atendimento"} — Estúdio Dyoli Godim`,
+        payment_method_id: "pix",
+        date_of_expiration: expDate,
+        payer: {
+          email: safeEmail,
+          first_name: firstName || "Cliente",
+          last_name: lastName,
+        },
+        external_reference: `LINK_${linkRow.id}`,
+        ...(notificationUrl ? { notification_url: notificationUrl } : {}),
+      };
+
+      const res = await fetch("https://api.mercadopago.com/v1/payments", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${config.access_token}`,
+          "X-Idempotency-Key": `link-${linkRow.id}-pix-${Date.now()}`,
+        },
+        body: JSON.stringify(pixBody),
+      });
+      const mpData = await res.json();
+      if (!res.ok || !mpData?.id) {
+        return new Response(JSON.stringify({ error: mpData?.message || "Erro ao gerar QR Code PIX", details: mpData }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      await supabase.from("payment_links").update({ payment_id: String(mpData.id) }).eq("id", linkRow.id);
+
+      return new Response(JSON.stringify({
+        ok: true,
+        method: "pix",
+        payment_id: mpData.id,
+        status: mpData.status,
+        qr_code: mpData.point_of_interaction?.transaction_data?.qr_code,
+        qr_code_base64: mpData.point_of_interaction?.transaction_data?.qr_code_base64,
+        ticket_url: mpData.point_of_interaction?.transaction_data?.ticket_url,
+        expiration: mpData.date_of_expiration,
+      }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (method === "boleto") {
+      const cpfDigits = String(payer_cpf || "").replace(/\D/g, "");
+      if (cpfDigits.length !== 11) {
+        return new Response(JSON.stringify({ error: "Informe um CPF válido com 11 dígitos para gerar o boleto" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const boletoBody: Record<string, unknown> = {
+        transaction_amount: amount,
+        description: `${linkRow.descricao || "Atendimento"} — Estúdio Dyoli Godim`,
+        payment_method_id: "bolbradesco",
+        payer: {
+          email: safeEmail,
+          first_name: firstName || "Cliente",
+          last_name: lastName,
+          identification: {
+            type: "CPF",
+            number: cpfDigits,
+          },
+        },
+        external_reference: `LINK_${linkRow.id}`,
+        ...(notificationUrl ? { notification_url: notificationUrl } : {}),
+      };
+
+      const res = await fetch("https://api.mercadopago.com/v1/payments", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${config.access_token}`,
+          "X-Idempotency-Key": `link-${linkRow.id}-boleto-${Date.now()}`,
+        },
+        body: JSON.stringify(boletoBody),
+      });
+      const mpData = await res.json();
+      if (!res.ok || !mpData?.id) {
+        return new Response(JSON.stringify({ error: mpData?.message || "Erro ao gerar boleto", details: mpData }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      await supabase.from("payment_links").update({ payment_id: String(mpData.id) }).eq("id", linkRow.id);
+
+      return new Response(JSON.stringify({
+        ok: true,
+        method: "boleto",
+        payment_id: mpData.id,
+        status: mpData.status,
+        barcode: mpData.barcode?.content,
+        boleto_url: mpData.transaction_details?.external_resource_url,
+        expiration: mpData.date_of_expiration,
+      }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (method === "cartao") {
+      if (!card_data?.token || !card_data?.payment_method_id) {
+        return new Response(JSON.stringify({ error: "Dados do cartão incompletos" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const cardBody: Record<string, unknown> = {
+        transaction_amount: amount,
+        token: String(card_data.token),
+        description: `${linkRow.descricao || "Atendimento"} — Estúdio Dyoli Godim`,
+        installments: Math.max(1, Number(card_data.installments || 1)),
+        payment_method_id: String(card_data.payment_method_id),
+        ...(card_data.issuer_id ? { issuer_id: Number(card_data.issuer_id) || card_data.issuer_id } : {}),
+        payer: {
+          email: safeEmail,
+          first_name: firstName || "Cliente",
+          last_name: lastName,
+          ...(card_data.payer?.identification?.number
+            ? {
+                identification: {
+                  type: card_data.payer.identification.type || "CPF",
+                  number: String(card_data.payer.identification.number).replace(/\D/g, ""),
+                },
+              }
+            : {}),
+        },
+        external_reference: `LINK_${linkRow.id}`,
+        ...(notificationUrl ? { notification_url: notificationUrl } : {}),
+      };
+
+      const res = await fetch("https://api.mercadopago.com/v1/payments", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${config.access_token}`,
+          "X-Idempotency-Key": `link-${linkRow.id}-card-${card_data.token}`,
+        },
+        body: JSON.stringify(cardBody),
+      });
+      const mpData = await res.json();
+
+      if (!res.ok || !mpData?.id) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            error: translateMpCardError(mpData?.status_detail, mpData?.message),
+            details: mpData,
+          }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+
+      if (mpData.status === "approved") {
+        const processed = await processApprovedPaymentLink(supabase, mpData);
+        return new Response(JSON.stringify({
+          ok: true,
+          method: "cartao",
+          paid: true,
+          status: "approved",
+          payment_id: mpData.id,
+          link: processed.link,
+        }), {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      if (mpData.status === "in_process" || mpData.status === "pending" || mpData.status === "authorized") {
+        await supabase.from("payment_links").update({ payment_id: String(mpData.id) }).eq("id", linkRow.id);
+        return new Response(JSON.stringify({
+          ok: true,
+          method: "cartao",
+          paid: false,
+          status: mpData.status,
+          status_detail: mpData.status_detail,
+          payment_id: mpData.id,
+        }), {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
       return new Response(
-        JSON.stringify({ error: mpData?.message || "Mercado Pago recusou a geração do link", details: mpData }),
+        JSON.stringify({
+          ok: false,
+          paid: false,
+          status: mpData.status,
+          status_detail: mpData.status_detail,
+          error: translateMpCardError(mpData.status_detail),
+        }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
 
-    const { data: updatedLink, error: updErr } = await supabase
-      .from("payment_links")
-      .update({
-        preference_id: String(mpData.id),
-        init_point: String(mpData.init_point),
-      })
-      .eq("id", linkRow.id)
-      .select("*")
-      .single();
-
-    if (updErr) throw updErr;
-
-    return new Response(JSON.stringify({ ok: true, link: updatedLink }), {
-      status: 200,
+    return new Response(JSON.stringify({ error: "Método de pagamento inválido" }), {
+      status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    await supabase.from("payment_links").delete().eq("id", linkRow.id);
-    console.error("handleCreatePaymentLink error:", err);
-    return new Response(JSON.stringify({ error: "Erro ao gerar link no Mercado Pago" }), {
+    console.error("handlePayPaymentLink error:", err);
+    return new Response(JSON.stringify({ error: "Erro ao processar pagamento no Mercado Pago" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
