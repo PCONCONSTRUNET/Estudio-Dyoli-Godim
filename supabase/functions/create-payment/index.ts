@@ -410,31 +410,67 @@ async function handleCreatePaymentLink(
   const isSinalFlag = Boolean(is_sinal);
   let resolvedUserId: string | null = user_id || null;
 
-  // Se marcado como Sinal e ainda não houver perfil selecionado, garante uma carteira (profile) para a cliente
-  if (isSinalFlag && !resolvedUserId) {
+  // Mesmo fluxo da agenda manual: se digitou um nome novo (sem perfil selecionado),
+  // localiza perfil compatível ou cria automaticamente o cadastro da cliente com nome e WhatsApp.
+  if (!resolvedUserId && cliente_nome.trim()) {
+    const normalizeTxt = (s: string) =>
+      (s || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+
     const cleanNome = cliente_nome.trim();
-    const { data: exactProf } = await supabase
+    const normNome = normalizeTxt(cleanNome);
+    const typedFirst = normNome.split(/\s+/)[0] || "";
+    const cleanPhone = whatsapp.replace(/\D/g, "");
+
+    const { data: exactProfs } = await supabase
       .from("profiles")
       .select("id, nome, whatsapp")
       .ilike("nome", cleanNome)
-      .limit(1);
+      .limit(5);
 
-    if (exactProf?.[0]?.id) {
-      resolvedUserId = exactProf[0].id;
-    } else {
-      const fakeEmail = `sinal_${globalThis.crypto?.randomUUID?.() || Date.now()}@estudiodyoligodim.com.br`;
+    const exactMatch = (exactProfs || []).find(
+      (p: any) => normalizeTxt(p.nome || "") === normNome,
+    );
+
+    if (exactMatch?.id) {
+      resolvedUserId = exactMatch.id;
+      if (!exactMatch.whatsapp && cleanPhone) {
+        await supabase.from("profiles").update({ whatsapp: cleanPhone }).eq("id", resolvedUserId);
+      }
+    } else if (cleanPhone.length >= 8) {
+      const phoneSuffix = cleanPhone.slice(-8);
+      const { data: phoneProfs } = await supabase
+        .from("profiles")
+        .select("id, nome, whatsapp")
+        .ilike("whatsapp", `%${phoneSuffix}%`)
+        .limit(10);
+
+      const phoneMatch = (phoneProfs || []).find((p: any) => {
+        const pFirst = normalizeTxt(p.nome || "").split(/\s+/)[0] || "";
+        return !typedFirst || !pFirst || pFirst === typedFirst;
+      });
+      if (phoneMatch?.id) {
+        resolvedUserId = phoneMatch.id;
+      }
+    }
+
+    if (!resolvedUserId) {
+      const fakeEmail = `manual_${globalThis.crypto?.randomUUID?.() || Date.now()}@estudiodyoligodim.com.br`;
       const { data: createdUser } = await supabase.auth.admin.createUser({
         email: fakeEmail,
-        password: `Sinal@${Date.now()}!XyZ`,
+        password: `Manual@${Date.now()}!XyZ`,
         email_confirm: true,
-        user_metadata: { nome: cleanNome, whatsapp },
+        user_metadata: { nome: cleanNome, whatsapp: cleanPhone },
       });
       if (createdUser?.user?.id) {
         resolvedUserId = createdUser.user.id;
         await supabase
           .from("profiles")
           .upsert(
-            { id: resolvedUserId, nome: cleanNome, whatsapp, credito_saldo: 0 },
+            { id: resolvedUserId, nome: cleanNome, whatsapp: cleanPhone, credito_saldo: 0 },
             { onConflict: "id" },
           );
       }

@@ -556,7 +556,7 @@ export default function PaymentLinkModal({
           {/* Cliente */}
           <div className="relative space-y-1.5">
             <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider block">
-              Cliente (cadastrada ou avulsa)
+              Cliente (cadastrada ou nova)
             </label>
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-primary-foreground/45 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -639,6 +639,12 @@ export default function PaymentLinkModal({
                   })}
                 </div>
               </>
+            )}
+
+            {!selectedUserId && clienteNome.trim().length >= 2 && !clientDropdownOpen && (
+              <p className="font-body text-[11px] text-sky-300/90 bg-sky-500/10 border border-sky-500/20 rounded-xl px-3 py-1.5">
+                Novo cadastro — ao gerar o link, a cliente será salva com este nome e WhatsApp.
+              </p>
             )}
 
             {currentPending > 0 && !isSinal && (
