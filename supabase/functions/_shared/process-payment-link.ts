@@ -1,4 +1,5 @@
 import {
+  buildPaymentConfirmedBotMessage,
   normalizeMpPaymentMethod,
   planPaymentLinkAmortization,
   roundCurrency2,
@@ -250,7 +251,7 @@ export async function processApprovedPaymentLink(
 
     if (finErr) throw finErr;
 
-    // 5. Notificações (push admin + recibo WhatsApp opcional)
+    // 5. Notificações (push admin + mensagem da assistente virtual no WhatsApp)
     try {
       const resumo = plan.valorAbatido > 0
         ? `abateu R$ ${plan.valorAbatido.toFixed(2)} do pendente`
@@ -268,30 +269,54 @@ export async function processApprovedPaymentLink(
     }
 
     try {
-      let rawPhone = claimed.whatsapp || "";
-      if (!rawPhone && claimed.user_id) {
-        const { data: prof } = await supabase
-          .from("profiles")
-          .select("whatsapp")
-          .eq("id", claimed.user_id)
-          .maybeSingle();
-        rawPhone = prof?.whatsapp || "";
+      const { data: lembreteCfg } = await supabase
+        .from("configuracoes_lembretes")
+        .select("ativo, mensagem")
+        .eq("tipo", "pagamento_confirmado")
+        .maybeSingle();
+
+      // Se existir configuração salva e estiver explicitamente desativada, respeita o toggle do painel
+      const envioAtivo = lembreteCfg ? Boolean(lembreteCfg.ativo) : true;
+      if (envioAtivo) {
+        let rawPhone = claimed.whatsapp || "";
+        if (!rawPhone && claimed.user_id) {
+          const { data: prof } = await supabase
+            .from("profiles")
+            .select("whatsapp")
+            .eq("id", claimed.user_id)
+            .maybeSingle();
+          rawPhone = prof?.whatsapp || "";
+        }
+        const numero = normalizeWa(rawPhone);
+        if (numero.length >= 12) {
+          const mensagem = buildPaymentConfirmedBotMessage({
+            clienteNome: claimed.cliente_nome,
+            paidAmount,
+            descricao: claimed.descricao,
+            metodoReal,
+            valorAbatido: plan.valorAbatido,
+            saldoExcedente: plan.saldoExcedente,
+            template: lembreteCfg?.mensagem || null,
+          });
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 7000);
+          try {
+            const botResp = await fetch(WEBHOOK_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ numero, mensagem, token: WEBHOOK_TOKEN }),
+              signal: controller.signal,
+            });
+            if (!botResp.ok) {
+              console.warn("bot whatsapp payment confirmation failed:", botResp.status);
+            }
+          } finally {
+            clearTimeout(timeoutId);
+          }
+        }
       }
-      const numero = normalizeWa(rawPhone);
-      if (numero.length >= 12) {
-        const valorFmt = paidAmount.toLocaleString("pt-BR", {
-          style: "currency",
-          currency: "BRL",
-        });
-        const mensagem = `✅ Olá ${claimed.cliente_nome}! Recebemos a confirmação do seu pagamento de ${valorFmt} no *Estúdio Dyoli Godim*. Muito obrigada! 💖`;
-        fetch(WEBHOOK_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ numero, mensagem, token: WEBHOOK_TOKEN }),
-        }).catch(() => {});
-      }
-    } catch {
-      // ignora erro de WhatsApp pós-pagamento
+    } catch (wppErr) {
+      console.warn("whatsapp payment confirmation skipped:", wppErr);
     }
 
     return { handled: true, link: finalized };

@@ -105,6 +105,7 @@ const LembretesHub = () => {
     cancelamento: { label: "Cancelamento", icon: "❌", desc: "Enviado ao cancelar agendamento" },
     comparecimento: { label: "Comparecimento", icon: "💖", desc: "Enviado após o atendimento" },
     pos_atendimento: { label: "Pós-Atendimento", icon: "⭐", desc: "Feedback após atendimento" },
+    pagamento_confirmado: { label: "Pagamento Confirmado", icon: "💰", desc: "Assistente envia no WhatsApp ao confirmar link/pagamento" },
   };
 
   useEffect(() => {
@@ -182,6 +183,11 @@ const LembretesHub = () => {
                       rows={3}
                       className="w-full px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.08] text-primary-foreground font-body text-[12px] placeholder:text-primary-foreground/20 focus:outline-none focus:ring-2 focus:ring-gold/20 resize-none"
                     />
+                    {c.tipo === "pagamento_confirmado" && (
+                      <p className="font-body text-[10px] text-primary-foreground/45 leading-snug">
+                        Variáveis: <code>{"{nome}"}</code>, <code>{"{valor}"}</code>, <code>{"{descricao}"}</code>, <code>{"{forma}"}</code>, <code>{"{detalhe}"}</code>
+                      </p>
+                    )}
                     <div className="flex items-center gap-2">
                       <div className="flex-1">
                         <label className="font-body text-[10px] text-primary-foreground/30 mb-1 block">Horas antes</label>

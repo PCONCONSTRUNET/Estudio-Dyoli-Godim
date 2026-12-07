@@ -130,3 +130,85 @@ export function planPaymentLinkAmortization(
     saldoExcedente: saldoExcedente > 0.01 ? saldoExcedente : 0,
   };
 }
+
+export interface PaymentConfirmedMessageInput {
+  clienteNome: string;
+  paidAmount: number;
+  descricao?: string | null;
+  metodoReal?: string | null;
+  valorAbatido?: number;
+  saldoExcedente?: number;
+  template?: string | null;
+}
+
+const DEFAULT_PAGAMENTO_CONFIRMADO_TEMPLATE =
+  "✅ Olá, {nome}! Seu pagamento de *{valor}* ({forma}) foi confirmado! ✨\n\n" +
+  "📌 Referente a: *{descricao}*{detalhe}\n\n" +
+  "Obrigada! Qualquer dúvida, é só me chamar por aqui. 💖\n" +
+  "— *Estúdio Dyoli Godim*";
+
+const FORMA_LABELS: Record<string, string> = {
+  pix: "PIX",
+  cartao: "Cartão",
+  boleto: "Boleto",
+  dinheiro: "Dinheiro",
+  mercadopago: "Mercado Pago",
+};
+
+const SINAL_REGEX = /\b(sinal|reserva|entrada|adiantamento)\b/i;
+
+export function buildPaymentConfirmedBotMessage(input: PaymentConfirmedMessageInput): string {
+  const fullName = String(input.clienteNome || "cliente").trim();
+  const primeiroNome = fullName.split(/\s+/)[0] || "cliente";
+  const valorFmt = roundCurrency2(input.paidAmount || 0).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
+  const descricaoLimpa = String(input.descricao || "Atendimento").trim() || "Atendimento";
+  const metodoKey = String(input.metodoReal || "pix").toLowerCase().trim();
+  const formaLabel = FORMA_LABELS[metodoKey] || "Mercado Pago";
+
+  const isSinal = SINAL_REGEX.test(descricaoLimpa);
+  const valorAbatido = roundCurrency2(input.valorAbatido || 0);
+  const saldoExcedente = roundCurrency2(input.saldoExcedente || 0);
+
+  let tipoLabel = "Pagamento";
+  let detalheTag = "";
+  if (isSinal) {
+    tipoLabel = "Sinal";
+    detalheTag = " _(Sinal confirmado)_";
+  } else if (valorAbatido > 0 && saldoExcedente <= 0.01) {
+    tipoLabel = "Abatimento de pendência";
+    detalheTag = " _(Abatido do seu saldo pendente)_";
+  } else if (valorAbatido > 0 && saldoExcedente > 0.01) {
+    tipoLabel = "Quitação de pendência";
+    detalheTag = " _(Pendências quitadas)_";
+  }
+
+  const vars: Record<string, string> = {
+    nome: primeiroNome,
+    cliente: fullName || primeiroNome,
+    valor: valorFmt,
+    descricao: descricaoLimpa,
+    servico: descricaoLimpa,
+    forma: formaLabel,
+    metodo: formaLabel,
+    tipo: tipoLabel,
+    detalhe: detalheTag,
+  };
+
+  const rawTemplate =
+    typeof input.template === "string" && input.template.trim().length > 0
+      ? input.template
+      : DEFAULT_PAGAMENTO_CONFIRMADO_TEMPLATE;
+
+  return rawTemplate
+    .replace(/\{([a-zA-Z_]+)\}/g, (match, key) => {
+      const k = String(key).toLowerCase();
+      return vars[k] !== undefined ? vars[k] : match;
+    })
+    .replace(/\[([a-zA-Z_]+)\]/g, (match, key) => {
+      const k = String(key).toLowerCase();
+      return vars[k] !== undefined ? vars[k] : match;
+    });
+}

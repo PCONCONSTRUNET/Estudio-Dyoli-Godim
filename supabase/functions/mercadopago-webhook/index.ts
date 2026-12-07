@@ -128,11 +128,18 @@ Deno.serve(async (req) => {
                     const dataFmt = `${d}/${mo}/${y}`;
                     const nome = prof.nome || ag.cliente_nome || "";
                     const mensagem = `✅ *Agendamento Confirmado no Estudio Dyoli Godim!* 🌸\n\nOlá ${nome}, recebemos a confirmação do seu pagamento e do agendamento para o dia ${dataFmt} às ${ag.horario}. Te esperamos!`;
-                    fetch("http://217.76.50.145:3001/webhook/notificacao", {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ numero, mensagem, token: "dyoli123" }),
-                    }).catch((e) => console.log("notify webhook failed", e));
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 7000);
+                    try {
+                      await fetch("http://217.76.50.145:3001/webhook/notificacao", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ numero, mensagem, token: "dyoli123" }),
+                        signal: controller.signal,
+                      });
+                    } finally {
+                      clearTimeout(timeoutId);
+                    }
                   }
                 } catch (e) {
                   console.warn("whatsapp confirm failed:", e);

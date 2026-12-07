@@ -679,9 +679,37 @@ export default function PaymentLinkModal({
 
           {/* Serviço / Descrição */}
           <div>
-            <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider mb-1 block">
-              Serviço / Descrição
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider block">
+                Serviço / Descrição
+              </label>
+              {(() => {
+                const isSinal = /\b(sinal|reserva|entrada|adiantamento)\b/i.test(descricao);
+                return (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const clean = descricao.trim();
+                      if (isSinal) {
+                        const stripped = clean
+                          .replace(/^sinal\s*[—:-]?\s*/i, "")
+                          .trim();
+                        setDescricao(stripped);
+                      } else {
+                        setDescricao(clean ? `Sinal — ${clean}` : "Sinal — Atendimento");
+                      }
+                    }}
+                    className={`px-2 py-0.5 rounded-full border font-body text-[10px] font-medium transition-all ${
+                      isSinal
+                        ? "bg-amber-500/20 border-amber-500/50 text-amber-300"
+                        : "bg-primary-foreground/[0.04] border-primary-foreground/[0.1] text-primary-foreground/60 hover:text-amber-300"
+                    }`}
+                  >
+                    {isSinal ? "✓ Marcado como Sinal" : "+ Marcar como Sinal"}
+                  </button>
+                );
+              })()}
+            </div>
             <input
               type="text"
               value={descricao}
@@ -689,6 +717,9 @@ export default function PaymentLinkModal({
               placeholder="Ex: Micropigmentação, Sinal, Pagamento parcial..."
               className="w-full rounded-xl bg-primary-foreground/[0.06] border border-primary-foreground/[0.12] px-3 py-2.5 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/40 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
             />
+            <p className="font-body text-[10px] text-primary-foreground/45 mt-1">
+              Ao confirmar o pagamento, a assistente avisa a cliente no WhatsApp automaticamente.
+            </p>
           </div>
 
           {/* Meios aceitos */}

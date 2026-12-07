@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  buildPaymentConfirmedBotMessage,
   normalizeMpPaymentMethod,
   planPaymentLinkAmortization,
   roundCurrency2,
@@ -181,5 +182,56 @@ describe("processApprovedPaymentLink (idempotência e filtro)", () => {
       alreadyProcessed: true,
       link: existingLink,
     });
+  });
+});
+
+describe("buildPaymentConfirmedBotMessage", () => {
+  it("monta mensagem curta padrão confirmando pagamento com descrição e forma", () => {
+    const msg = buildPaymentConfirmedBotMessage({
+      clienteNome: "Maria Silva",
+      paidAmount: 200,
+      descricao: "Hidratação",
+      metodoReal: "pix",
+    });
+
+    expect(msg).toContain("Olá, Maria!");
+    expect(msg).toContain("200,00");
+    expect(msg).toContain("PIX");
+    expect(msg).toContain("Hidratação");
+    expect(msg).toContain("confirmado");
+  });
+
+  it("marca explicitamente quando o pagamento for um Sinal", () => {
+    const msg = buildPaymentConfirmedBotMessage({
+      clienteNome: "Ana Paula",
+      paidAmount: 100,
+      descricao: "Sinal — Microblading",
+      metodoReal: "cartao",
+    });
+
+    expect(msg).toContain("Sinal confirmado");
+    expect(msg).toContain("Cartão");
+    expect(msg).toContain("100,00");
+  });
+
+  it("marca quando o pagamento abateu saldo pendente e aceita template customizado", () => {
+    const defaultMsg = buildPaymentConfirmedBotMessage({
+      clienteNome: "Juliana Lima",
+      paidAmount: 200,
+      descricao: "Pagamento parcial",
+      metodoReal: "pix",
+      valorAbatido: 200,
+      saldoExcedente: 0,
+    });
+    expect(defaultMsg).toContain("Abatido do seu saldo pendente");
+
+    const customMsg = buildPaymentConfirmedBotMessage({
+      clienteNome: "Carla Souza",
+      paidAmount: 150,
+      descricao: "Sinal Mechas",
+      metodoReal: "pix",
+      template: "Oi {nome}, {tipo} de {valor} em {forma} ({descricao}) confirmado!",
+    });
+    expect(customMsg).toBe("Oi Carla, Sinal de R$\u00a0150,00 em PIX (Sinal Mechas) confirmado!");
   });
 });
