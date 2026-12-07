@@ -46,6 +46,8 @@ interface PaymentLinkRow {
   valor_excedente: number;
   paid_at: string | null;
   created_at: string;
+  preference_id?: string | null;
+  is_sinal?: boolean;
 }
 
 interface PaymentLinkModalProps {
@@ -105,6 +107,7 @@ export default function PaymentLinkModal({
   const [clientDropdownOpen, setClientDropdownOpen] = useState(false);
   const [remoteClientes, setRemoteClientes] = useState<ClienteItem[]>([]);
   const [descricao, setDescricao] = useState("");
+  const [isSinal, setIsSinal] = useState(false);
   const [valorInput, setValorInput] = useState("");
   const [allowPix, setAllowPix] = useState(true);
   const [allowCartao, setAllowCartao] = useState(true);
@@ -123,7 +126,7 @@ export default function PaymentLinkModal({
     setLoadingLinks(true);
     try {
       const { data } = await (supabase.from as any)("payment_links")
-        .select("id,user_id,cliente_nome,whatsapp,descricao,valor,status,init_point,forma_pagamento,valor_abatido,valor_excedente,paid_at,created_at")
+        .select("*")
         .neq("status", "cancelado")
         .order("created_at", { ascending: false })
         .limit(15);
@@ -140,6 +143,7 @@ export default function PaymentLinkModal({
     let cancelled = false;
     setGeneratedLink(null);
     setGeneratedSignature(null);
+    setIsSinal(false);
 
     if (initialClient) {
       const validUid =
@@ -319,12 +323,13 @@ export default function PaymentLinkModal({
       u: selectedUserId || "",
       n: clienteNome.trim(),
       v: Number.isFinite(valorNum) ? valorNum.toFixed(2) : "0",
-      d: descricao.trim() || "Atendimento / Pagamento",
+      d: descricao.trim() || (isSinal ? "Sinal — Atendimento" : "Atendimento / Pagamento"),
+      s: isSinal,
       p: allowPix,
       c: allowCartao,
       b: allowBoleto,
     });
-  }, [selectedUserId, clienteNome, valorInput, descricao, allowPix, allowCartao, allowBoleto]);
+  }, [selectedUserId, clienteNome, valorInput, descricao, isSinal, allowPix, allowCartao, allowBoleto]);
 
   const activeGeneratedLink =
     generatedLink && generatedLink.init_point && generatedSignature === currentPayloadSignature
@@ -368,10 +373,11 @@ export default function PaymentLinkModal({
         body: {
           mode: "payment_link",
           amount: valorNum,
-          description: descricao.trim() || "Atendimento / Pagamento",
+          description: descricao.trim() || (isSinal ? "Sinal — Atendimento" : "Atendimento / Pagamento"),
           user_id: selectedUserId && !selectedUserId.startsWith("ag-alias:") ? selectedUserId : null,
           cliente_nome: nomeFinal,
           whatsapp: whatsapp.replace(/\D/g, ""),
+          is_sinal: isSinal,
           allowed_methods: {
             pix: allowPix,
             cartao: allowCartao,
@@ -389,6 +395,10 @@ export default function PaymentLinkModal({
       setGeneratedLink(created);
       setGeneratedSignature(currentPayloadSignature);
       setRecentLinks((prev) => [created, ...prev.filter((l) => l.id !== created.id)]);
+      if (created.user_id && created.user_id !== selectedUserId) {
+        setSelectedUserId(created.user_id);
+        onSynced?.();
+      }
       return { link: created, reused: false };
     } catch (err: any) {
       console.error("Erro ao gerar link:", err);
@@ -631,11 +641,62 @@ export default function PaymentLinkModal({
               </>
             )}
 
-            {currentPending > 0 && (
+            {currentPending > 0 && !isSinal && (
               <p className="font-body text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-1.5">
                 Pendente atual: <strong>{formatBRL(currentPending)}</strong> — ao pagar, o valor abate automaticamente das pendências.
               </p>
             )}
+          </div>
+
+          {/* Sinal -> Carteira da cliente */}
+          <div
+            className={`rounded-2xl border px-3.5 py-2.5 transition-all ${
+              isSinal
+                ? "border-amber-500/45 bg-amber-500/[0.1]"
+                : "border-primary-foreground/[0.08] bg-primary-foreground/[0.03]"
+            }`}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className={`font-body text-[12px] font-semibold ${isSinal ? "text-amber-300" : "text-primary-foreground/85"}`}>
+                  É um Sinal? (Entra na carteira)
+                </p>
+                <p className="font-body text-[10px] text-primary-foreground/55 leading-snug">
+                  {isSinal
+                    ? "Ao pagar, entra no saldo da cliente e desconta automático no próximo serviço manual."
+                    : "Ative se for sinal/reserva para acumular na carteira da cliente."}
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isSinal}
+                aria-label="Marcar como Sinal"
+                onClick={() => {
+                  const next = !isSinal;
+                  setIsSinal(next);
+                  const clean = descricao.trim();
+                  if (next) {
+                    if (!clean || clean === "Atendimento / Pagamento") {
+                      setDescricao("Sinal — Atendimento");
+                    } else if (!/\b(sinal|reserva|entrada|adiantamento)\b/i.test(clean)) {
+                      setDescricao(`Sinal — ${clean}`);
+                    }
+                  } else if (/^sinal\s*[—:-]?\s*/i.test(clean)) {
+                    setDescricao(clean.replace(/^sinal\s*[—:-]?\s*/i, "").trim());
+                  }
+                }}
+                className={`shrink-0 w-10 h-6 rounded-full relative transition-colors ${
+                  isSinal ? "bg-amber-400" : "bg-primary-foreground/15"
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 w-5 h-5 rounded-full bg-charcoal shadow transition-all ${
+                    isSinal ? "left-4" : "left-0.5"
+                  }`}
+                />
+              </button>
+            </div>
           </div>
 
           {/* WhatsApp + Valor */}
@@ -679,37 +740,9 @@ export default function PaymentLinkModal({
 
           {/* Serviço / Descrição */}
           <div>
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider block">
-                Serviço / Descrição
-              </label>
-              {(() => {
-                const isSinal = /\b(sinal|reserva|entrada|adiantamento)\b/i.test(descricao);
-                return (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const clean = descricao.trim();
-                      if (isSinal) {
-                        const stripped = clean
-                          .replace(/^sinal\s*[—:-]?\s*/i, "")
-                          .trim();
-                        setDescricao(stripped);
-                      } else {
-                        setDescricao(clean ? `Sinal — ${clean}` : "Sinal — Atendimento");
-                      }
-                    }}
-                    className={`px-2 py-0.5 rounded-full border font-body text-[10px] font-medium transition-all ${
-                      isSinal
-                        ? "bg-amber-500/20 border-amber-500/50 text-amber-300"
-                        : "bg-primary-foreground/[0.04] border-primary-foreground/[0.1] text-primary-foreground/60 hover:text-amber-300"
-                    }`}
-                  >
-                    {isSinal ? "✓ Marcado como Sinal" : "+ Marcar como Sinal"}
-                  </button>
-                );
-              })()}
-            </div>
+            <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider mb-1 block">
+              Serviço / Descrição
+            </label>
             <input
               type="text"
               value={descricao}
@@ -857,6 +890,8 @@ export default function PaymentLinkModal({
               <div className="space-y-2 max-h-52 overflow-y-auto pr-0.5">
                 {recentLinks.map((l) => {
                   const isPaid = l.status === "pago";
+                  const linkIsSinal =
+                    Boolean(l.is_sinal) || String(l.preference_id || "").includes("|sinal");
                   return (
                     <div
                       key={l.id}
@@ -864,9 +899,16 @@ export default function PaymentLinkModal({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="font-body text-[12px] font-medium text-primary-foreground truncate">
-                            {l.cliente_nome}
-                          </p>
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <p className="font-body text-[12px] font-medium text-primary-foreground truncate">
+                              {l.cliente_nome}
+                            </p>
+                            {linkIsSinal && (
+                              <span className="shrink-0 rounded-full bg-blue-500/15 border border-blue-500/30 px-1.5 py-0.5 font-body text-[8px] font-bold uppercase text-blue-300">
+                                Sinal
+                              </span>
+                            )}
+                          </div>
                           <p className="font-body text-[10px] text-primary-foreground/55 truncate">
                             {l.descricao}
                           </p>
@@ -887,11 +929,18 @@ export default function PaymentLinkModal({
                         </div>
                       </div>
 
-                      {isPaid && Number(l.valor_abatido) > 0 && (
-                        <p className="font-body text-[10px] text-emerald-300/80">
-                          ✓ Abateu {formatBRL(l.valor_abatido)} do pendente
-                          {Number(l.valor_excedente) > 0 ? ` · Excedente ${formatBRL(l.valor_excedente)}` : ""}
+                      {isPaid && linkIsSinal ? (
+                        <p className="font-body text-[10px] text-blue-300/90">
+                          💳 {formatBRL(l.valor)} adicionado à carteira da cliente
                         </p>
+                      ) : (
+                        isPaid &&
+                        Number(l.valor_abatido) > 0 && (
+                          <p className="font-body text-[10px] text-emerald-300/80">
+                            ✓ Abateu {formatBRL(l.valor_abatido)} do pendente
+                            {Number(l.valor_excedente) > 0 ? ` · Excedente ${formatBRL(l.valor_excedente)}` : ""}
+                          </p>
+                        )
                       )}
 
                       {!isPaid && l.init_point && (

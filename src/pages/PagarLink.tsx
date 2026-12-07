@@ -43,6 +43,7 @@ interface PublicLinkData {
   created_at: string;
   preference_id?: string | null;
   allowed_methods?: Partial<AllowedMethods> | null;
+  is_sinal?: boolean;
 }
 
 interface PixState {
@@ -638,6 +639,11 @@ export default function PagarLink() {
                   <h1 className="font-heading text-[18px] font-semibold text-primary-foreground leading-snug">
                     {link.descricao}
                   </h1>
+                  {(link.is_sinal || String(link.preference_id || "").includes("|sinal")) && (
+                    <span className="inline-flex items-center rounded-full bg-blue-500/15 border border-blue-500/30 px-2.5 py-0.5 font-body text-[10px] font-medium text-blue-300">
+                      Sinal · Crédito na carteira
+                    </span>
+                  )}
                 </div>
                 <div className="text-right shrink-0">
                   <p className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/50">

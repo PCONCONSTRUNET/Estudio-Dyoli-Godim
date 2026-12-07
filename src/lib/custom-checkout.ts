@@ -30,6 +30,7 @@ export function resolveAllowedMethods(
     const tokens = new Set(
       link.preference_id
         .replace(/^transparent:/, "")
+        .split("|")[0]
         .split(",")
         .map((s) => s.trim().toLowerCase())
         .filter(Boolean),

@@ -30,6 +30,7 @@ Deno.serve(async (req) => {
       cliente_nome,
       whatsapp,
       allowed_methods,
+      is_sinal,
       payment_link_id,
       method,
       card_data,
@@ -47,6 +48,7 @@ Deno.serve(async (req) => {
         whatsapp: String(whatsapp || "").replace(/\D/g, ""),
         customer_email,
         allowed_methods: allowed_methods || { pix: true, cartao: true, boleto: false },
+        is_sinal: Boolean(is_sinal),
       });
     }
 
@@ -332,12 +334,15 @@ async function handleMercadoPago(
   });
 }
 
-function encodeTransparentMethods(allowed: { pix?: boolean; cartao?: boolean; boleto?: boolean }): string {
+function encodeTransparentMethods(
+  allowed: { pix?: boolean; cartao?: boolean; boleto?: boolean },
+  isSinal = false,
+): string {
   const parts: string[] = [];
   if (allowed.pix !== false) parts.push("pix");
   if (allowed.cartao !== false) parts.push("cartao");
   if (allowed.boleto) parts.push("boleto");
-  return `transparent:${parts.join(",") || "pix"}`;
+  return `transparent:${parts.join(",") || "pix"}${isSinal ? "|sinal" : ""}`;
 }
 
 function translateMpCardError(statusDetail?: string | null, fallbackMsg?: string | null): string {
@@ -371,9 +376,10 @@ async function handleCreatePaymentLink(
     whatsapp: string;
     customer_email?: string;
     allowed_methods: { pix?: boolean; cartao?: boolean; boleto?: boolean };
+    is_sinal?: boolean;
   },
 ) {
-  const { amount, description, user_id, cliente_nome, whatsapp, allowed_methods } = params;
+  const { amount, description, user_id, cliente_nome, whatsapp, allowed_methods, is_sinal } = params;
   if (!Number.isFinite(amount) || amount <= 0) {
     return new Response(JSON.stringify({ error: "Informe um valor maior que zero" }), {
       status: 400,
@@ -401,37 +407,77 @@ async function handleCreatePaymentLink(
     });
   }
 
+  const isSinalFlag = Boolean(is_sinal);
+  let resolvedUserId: string | null = user_id || null;
+
+  // Se marcado como Sinal e ainda não houver perfil selecionado, garante uma carteira (profile) para a cliente
+  if (isSinalFlag && !resolvedUserId) {
+    const cleanNome = cliente_nome.trim();
+    const { data: exactProf } = await supabase
+      .from("profiles")
+      .select("id, nome, whatsapp")
+      .ilike("nome", cleanNome)
+      .limit(1);
+
+    if (exactProf?.[0]?.id) {
+      resolvedUserId = exactProf[0].id;
+    } else {
+      const fakeEmail = `sinal_${globalThis.crypto?.randomUUID?.() || Date.now()}@estudiodyoligodim.com.br`;
+      const { data: createdUser } = await supabase.auth.admin.createUser({
+        email: fakeEmail,
+        password: `Sinal@${Date.now()}!XyZ`,
+        email_confirm: true,
+        user_metadata: { nome: cleanNome, whatsapp },
+      });
+      if (createdUser?.user?.id) {
+        resolvedUserId = createdUser.user.id;
+        await supabase
+          .from("profiles")
+          .upsert(
+            { id: resolvedUserId, nome: cleanNome, whatsapp, credito_saldo: 0 },
+            { onConflict: "id" },
+          );
+      }
+    }
+  }
+
   const cleanAllowed = {
     pix: allowed_methods.pix !== false,
     cartao: allowed_methods.cartao !== false,
     boleto: Boolean(allowed_methods.boleto),
   };
-  const encodedMethods = encodeTransparentMethods(cleanAllowed);
+  const encodedMethods = encodeTransparentMethods(cleanAllowed, isSinalFlag);
 
   const basePayload = {
-    user_id,
+    user_id: resolvedUserId,
     cliente_nome,
     whatsapp,
-    descricao: description || "Atendimento",
+    descricao: description || (isSinalFlag ? "Sinal — Atendimento" : "Atendimento"),
     valor: Math.round(amount * 100) / 100,
     status: "pendente",
     gateway: "mercadopago",
     preference_id: encodedMethods,
   };
 
-  let insertRes = await supabase
-    .from("payment_links")
-    .insert({ ...basePayload, allowed_methods: cleanAllowed })
-    .select("*")
-    .single();
+  let payload: Record<string, unknown> = {
+    ...basePayload,
+    allowed_methods: cleanAllowed,
+    is_sinal: isSinalFlag,
+  };
 
-  // Fallback seguro caso a coluna allowed_methods ainda não exista no banco antes da migration
-  if (insertRes.error && String(insertRes.error.message || "").toLowerCase().includes("allowed_methods")) {
-    insertRes = await supabase
-      .from("payment_links")
-      .insert(basePayload)
-      .select("*")
-      .single();
+  let insertRes = await supabase.from("payment_links").insert(payload).select("*").single();
+  if (insertRes.error) {
+    const errMsg = String(insertRes.error.message || "").toLowerCase();
+    if (errMsg.includes("is_sinal")) {
+      const { is_sinal: _omit, ...rest } = payload;
+      payload = rest;
+      insertRes = await supabase.from("payment_links").insert(payload).select("*").single();
+    }
+    if (insertRes.error && String(insertRes.error.message || "").toLowerCase().includes("allowed_methods")) {
+      const { allowed_methods: _omit2, ...rest2 } = payload;
+      payload = rest2;
+      insertRes = await supabase.from("payment_links").insert(payload).select("*").single();
+    }
   }
 
   const { data: linkRow, error: insErr } = insertRes;
@@ -507,6 +553,7 @@ async function handleGetPaymentLink(supabase: any, paymentLinkId: string) {
         created_at: link.created_at,
         preference_id: link.preference_id,
         allowed_methods: link.allowed_methods || null,
+        is_sinal: Boolean(link.is_sinal) || String(link.preference_id || "").includes("|sinal"),
       },
       public_key: config?.public_key || null,
       gateway_methods: {

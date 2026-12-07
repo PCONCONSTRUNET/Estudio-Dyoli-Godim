@@ -305,4 +305,66 @@ describe("PaymentLinkModal fluxo de seleção de cliente e envio WhatsApp via AP
       amount: 150,
     });
   });
+
+  it("permite marcar link como Sinal (entra na carteira) e envia is_sinal=true", async () => {
+    invokeMock.mockResolvedValue({
+      data: {
+        ok: true,
+        link: {
+          id: "pl-sinal",
+          user_id: "cli-1",
+          cliente_nome: "Maria Silva",
+          whatsapp: "48999991234",
+          descricao: "Sinal — Atendimento",
+          valor: 100,
+          status: "pendente",
+          is_sinal: true,
+          init_point: "https://www.estudiodyoligodim.com.br/pagar/pl-sinal",
+          forma_pagamento: null,
+          valor_abatido: 0,
+          valor_excedente: 0,
+          paid_at: null,
+          created_at: "2026-12-07T12:00:00Z",
+        },
+      },
+      error: null,
+    });
+
+    render(
+      <PaymentLinkModal
+        open={true}
+        onClose={vi.fn()}
+        clientes={clientes}
+        pendingByUserId={{ "cli-1": 300 }}
+      />,
+    );
+
+    const nomeInput = screen.getByPlaceholderText("Digite o nome ou selecione...");
+    fireEvent.focus(nomeInput);
+    fireEvent.click(await screen.findByText("Maria Silva"));
+
+    // Liga a opção "É um Sinal?"
+    const sinalSwitch = screen.getByRole("switch", { name: /Marcar como Sinal/i });
+    fireEvent.click(sinalSwitch);
+
+    expect(
+      screen.getByText(/entra no saldo da cliente e desconta automático no próximo serviço manual/i),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText("Ex: 200,00"), {
+      target: { value: "100" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Gerar Link/i }));
+
+    await waitFor(() => {
+      expect(invokeMock).toHaveBeenCalledTimes(1);
+    });
+    expect(invokeMock.mock.calls[0][1].body).toMatchObject({
+      mode: "payment_link",
+      user_id: "cli-1",
+      amount: 100,
+      is_sinal: true,
+      description: "Sinal — Atendimento",
+    });
+  });
 });

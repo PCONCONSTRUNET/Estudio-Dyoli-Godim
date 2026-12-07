@@ -30,6 +30,13 @@ describe("custom-checkout helpers", () => {
         { pix: true, cartao: true, boleto: true },
       ),
     ).toEqual({ pix: true, cartao: false, boleto: true });
+
+    expect(
+      resolveAllowedMethods(
+        { preference_id: "transparent:pix,cartao|sinal" },
+        { pix: true, cartao: true, boleto: true },
+      ),
+    ).toEqual({ pix: true, cartao: true, boleto: false });
   });
 
   it("valida dígitos verificadores de CPF para boleto", () => {

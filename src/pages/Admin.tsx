@@ -1271,6 +1271,15 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
 
   const openManualRegister = (initialTime?: string) => {
     loadManualServicos();
+    // Atualiza saldo da carteira (credito_saldo) dos perfis em background para refletir sinais pagos recentemente
+    void supabase
+      .from("profiles")
+      .select("id, nome, whatsapp, cpf, created_at, credito_saldo")
+      .order("created_at", { ascending: false })
+      .limit(1000)
+      .then(({ data }) => {
+        if (data) setClientes(data as Profile[]);
+      });
     setManualItens([]);
     setManualCliente("");
     setManualClienteNome(""); setManualClienteTelefone("");
@@ -1403,9 +1412,20 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
       }
 
       // --- Debit client credit if auto-discount was applied ---
-      const clienteCredito = manualCliente
-        ? Number(clientes.find(c => c.id === manualCliente)?.credito_saldo || 0)
-        : 0;
+      // Busca credito_saldo atualizado direto no banco caso um Sinal tenha sido pago com a tela já aberta
+      let clienteCredito = 0;
+      if (userId) {
+        const { data: freshProf } = await supabase
+          .from("profiles")
+          .select("credito_saldo")
+          .eq("id", userId)
+          .maybeSingle();
+        clienteCredito = Number(
+          freshProf?.credito_saldo ??
+            (manualCliente ? clientes.find((c) => c.id === manualCliente)?.credito_saldo : 0) ??
+            0,
+        );
+      }
       const descontoAplicado = Math.min(clienteCredito, manualValorTotal);
 
       if (descontoAplicado > 0 && userId) {

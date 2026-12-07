@@ -138,6 +138,7 @@ export interface PaymentConfirmedMessageInput {
   metodoReal?: string | null;
   valorAbatido?: number;
   saldoExcedente?: number;
+  isSinal?: boolean;
   template?: string | null;
 }
 
@@ -168,7 +169,7 @@ export function buildPaymentConfirmedBotMessage(input: PaymentConfirmedMessageIn
   const metodoKey = String(input.metodoReal || "pix").toLowerCase().trim();
   const formaLabel = FORMA_LABELS[metodoKey] || "Mercado Pago";
 
-  const isSinal = SINAL_REGEX.test(descricaoLimpa);
+  const isSinal = Boolean(input.isSinal) || SINAL_REGEX.test(descricaoLimpa);
   const valorAbatido = roundCurrency2(input.valorAbatido || 0);
   const saldoExcedente = roundCurrency2(input.saldoExcedente || 0);
 
@@ -176,7 +177,9 @@ export function buildPaymentConfirmedBotMessage(input: PaymentConfirmedMessageIn
   let detalheTag = "";
   if (isSinal) {
     tipoLabel = "Sinal";
-    detalheTag = " _(Sinal confirmado)_";
+    detalheTag = input.isSinal
+      ? " _(Sinal confirmado e adicionado à sua carteira)_"
+      : " _(Sinal confirmado)_";
   } else if (valorAbatido > 0 && saldoExcedente <= 0.01) {
     tipoLabel = "Abatimento de pendência";
     detalheTag = " _(Abatido do seu saldo pendente)_";

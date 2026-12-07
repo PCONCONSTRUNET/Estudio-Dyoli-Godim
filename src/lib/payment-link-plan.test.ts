@@ -234,4 +234,115 @@ describe("buildPaymentConfirmedBotMessage", () => {
     });
     expect(customMsg).toBe("Oi Carla, Sinal de R$\u00a0150,00 em PIX (Sinal Mechas) confirmado!");
   });
+
+  it("processApprovedPaymentLink com is_sinal=true deposita na carteira (credito_saldo) e registra Adição de Crédito", async () => {
+    const claimedSinal = {
+      id: "link-sinal-1",
+      user_id: "cli-sinal",
+      cliente_nome: "Maria Silva",
+      whatsapp: "48999991234",
+      descricao: "Sinal — Microblading",
+      valor: 100,
+      status: "pendente",
+      is_sinal: true,
+      preference_id: "transparent:pix,cartao|sinal",
+    };
+
+    const agInserts: any[] = [];
+    const linkUpdates: any[] = [];
+    const rpcMock = vi.fn().mockResolvedValue({ error: null });
+    const invokeMock = vi.fn().mockResolvedValue({ error: null });
+
+    const from = vi.fn((table: string) => {
+      if (table === "payment_links") {
+        const chain: any = {
+          update: vi.fn((payload: any) => {
+            linkUpdates.push(payload);
+            return chain;
+          }),
+          eq: vi.fn(() => chain),
+          select: vi.fn(() => chain),
+          maybeSingle: vi.fn().mockResolvedValue({ data: claimedSinal, error: null }),
+          single: vi.fn().mockResolvedValue({
+            data: { ...claimedSinal, status: "pago", valor_abatido: 0, valor_excedente: 100 },
+            error: null,
+          }),
+        };
+        return chain;
+      }
+      if (table === "profiles") {
+        const chain: any = {
+          select: vi.fn(() => chain),
+          eq: vi.fn(() => chain),
+          maybeSingle: vi.fn().mockResolvedValue({
+            data: { credito_saldo: 50, whatsapp: "48999991234" },
+            error: null,
+          }),
+        };
+        return chain;
+      }
+      if (table === "agendamentos") {
+        return {
+          insert: vi.fn((payload: any) => {
+            agInserts.push(payload);
+            return {
+              select: () => ({
+                single: vi.fn().mockResolvedValue({ data: { id: "ag-sinal-1" }, error: null }),
+              }),
+            };
+          }),
+        };
+      }
+      if (table === "pagamento_historico") {
+        return { insert: vi.fn().mockResolvedValue({ error: null }) };
+      }
+      if (table === "configuracoes_lembretes") {
+        const chain: any = {
+          select: vi.fn(() => chain),
+          eq: vi.fn(() => chain),
+          // Desativado no teste para evitar chamadas de rede externas
+          maybeSingle: vi.fn().mockResolvedValue({
+            data: { ativo: false, mensagem: "" },
+            error: null,
+          }),
+        };
+        return chain;
+      }
+      return {};
+    });
+
+    const res = await processApprovedPaymentLink(
+      { from, rpc: rpcMock, functions: { invoke: invokeMock } },
+      {
+        id: "mp-pay-77",
+        external_reference: "LINK_link-sinal-1",
+        transaction_amount: 100,
+        payment_type_id: "pix",
+        payment_method_id: "pix",
+        date_approved: "2026-12-07T15:00:00Z",
+      },
+    );
+
+    expect(res.handled).toBe(true);
+    // 50 existente + 100 pago = 150 na carteira
+    expect(rpcMock).toHaveBeenCalledWith("admin_set_credito_saldo", {
+      p_user_id: "cli-sinal",
+      p_novo_saldo: 150,
+    });
+    expect(agInserts).toHaveLength(1);
+    expect(agInserts[0]).toMatchObject({
+      user_id: "cli-sinal",
+      servico: "Adição de Crédito",
+      valor: 100,
+      valor_pago: 100,
+      valor_credito: 100,
+      origem: "link_pagamento",
+    });
+    // Finaliza link sem abater dívidas antigas
+    expect(linkUpdates[1]).toMatchObject({
+      status: "pago",
+      valor_abatido: 0,
+      valor_excedente: 100,
+    });
+  });
 });

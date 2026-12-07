@@ -80,168 +80,261 @@ export async function processApprovedPaymentLink(
     const metodoReal = normalizeMpPaymentMethod(payment.payment_type_id, payment.payment_method_id);
     const paidAt = payment.date_approved || new Date().toISOString();
     const { date: brDate, time: brTime } = getBrasiliaDateAndTime(paidAt);
+    const isSinal =
+      Boolean(claimed.is_sinal) || String(claimed.preference_id || "").includes("|sinal");
 
-    // 1. Coleta faturas pendentes da cliente (se houver user_id cadastrado)
-    const pendingItems: PendingInvoiceInput[] = [];
-    if (claimed.user_id) {
-      const [{ data: ags }, { data: vds }] = await Promise.all([
-        supabase
-          .from("agendamentos")
-          .select("id, servico, variacao, valor, valor_pago, valor_desconto_credito, status, data_agendamento")
-          .eq("user_id", claimed.user_id)
-          .not("status", "in", '("cancelado","falta","aguardando_pagamento")'),
-        supabase
-          .from("vendas")
-          .select("id, valor_total, valor_pago, pago, data_venda")
-          .eq("cliente_id", claimed.user_id)
-          .or("pago.eq.false,pago.is.null"),
-      ]);
-
-      for (const a of ags || []) {
-        pendingItems.push({
-          id: String(a.id),
-          tipo: "agendamento",
-          servico: a.variacao ? `${a.servico} · ${a.variacao}` : String(a.servico || "Atendimento"),
-          data: String(a.data_agendamento || ""),
-          valorTotal: Number(a.valor || 0),
-          valorPagoDb: Number(a.valor_pago || 0),
-          valorDescontoCredito: Number(a.valor_desconto_credito || 0),
-        });
-      }
-
-      for (const v of vds || []) {
-        if (v.pago) continue;
-        pendingItems.push({
-          id: String(v.id),
-          tipo: "venda",
-          servico: "Venda de Produtos",
-          data: String(v.data_venda || ""),
-          valorTotal: Number(v.valor_total || 0),
-          valorPagoDb: Number(v.valor_pago || 0),
-          valorDescontoCredito: 0,
-        });
-      }
-    }
-
-    const plan = planPaymentLinkAmortization(paidAmount, pendingItems);
     const obsLink = `Link MP #${payment.id}${claimed.descricao ? ` · ${claimed.descricao}` : ""}`;
-    const statusFromValor = (pago: number, total: number) =>
-      pago <= 0 ? "nao_pago" : pago >= total - 0.01 ? "quitado" : "quitado_parcial";
 
-    // 2. Aplica abatimento em cascata (menor -> maior)
-    for (const alloc of plan.allocations) {
-      if (alloc.tipo === "agendamento") {
-        const updatePayload: Record<string, unknown> = {
-          valor_pago: alloc.novoValorPagoDb,
-          paid_at: paidAt,
-          forma_pagamento: metodoReal,
-          // payment_id único por fatura evita colisão em caixa_movimentacoes(external_id)
-          payment_id: `${payment.id}:${alloc.id}`,
-        };
-        if (alloc.quitada) {
-          updatePayload.status = "concluido";
-        }
-        const { error: updErr } = await supabase
-          .from("agendamentos")
-          .update(updatePayload)
-          .eq("id", alloc.id);
-        if (updErr) throw updErr;
+    let resolvedUserId: string | null = claimed.user_id || null;
+    let planValorAbatido = 0;
+    let planSaldoExcedente = 0;
+    let faturasAbatidas: Array<Record<string, unknown>> = [];
 
-        await supabase.from("pagamento_historico").insert({
-          agendamento_id: alloc.id,
-          status_anterior: statusFromValor(
-            roundCurrency2(alloc.valorPagoAntesDb + alloc.valorDescontoCredito),
-            alloc.valorTotal,
-          ),
-          status_novo: statusFromValor(
-            roundCurrency2(alloc.novoValorPagoDb + alloc.valorDescontoCredito),
-            alloc.valorTotal,
-          ),
-          valor_anterior: roundCurrency2(alloc.valorPagoAntesDb + alloc.valorDescontoCredito),
-          valor_novo: roundCurrency2(alloc.novoValorPagoDb + alloc.valorDescontoCredito),
-          valor_delta: alloc.aPagar,
-          total: alloc.valorTotal,
-          acao: "registro",
-          autor_nome: "Link Mercado Pago",
-          observacao: obsLink,
+    if (isSinal) {
+      // Link marcado como Sinal: entra integralmente na carteira (credito_saldo) da cliente
+      // e como entrada paga ("Adição de Crédito") para contabilizar no Caixa hoje sem duplicar depois.
+      if (!resolvedUserId) {
+        const cleanNome = String(claimed.cliente_nome || "Cliente").trim() || "Cliente";
+        const cleanWpp = String(claimed.whatsapp || "").replace(/\D/g, "");
+        const fakeEmail = `sinal_${linkId.slice(0, 8)}_${Date.now()}@estudiodyoligodim.com.br`;
+        const { data: createdUser } = await supabase.auth.admin.createUser({
+          email: fakeEmail,
+          password: `Sinal@${Date.now()}!XyZ`,
+          email_confirm: true,
+          user_metadata: { nome: cleanNome, whatsapp: cleanWpp },
         });
-      } else {
-        const { error: updVErr } = await supabase
-          .from("vendas")
-          .update({
-            valor_pago: alloc.novoValorPagoDb,
-            pago: alloc.quitada,
-            forma_pagamento: metodoReal,
-            paid_at: paidAt,
-          })
-          .eq("id", alloc.id);
-        if (updVErr) throw updVErr;
+        if (createdUser?.user?.id) {
+          resolvedUserId = createdUser.user.id;
+          await supabase
+            .from("profiles")
+            .upsert(
+              { id: resolvedUserId, nome: cleanNome, whatsapp: cleanWpp, credito_saldo: 0 },
+              { onConflict: "id" },
+            );
+        }
       }
-    }
 
-    // 3. Se não havia pendente (cliente avulso/em dia) ou sobrou saldo excedente,
-    //    lança como entrada paga no sistema e no Caixa.
-    if (plan.saldoExcedente > 0.01) {
-      const servicoLabel =
-        (claimed.descricao || "").trim() ||
-        (plan.valorAbatido > 0 ? "Saldo excedente via Link" : "Pagamento via Link");
+      if (resolvedUserId) {
+        const { data: prof } = await supabase
+          .from("profiles")
+          .select("credito_saldo")
+          .eq("id", resolvedUserId)
+          .maybeSingle();
+        const saldoAtual = roundCurrency2(Number(prof?.credito_saldo || 0));
+        const novoSaldo = roundCurrency2(saldoAtual + paidAmount);
+        const { error: credErr } = await supabase.rpc("admin_set_credito_saldo", {
+          p_user_id: resolvedUserId,
+          p_novo_saldo: novoSaldo,
+        });
+        if (credErr) throw credErr;
+      }
 
-      const { data: insertedAg, error: insErr } = await supabase
+      const { data: insertedSinal, error: sinalInsErr } = await supabase
         .from("agendamentos")
         .insert({
-          user_id: claimed.user_id || null,
+          user_id: resolvedUserId,
           cliente_nome: claimed.cliente_nome,
-          servico: servicoLabel,
+          servico: "Adição de Crédito",
           data_agendamento: brDate,
           horario: brTime,
-          valor: plan.saldoExcedente,
-          valor_pago: plan.saldoExcedente,
+          valor: paidAmount,
+          valor_pago: paidAmount,
+          valor_credito: paidAmount,
           forma_pagamento: metodoReal,
           status: "concluido",
           duracao_minutos: 30,
           origem: "link_pagamento",
-          observacao: `${obsLink}${plan.valorAbatido > 0 ? " (valor excedente)" : ""}`,
+          observacao: `Sinal na carteira · ${obsLink}`,
           paid_at: paidAt,
-          payment_id: `${payment.id}:link_${linkId}`,
+          payment_id: `${payment.id}:sinal_${linkId}`,
         })
         .select("id")
         .single();
 
-      if (insErr) throw insErr;
+      if (sinalInsErr) throw sinalInsErr;
 
-      if (insertedAg?.id) {
+      if (insertedSinal?.id) {
         await supabase.from("pagamento_historico").insert({
-          agendamento_id: insertedAg.id,
+          agendamento_id: insertedSinal.id,
           status_anterior: "nao_pago",
           status_novo: "quitado",
           valor_anterior: 0,
-          valor_novo: plan.saldoExcedente,
-          valor_delta: plan.saldoExcedente,
-          total: plan.saldoExcedente,
+          valor_novo: paidAmount,
+          valor_delta: paidAmount,
+          total: paidAmount,
           acao: "registro",
-          autor_nome: "Link Mercado Pago",
-          observacao: obsLink,
+          autor_nome: "Link Mercado Pago (Sinal)",
+          observacao: `Sinal adicionado na carteira · ${obsLink}`,
         });
       }
+
+      planValorAbatido = 0;
+      planSaldoExcedente = paidAmount;
+    } else {
+      // 1. Coleta faturas pendentes da cliente (se houver user_id cadastrado)
+      const pendingItems: PendingInvoiceInput[] = [];
+      if (claimed.user_id) {
+        const [{ data: ags }, { data: vds }] = await Promise.all([
+          supabase
+            .from("agendamentos")
+            .select("id, servico, variacao, valor, valor_pago, valor_desconto_credito, status, data_agendamento")
+            .eq("user_id", claimed.user_id)
+            .not("status", "in", '("cancelado","falta","aguardando_pagamento")'),
+          supabase
+            .from("vendas")
+            .select("id, valor_total, valor_pago, pago, data_venda")
+            .eq("cliente_id", claimed.user_id)
+            .or("pago.eq.false,pago.is.null"),
+        ]);
+
+        for (const a of ags || []) {
+          pendingItems.push({
+            id: String(a.id),
+            tipo: "agendamento",
+            servico: a.variacao ? `${a.servico} · ${a.variacao}` : String(a.servico || "Atendimento"),
+            data: String(a.data_agendamento || ""),
+            valorTotal: Number(a.valor || 0),
+            valorPagoDb: Number(a.valor_pago || 0),
+            valorDescontoCredito: Number(a.valor_desconto_credito || 0),
+          });
+        }
+
+        for (const v of vds || []) {
+          if (v.pago) continue;
+          pendingItems.push({
+            id: String(v.id),
+            tipo: "venda",
+            servico: "Venda de Produtos",
+            data: String(v.data_venda || ""),
+            valorTotal: Number(v.valor_total || 0),
+            valorPagoDb: Number(v.valor_pago || 0),
+            valorDescontoCredito: 0,
+          });
+        }
+      }
+
+      const plan = planPaymentLinkAmortization(paidAmount, pendingItems);
+      const statusFromValor = (pago: number, total: number) =>
+        pago <= 0 ? "nao_pago" : pago >= total - 0.01 ? "quitado" : "quitado_parcial";
+
+      // 2. Aplica abatimento em cascata (menor -> maior)
+      for (const alloc of plan.allocations) {
+        if (alloc.tipo === "agendamento") {
+          const updatePayload: Record<string, unknown> = {
+            valor_pago: alloc.novoValorPagoDb,
+            paid_at: paidAt,
+            forma_pagamento: metodoReal,
+            // payment_id único por fatura evita colisão em caixa_movimentacoes(external_id)
+            payment_id: `${payment.id}:${alloc.id}`,
+          };
+          if (alloc.quitada) {
+            updatePayload.status = "concluido";
+          }
+          const { error: updErr } = await supabase
+            .from("agendamentos")
+            .update(updatePayload)
+            .eq("id", alloc.id);
+          if (updErr) throw updErr;
+
+          await supabase.from("pagamento_historico").insert({
+            agendamento_id: alloc.id,
+            status_anterior: statusFromValor(
+              roundCurrency2(alloc.valorPagoAntesDb + alloc.valorDescontoCredito),
+              alloc.valorTotal,
+            ),
+            status_novo: statusFromValor(
+              roundCurrency2(alloc.novoValorPagoDb + alloc.valorDescontoCredito),
+              alloc.valorTotal,
+            ),
+            valor_anterior: roundCurrency2(alloc.valorPagoAntesDb + alloc.valorDescontoCredito),
+            valor_novo: roundCurrency2(alloc.novoValorPagoDb + alloc.valorDescontoCredito),
+            valor_delta: alloc.aPagar,
+            total: alloc.valorTotal,
+            acao: "registro",
+            autor_nome: "Link Mercado Pago",
+            observacao: obsLink,
+          });
+        } else {
+          const { error: updVErr } = await supabase
+            .from("vendas")
+            .update({
+              valor_pago: alloc.novoValorPagoDb,
+              pago: alloc.quitada,
+              forma_pagamento: metodoReal,
+              paid_at: paidAt,
+            })
+            .eq("id", alloc.id);
+          if (updVErr) throw updVErr;
+        }
+      }
+
+      // 3. Se não havia pendente (cliente avulso/em dia) ou sobrou saldo excedente,
+      //    lança como entrada paga no sistema e no Caixa.
+      if (plan.saldoExcedente > 0.01) {
+        const servicoLabel =
+          (claimed.descricao || "").trim() ||
+          (plan.valorAbatido > 0 ? "Saldo excedente via Link" : "Pagamento via Link");
+
+        const { data: insertedAg, error: insErr } = await supabase
+          .from("agendamentos")
+          .insert({
+            user_id: claimed.user_id || null,
+            cliente_nome: claimed.cliente_nome,
+            servico: servicoLabel,
+            data_agendamento: brDate,
+            horario: brTime,
+            valor: plan.saldoExcedente,
+            valor_pago: plan.saldoExcedente,
+            forma_pagamento: metodoReal,
+            status: "concluido",
+            duracao_minutos: 30,
+            origem: "link_pagamento",
+            observacao: `${obsLink}${plan.valorAbatido > 0 ? " (valor excedente)" : ""}`,
+            paid_at: paidAt,
+            payment_id: `${payment.id}:link_${linkId}`,
+          })
+          .select("id")
+          .single();
+
+        if (insErr) throw insErr;
+
+        if (insertedAg?.id) {
+          await supabase.from("pagamento_historico").insert({
+            agendamento_id: insertedAg.id,
+            status_anterior: "nao_pago",
+            status_novo: "quitado",
+            valor_anterior: 0,
+            valor_novo: plan.saldoExcedente,
+            valor_delta: plan.saldoExcedente,
+            total: plan.saldoExcedente,
+            acao: "registro",
+            autor_nome: "Link Mercado Pago",
+            observacao: obsLink,
+          });
+        }
+      }
+
+      planValorAbatido = plan.valorAbatido;
+      planSaldoExcedente = plan.saldoExcedente;
+      faturasAbatidas = plan.allocations.map((a) => ({
+        id: a.id,
+        tipo: a.tipo,
+        servico: a.servico,
+        valor_abatido: a.aPagar,
+        quitada: a.quitada,
+      }));
     }
 
     // 4. Finaliza registro do link de pagamento
-    const faturasAbatidas = plan.allocations.map((a) => ({
-      id: a.id,
-      tipo: a.tipo,
-      servico: a.servico,
-      valor_abatido: a.aPagar,
-      quitada: a.quitada,
-    }));
-
     const { data: finalized, error: finErr } = await supabase
       .from("payment_links")
       .update({
+        ...(resolvedUserId && !claimed.user_id ? { user_id: resolvedUserId } : {}),
         status: "pago",
         payment_id: String(payment.id),
         forma_pagamento: metodoReal,
-        valor_abatido: plan.valorAbatido,
-        valor_excedente: plan.saldoExcedente,
+        valor_abatido: planValorAbatido,
+        valor_excedente: planSaldoExcedente,
         faturas_abatidas: faturasAbatidas,
         paid_at: paidAt,
       })
@@ -253,13 +346,15 @@ export async function processApprovedPaymentLink(
 
     // 5. Notificações (push admin + mensagem da assistente virtual no WhatsApp)
     try {
-      const resumo = plan.valorAbatido > 0
-        ? `abateu R$ ${plan.valorAbatido.toFixed(2)} do pendente`
-        : claimed.descricao || "Link de pagamento";
+      const resumo = isSinal
+        ? "Sinal entrou na carteira da cliente"
+        : planValorAbatido > 0
+          ? `abateu R$ ${planValorAbatido.toFixed(2)} do pendente`
+          : claimed.descricao || "Link de pagamento";
       await supabase.functions.invoke("send-push", {
         body: {
           role: "admin",
-          title: "💰 Link pago!",
+          title: isSinal ? "💰 Sinal pago na carteira!" : "💰 Link pago!",
           message: `${claimed.cliente_nome} pagou R$ ${paidAmount.toFixed(2)} (${resumo})`,
           url: "/admin",
         },
@@ -279,11 +374,12 @@ export async function processApprovedPaymentLink(
       const envioAtivo = lembreteCfg ? Boolean(lembreteCfg.ativo) : true;
       if (envioAtivo) {
         let rawPhone = claimed.whatsapp || "";
-        if (!rawPhone && claimed.user_id) {
+        const lookupUid = resolvedUserId || claimed.user_id;
+        if (!rawPhone && lookupUid) {
           const { data: prof } = await supabase
             .from("profiles")
             .select("whatsapp")
-            .eq("id", claimed.user_id)
+            .eq("id", lookupUid)
             .maybeSingle();
           rawPhone = prof?.whatsapp || "";
         }
@@ -294,8 +390,9 @@ export async function processApprovedPaymentLink(
             paidAmount,
             descricao: claimed.descricao,
             metodoReal,
-            valorAbatido: plan.valorAbatido,
-            saldoExcedente: plan.saldoExcedente,
+            valorAbatido: planValorAbatido,
+            saldoExcedente: planSaldoExcedente,
+            isSinal,
             template: lembreteCfg?.mensagem || null,
           });
           const controller = new AbortController();
