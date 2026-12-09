@@ -1328,7 +1328,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                           userId: validUserId,
                           nome: group.clienteNome,
                           whatsapp: clienteData?.whatsapp || "",
-                          pendingAmount: pendingTotal,
+                          pendingAmount: group.totalPendente > 0 ? group.totalPendente : pendingTotal,
                         });
                         setPaymentLinkOpen(true);
                       }}

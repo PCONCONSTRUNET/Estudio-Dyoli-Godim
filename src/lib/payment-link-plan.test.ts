@@ -140,6 +140,71 @@ describe("planPaymentLinkAmortization", () => {
     expect(plan.allocations[1].aPagar).toBe(16.67);
     expect(plan.allocations[1].quitada).toBe(false);
   });
+
+  it("prioriza a fatura de hoje com valor exato mesmo quando há dívida menor antiga (caso Claudiceia)", () => {
+    const pendentes: PendingInvoiceInput[] = [
+      {
+        id: "ag-antigo-17-11",
+        tipo: "agendamento",
+        servico: "Design de sobrancelhas",
+        data: "2026-11-17",
+        valorTotal: 35,
+        valorPagoDb: 0,
+        valorDescontoCredito: 0,
+      },
+      {
+        id: "ag-hoje-08-12",
+        tipo: "agendamento",
+        servico: "Design de sobrancelhas + Depilação buço com cera",
+        data: "2026-12-08",
+        valorTotal: 45,
+        valorPagoDb: 0,
+        valorDescontoCredito: 0,
+      },
+    ];
+
+    const plan = planPaymentLinkAmortization(45, pendentes);
+    expect(plan.valorAbatido).toBe(45);
+    expect(plan.saldoExcedente).toBe(0);
+    expect(plan.allocations).toHaveLength(1);
+    expect(plan.allocations[0]).toMatchObject({
+      id: "ag-hoje-08-12",
+      aPagar: 45,
+      quitada: true,
+    });
+  });
+
+  it("prioriza o atendimento mais recente (hoje) quando há duas faturas de mesmo valor (caso Cris Melo)", () => {
+    const pendentes: PendingInvoiceInput[] = [
+      {
+        id: "ag-antigo-03-11",
+        tipo: "agendamento",
+        servico: "Excesso sobrancelha",
+        data: "2026-11-03",
+        valorTotal: 20,
+        valorPagoDb: 0,
+        valorDescontoCredito: 0,
+      },
+      {
+        id: "ag-hoje-08-12",
+        tipo: "agendamento",
+        servico: "Excesso sobrancelha",
+        data: "2026-12-08",
+        valorTotal: 20,
+        valorPagoDb: 0,
+        valorDescontoCredito: 0,
+      },
+    ];
+
+    const plan = planPaymentLinkAmortization(20, pendentes);
+    expect(plan.valorAbatido).toBe(20);
+    expect(plan.allocations).toHaveLength(1);
+    expect(plan.allocations[0]).toMatchObject({
+      id: "ag-hoje-08-12",
+      aPagar: 20,
+      quitada: true,
+    });
+  });
 });
 
 describe("processApprovedPaymentLink (idempotência e filtro)", () => {

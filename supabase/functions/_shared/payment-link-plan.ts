@@ -58,18 +58,24 @@ export function normalizeMpPaymentMethod(
 }
 
 /**
- * Planeja o abatimento em cascata de um pagamento via link sobre os débitos pendentes da cliente,
- * ordenando da menor fatura em aberto para a maior (mesmo critério do PagamentosTab).
+ * Planeja o abatimento em cascata de um pagamento via link sobre os débitos pendentes da cliente:
+ * 1) Se alguma pendência tiver exatamente o mesmo valor do pagamento (tolerância de R$ 0,01),
+ *    prioriza quitar essa fatura (escolhendo a data mais recente primeiro, ex.: o atendimento do dia).
+ * 2) Caso contrário (ex.: pagamento parcial de dívidas acumuladas), abate da menor pendência
+ *    em aberto para a maior (mesmo critério do PagamentosTab).
  * Qualquer valor restante além das pendências (ou quando não há pendências) vira saldoExcedente.
  */
 export function planPaymentLinkAmortization(
   paidAmount: number,
   pendingItems: PendingInvoiceInput[],
+  options?: { targetAgendamentoId?: string | null },
 ): AmortizationPlan {
   const totalPago = roundCurrency2(Math.max(0, Number(paidAmount) || 0));
   if (totalPago <= 0.01) {
     return { allocations: [], valorAbatido: 0, saldoExcedente: 0 };
   }
+
+  const targetId = options?.targetAgendamentoId || null;
 
   const elegiveis = pendingItems
     .map((item) => {
@@ -87,6 +93,21 @@ export function planPaymentLinkAmortization(
     })
     .filter((item) => item.restante > 0.01)
     .sort((a, b) => {
+      if (targetId) {
+        if (a.id === targetId && b.id !== targetId) return -1;
+        if (b.id === targetId && a.id !== targetId) return 1;
+      }
+
+      const aExact = Math.abs(a.restante - totalPago) <= 0.01;
+      const bExact = Math.abs(b.restante - totalPago) <= 0.01;
+      if (aExact !== bExact) return aExact ? -1 : 1;
+      if (aExact && bExact) {
+        // Quando há duas faturas com o valor exato (ex: antiga e hoje), prioriza a mais recente (atendimento do dia)
+        const newestFirst = (b.data || "").localeCompare(a.data || "");
+        if (newestFirst !== 0) return newestFirst;
+        return a.id.localeCompare(b.id);
+      }
+
       if (a.restante !== b.restante) return a.restante - b.restante;
       const dateCmp = (a.data || "").localeCompare(b.data || "");
       if (dateCmp !== 0) return dateCmp;
