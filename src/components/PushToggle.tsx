@@ -23,7 +23,7 @@ const PushToggle = ({ role, userId, variant = "default", showTestButton = false 
     return variant === "compact" ? null : (
       <p className="text-xs text-muted-foreground">
         {previewBlocked
-          ? "Push fica disponível só no domínio publicado (não funciona no preview do editor). Abra estudiodyoli.lovable.app/admin pra ativar."
+          ? "Push fica disponível só no domínio publicado (não funciona no preview do editor). Abra www.estudiodyoligodim.com.br/admin pra ativar."
           : "Notificações push não suportadas neste navegador. No iPhone, instale o app na tela inicial pra ativar."}
       </p>
     );

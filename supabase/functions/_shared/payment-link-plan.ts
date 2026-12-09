@@ -59,16 +59,17 @@ export function normalizeMpPaymentMethod(
 
 /**
  * Planeja o abatimento em cascata de um pagamento via link sobre os débitos pendentes da cliente:
- * 1) Se alguma pendência tiver exatamente o mesmo valor do pagamento (tolerância de R$ 0,01),
+ * 1) Se `targetInvoiceIds` for informado (modo "Por Fatura"), restringe o pagamento exclusivamente às faturas escolhidas (da mais antiga para a mais recente).
+ * 2) No modo geral ("Todas"), se alguma pendência tiver exatamente o mesmo valor do pagamento (tolerância de R$ 0,01),
  *    prioriza quitar essa fatura (escolhendo a data mais recente primeiro, ex.: o atendimento do dia).
- * 2) Caso contrário (ex.: pagamento parcial de dívidas acumuladas), abate da menor pendência
+ * 3) Caso contrário (ex.: pagamento parcial de dívidas acumuladas), abate da menor pendência
  *    em aberto para a maior (mesmo critério do PagamentosTab).
- * Qualquer valor restante além das pendências (ou quando não há pendências) vira saldoExcedente.
+ * Qualquer valor restante além das pendências elegíveis vira saldoExcedente.
  */
 export function planPaymentLinkAmortization(
   paidAmount: number,
   pendingItems: PendingInvoiceInput[],
-  options?: { targetAgendamentoId?: string | null },
+  options?: { targetAgendamentoId?: string | null; targetInvoiceIds?: string[] | null },
 ): AmortizationPlan {
   const totalPago = roundCurrency2(Math.max(0, Number(paidAmount) || 0));
   if (totalPago <= 0.01) {
@@ -76,6 +77,11 @@ export function planPaymentLinkAmortization(
   }
 
   const targetId = options?.targetAgendamentoId || null;
+  const targetIds = Array.isArray(options?.targetInvoiceIds)
+    ? options!.targetInvoiceIds.map((x) => String(x)).filter(Boolean)
+    : [];
+  const hasSpecificTargets = targetIds.length > 0;
+  const targetSet = hasSpecificTargets ? new Set(targetIds) : null;
 
   const elegiveis = pendingItems
     .map((item) => {
@@ -91,8 +97,15 @@ export function planPaymentLinkAmortization(
         restante,
       };
     })
-    .filter((item) => item.restante > 0.01)
+    .filter((item) => item.restante > 0.01 && (!targetSet || targetSet.has(item.id)))
     .sort((a, b) => {
+      if (hasSpecificTargets) {
+        const dateCmp = (a.data || "").localeCompare(b.data || "");
+        if (dateCmp !== 0) return dateCmp;
+        if (a.restante !== b.restante) return a.restante - b.restante;
+        return a.id.localeCompare(b.id);
+      }
+
       if (targetId) {
         if (a.id === targetId && b.id !== targetId) return -1;
         if (b.id === targetId && a.id !== targetId) return 1;

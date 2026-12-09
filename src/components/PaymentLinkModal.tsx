@@ -3,15 +3,18 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
   Check,
+  CheckCircle,
   Copy,
   CreditCard,
   ExternalLink,
   Link2,
+  ListChecks,
   Loader2,
   RefreshCw,
   Search,
   Trash2,
   X,
+  Zap,
 } from "lucide-react";
 import { parseCurrencyStr } from "@/lib/utils";
 import { sendWhatsAppViaApi } from "@/lib/notify-webhook";
@@ -25,11 +28,23 @@ interface ClienteItem {
   viaNome?: string;
 }
 
+export interface PendingFaturaOption {
+  id: string;
+  servico: string;
+  data: string; // YYYY-MM-DD
+  restante: number;
+  valorTotal?: number;
+  valorPago?: number;
+  isVenda?: boolean;
+}
+
 export interface PaymentLinkInitialClient {
   userId?: string;
   nome: string;
   whatsapp?: string;
   pendingAmount?: number;
+  targetFaturaIds?: string[];
+  initialDescricao?: string;
 }
 
 interface PaymentLinkRow {
@@ -48,6 +63,7 @@ interface PaymentLinkRow {
   created_at: string;
   preference_id?: string | null;
   is_sinal?: boolean;
+  target_invoice_ids?: string[] | null;
 }
 
 interface PaymentLinkModalProps {
@@ -55,12 +71,19 @@ interface PaymentLinkModalProps {
   onClose: () => void;
   clientes: ClienteItem[];
   pendingByUserId?: Record<string, number>;
+  pendingFaturasByUserId?: Record<string, PendingFaturaOption[]>;
   initialClient?: PaymentLinkInitialClient | null;
   onSynced?: () => void;
 }
 
 const formatBRL = (v: number) =>
   (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+const formatDateBR = (d?: string) => {
+  if (!d || !d.includes("-")) return d || "";
+  const [y, m, day] = d.split("-");
+  return `${day}/${m}/${y}`;
+};
 
 export function formatWhatsappDisplay(raw?: string | null): string {
   let digits = (raw || "").replace(/\D/g, "").replace(/^0+/, "");
@@ -97,6 +120,7 @@ export default function PaymentLinkModal({
   onClose,
   clientes,
   pendingByUserId = {},
+  pendingFaturasByUserId,
   initialClient,
   onSynced,
 }: PaymentLinkModalProps) {
@@ -108,6 +132,9 @@ export default function PaymentLinkModal({
   const [remoteClientes, setRemoteClientes] = useState<ClienteItem[]>([]);
   const [descricao, setDescricao] = useState("");
   const [isSinal, setIsSinal] = useState(false);
+  const [linkScope, setLinkScope] = useState<"geral" | "especifica">("geral");
+  const [selectedFaturaIds, setSelectedFaturaIds] = useState<string[]>([]);
+  const [fetchedFaturas, setFetchedFaturas] = useState<PendingFaturaOption[]>([]);
   const [valorInput, setValorInput] = useState("");
   const [allowPix, setAllowPix] = useState(true);
   const [allowCartao, setAllowCartao] = useState(true);
@@ -144,6 +171,7 @@ export default function PaymentLinkModal({
     setGeneratedLink(null);
     setGeneratedSignature(null);
     setIsSinal(false);
+    setFetchedFaturas([]);
 
     if (initialClient) {
       const validUid =
@@ -169,7 +197,14 @@ export default function PaymentLinkModal({
           ? initialClient.pendingAmount.toFixed(2).replace(".", ",")
           : "",
       );
-      setDescricao("Atendimento / Pagamento");
+      setDescricao(initialClient.initialDescricao || "Atendimento / Pagamento");
+      if (initialClient.targetFaturaIds && initialClient.targetFaturaIds.length > 0) {
+        setLinkScope("especifica");
+        setSelectedFaturaIds(initialClient.targetFaturaIds);
+      } else {
+        setLinkScope("geral");
+        setSelectedFaturaIds([]);
+      }
 
       // Se o cliente não veio com WhatsApp em memória, tenta buscar diretamente em profiles
       if (!resolvedWpp && (resolvedUid || nomeLimpo)) {
@@ -195,6 +230,8 @@ export default function PaymentLinkModal({
       setWhatsappAutoFilled(false);
       setValorInput("");
       setDescricao("");
+      setLinkScope("geral");
+      setSelectedFaturaIds([]);
     }
     void loadRecentLinks();
 
@@ -202,6 +239,81 @@ export default function PaymentLinkModal({
       cancelled = true;
     };
   }, [open, initialClient]);
+
+  // Busca faturas pendentes da cliente quando não fornecidas via prop (ex: modal aberto direto da Agenda)
+  useEffect(() => {
+    if (!open || !selectedUserId || selectedUserId.startsWith("ag-alias:")) {
+      setFetchedFaturas([]);
+      return;
+    }
+    if (pendingFaturasByUserId) {
+      setFetchedFaturas([]);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      try {
+        const [{ data: ags }, { data: vds }] = await Promise.all([
+          supabase
+            .from("agendamentos")
+            .select("id, servico, variacao, valor, valor_pago, valor_desconto_credito, status, data_agendamento")
+            .eq("user_id", selectedUserId)
+            .neq("status", "cancelado")
+            .neq("status", "falta")
+            .neq("status", "aguardando_pagamento")
+            .order("data_agendamento", { ascending: false })
+            .limit(30),
+          supabase
+            .from("vendas")
+            .select("id, valor_total, valor_pago, pago, data_venda")
+            .eq("cliente_id", selectedUserId)
+            .or("pago.eq.false,pago.is.null")
+            .limit(20),
+        ]);
+        if (cancelled) return;
+        const list: PendingFaturaOption[] = [];
+        for (const a of (ags as any[]) || []) {
+          const total = Number(a.valor || 0);
+          const pago = Number(a.valor_pago || 0) + Number(a.valor_desconto_credito || 0);
+          const restante = Math.round(Math.max(0, total - pago) * 100) / 100;
+          if (restante > 0.01) {
+            list.push({
+              id: String(a.id),
+              servico: a.variacao ? `${a.servico} · ${a.variacao}` : String(a.servico || "Atendimento"),
+              data: String(a.data_agendamento || ""),
+              restante,
+              valorTotal: total,
+              valorPago: pago,
+            });
+          }
+        }
+        for (const v of (vds as any[]) || []) {
+          if (v.pago) continue;
+          const total = Number(v.valor_total || 0);
+          const pago = Number(v.valor_pago || 0);
+          const restante = Math.round(Math.max(0, total - pago) * 100) / 100;
+          if (restante > 0.01) {
+            list.push({
+              id: String(v.id),
+              servico: "Venda de Produtos",
+              data: String(v.data_venda || ""),
+              restante,
+              valorTotal: total,
+              valorPago: pago,
+              isVenda: true,
+            });
+          }
+        }
+        setFetchedFaturas(list);
+      } catch {
+        // ignora erro de leitura complementar
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, selectedUserId, pendingFaturasByUserId]);
 
   // Busca remota complementar em profiles caso haja mais clientes além do limite inicial do Admin
   useEffect(() => {
@@ -310,12 +422,27 @@ export default function PaymentLinkModal({
       .slice(0, 8);
   }, [allClientes, clienteNome]);
 
+  const clienteFaturas = useMemo(() => {
+    if (!selectedUserId || selectedUserId.startsWith("ag-alias:")) return [];
+    const base = pendingFaturasByUserId?.[selectedUserId] ?? fetchedFaturas;
+    return [...base]
+      .filter((f) => f.restante > 0.01)
+      .sort((a, b) => {
+        const cmp = (b.data || "").localeCompare(a.data || "");
+        if (cmp !== 0) return cmp;
+        return a.restante - b.restante;
+      });
+  }, [selectedUserId, pendingFaturasByUserId, fetchedFaturas]);
+
   const currentPending = useMemo(() => {
     if (selectedUserId && pendingByUserId[selectedUserId] > 0) {
       return pendingByUserId[selectedUserId];
     }
+    if (clienteFaturas.length > 0) {
+      return Math.round(clienteFaturas.reduce((s, f) => s + f.restante, 0) * 100) / 100;
+    }
     return 0;
-  }, [selectedUserId, pendingByUserId]);
+  }, [selectedUserId, pendingByUserId, clienteFaturas]);
 
   const currentPayloadSignature = useMemo(() => {
     const valorNum = parseCurrencyStr(valorInput);
@@ -325,11 +452,13 @@ export default function PaymentLinkModal({
       v: Number.isFinite(valorNum) ? valorNum.toFixed(2) : "0",
       d: descricao.trim() || (isSinal ? "Sinal — Atendimento" : "Atendimento / Pagamento"),
       s: isSinal,
+      m: linkScope,
+      t: linkScope === "especifica" ? [...selectedFaturaIds].sort() : [],
       p: allowPix,
       c: allowCartao,
       b: allowBoleto,
     });
-  }, [selectedUserId, clienteNome, valorInput, descricao, isSinal, allowPix, allowCartao, allowBoleto]);
+  }, [selectedUserId, clienteNome, valorInput, descricao, isSinal, linkScope, selectedFaturaIds, allowPix, allowCartao, allowBoleto]);
 
   const activeGeneratedLink =
     generatedLink && generatedLink.init_point && generatedSignature === currentPayloadSignature
@@ -339,12 +468,25 @@ export default function PaymentLinkModal({
   if (!open) return null;
 
   const handleSelectCliente = (c: ClienteItem) => {
-    setSelectedUserId(c.agendamentoAlias ? null : c.id);
+    const uid = c.agendamentoAlias ? null : c.id;
+    setSelectedUserId(uid);
     setClienteNome(c.nome);
     const formatted = formatWhatsappDisplay(c.whatsapp);
     setWhatsapp(formatted);
     setWhatsappAutoFilled(Boolean((c.whatsapp || "").replace(/\D/g, "")));
+    setLinkScope("geral");
+    setSelectedFaturaIds([]);
     setClientDropdownOpen(false);
+  };
+
+  const applyFaturaSelection = (nextIds: string[]) => {
+    setSelectedFaturaIds(nextIds);
+    const selected = clienteFaturas.filter((f) => nextIds.includes(f.id));
+    if (selected.length > 0) {
+      const soma = Math.round(selected.reduce((s, f) => s + f.restante, 0) * 100) / 100;
+      setValorInput(soma.toFixed(2).replace(".", ","));
+      setDescricao(selected.map((f) => f.servico).join(", "));
+    }
   };
 
   const createOrReusePaymentLink = async (): Promise<{ link: PaymentLinkRow; reused: boolean } | null> => {
@@ -352,6 +494,10 @@ export default function PaymentLinkModal({
     const valorNum = parseCurrencyStr(valorInput);
     if (!nomeFinal) {
       toast.error("Informe o nome do cliente");
+      return null;
+    }
+    if (!isSinal && linkScope === "especifica" && clienteFaturas.length > 0 && selectedFaturaIds.length === 0) {
+      toast.error("Selecione ao menos uma fatura para este link ou mude para Geral");
       return null;
     }
     if (!Number.isFinite(valorNum) || valorNum <= 0) {
@@ -369,6 +515,11 @@ export default function PaymentLinkModal({
 
     setGenerating(true);
     try {
+      const targetIdsToSend =
+        !isSinal && linkScope === "especifica" && selectedFaturaIds.length > 0
+          ? selectedFaturaIds
+          : null;
+
       const { data, error } = await supabase.functions.invoke("create-payment", {
         body: {
           mode: "payment_link",
@@ -378,6 +529,7 @@ export default function PaymentLinkModal({
           cliente_nome: nomeFinal,
           whatsapp: whatsapp.replace(/\D/g, ""),
           is_sinal: isSinal,
+          target_invoice_ids: targetIdsToSend,
           allowed_methods: {
             pix: allowPix,
             cartao: allowCartao,
@@ -647,12 +799,116 @@ export default function PaymentLinkModal({
               </p>
             )}
 
-            {currentPending > 0 && !isSinal && (
+            {currentPending > 0 && !isSinal && clienteFaturas.length === 0 && (
               <p className="font-body text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-1.5">
                 Pendente atual: <strong>{formatBRL(currentPending)}</strong> — ao pagar, o valor abate automaticamente das pendências.
               </p>
             )}
           </div>
+
+          {/* Seletor de Fatura: Geral (Sistema) vs Por Fatura (ex: serviço de agora) */}
+          {clienteFaturas.length > 0 && !isSinal && (
+            <div className="space-y-2.5 rounded-2xl border border-primary-foreground/[0.08] bg-primary-foreground/[0.02] p-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/75 font-semibold">
+                  Qual fatura este link vai quitar?
+                </p>
+                <span className="font-body text-[10px] text-amber-300 font-semibold">
+                  Devendo: {formatBRL(currentPending)}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLinkScope("geral");
+                    setSelectedFaturaIds([]);
+                    if (currentPending > 0) {
+                      setValorInput(currentPending.toFixed(2).replace(".", ","));
+                    }
+                    setDescricao("Atendimento / Pagamento");
+                  }}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 font-body text-[11px] font-semibold transition-all ${
+                    linkScope === "geral"
+                      ? "bg-gold/15 border-gold/55 text-gold"
+                      : "bg-primary-foreground/[0.03] border-primary-foreground/[0.08] text-primary-foreground/65 hover:text-primary-foreground"
+                  }`}
+                >
+                  <Zap className="w-3.5 h-3.5" />
+                  <span>Geral (Todas)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLinkScope("especifica");
+                    if (selectedFaturaIds.length === 0 && clienteFaturas.length > 0) {
+                      applyFaturaSelection([clienteFaturas[0].id]);
+                    }
+                  }}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 font-body text-[11px] font-semibold transition-all ${
+                    linkScope === "especifica"
+                      ? "bg-amber-500/20 border-amber-400/60 text-amber-200"
+                      : "bg-primary-foreground/[0.03] border-primary-foreground/[0.08] text-primary-foreground/65 hover:text-primary-foreground"
+                  }`}
+                >
+                  <ListChecks className="w-3.5 h-3.5" />
+                  <span>Por Fatura</span>
+                </button>
+              </div>
+
+              {linkScope === "geral" ? (
+                <p className="font-body text-[10px] text-primary-foreground/55 leading-snug">
+                  Abate automaticamente nas pendências do sistema ao confirmar o pagamento.
+                </p>
+              ) : (
+                <div className="space-y-1.5 max-h-36 overflow-y-auto pr-0.5">
+                  {clienteFaturas.map((f) => {
+                    const isSel = selectedFaturaIds.includes(f.id);
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => {
+                          const next = isSel
+                            ? selectedFaturaIds.filter((fid) => fid !== f.id)
+                            : [...selectedFaturaIds, f.id];
+                          applyFaturaSelection(next);
+                        }}
+                        className={`w-full flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-all ${
+                          isSel
+                            ? "bg-amber-500/20 border-amber-400/70"
+                            : "bg-primary-foreground/[0.03] border-primary-foreground/[0.07] hover:border-primary-foreground/20"
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className={`font-body text-[11px] font-medium truncate ${isSel ? "text-amber-200" : "text-primary-foreground"}`}>
+                            {f.servico}
+                          </p>
+                          <p className="font-body text-[10px] text-primary-foreground/55">
+                            {formatDateBR(f.data)}
+                            {f.valorPago && f.valorPago > 0 ? ` · já pago ${formatBRL(f.valorPago)}` : ""}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="font-heading text-[12px] font-bold text-amber-300">
+                            {formatBRL(f.restante)}
+                          </span>
+                          <span
+                            className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                              isSel ? "bg-emerald-500 border-emerald-400" : "border-primary-foreground/30"
+                            }`}
+                          >
+                            {isSel && <CheckCircle className="w-3 h-3 text-white" />}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Sinal -> Carteira da cliente */}
           <div
@@ -912,6 +1168,11 @@ export default function PaymentLinkModal({
                             {linkIsSinal && (
                               <span className="shrink-0 rounded-full bg-blue-500/15 border border-blue-500/30 px-1.5 py-0.5 font-body text-[8px] font-bold uppercase text-blue-300">
                                 Sinal
+                              </span>
+                            )}
+                            {!linkIsSinal && Array.isArray(l.target_invoice_ids) && l.target_invoice_ids.length > 0 && (
+                              <span className="shrink-0 rounded-full bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 font-body text-[8px] font-bold uppercase text-amber-300">
+                                Fatura
                               </span>
                             )}
                           </div>

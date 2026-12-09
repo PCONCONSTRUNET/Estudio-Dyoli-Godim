@@ -152,6 +152,28 @@ export function useAdminNotifications(
           onChangeRef.current?.();
         }
       )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "payment_links" },
+        (payload) => {
+          const newLink = payload.new as any;
+          const oldLink = payload.old as any;
+          if (newLink?.status === "pago" && oldLink?.status !== "pago") {
+            if (enabledRef.current) {
+              const valorFmt = Number(newLink.valor || 0).toLocaleString("pt-BR", {
+                style: "currency",
+                currency: "BRL",
+              });
+              toast.success(`💰 Link pago ${newLink.cliente_nome || ""}`.trim(), {
+                description: `Pagamento aprovado: ${valorFmt}${newLink.descricao ? ` · ${newLink.descricao}` : ""}`,
+                duration: 8000,
+              });
+              playNotificationSound();
+            }
+            onChangeRef.current?.();
+          }
+        }
+      )
       .subscribe();
 
     return () => {

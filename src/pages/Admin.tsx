@@ -9,7 +9,7 @@ import {
   BarChart3, Calendar, Users, Clock, Settings, LogOut, Search,
   X, Edit2, Trash2, Plus, Minus, Save, CheckCircle, Bell, MessageSquare,
   UserX, DollarSign, CreditCard, ShoppingBag, Download, ChevronLeft, ChevronRight, Receipt, ClipboardList, Wallet, Timer, PlusCircle, Menu,
-  Sparkles, Folder, Filter, TrendingUp, Power, Eye, EyeOff, ChevronUp, ChevronDown, FileText, Loader2, RefreshCw, AlertTriangle, WifiOff
+  Sparkles, Folder, Filter, TrendingUp, Power, Eye, EyeOff, ChevronUp, ChevronDown, FileText, Loader2, RefreshCw, AlertTriangle, WifiOff, Link2
 } from "lucide-react";
 import {
   Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetDescription
@@ -41,6 +41,7 @@ import AvaliacoesTab from "@/components/AvaliacoesTab";
 import RelatoriosTab from "@/components/RelatoriosTab";
 import { Star } from "lucide-react";
 import AdminDashboard from "@/components/AdminDashboard";
+import PaymentLinkModal, { type PaymentLinkInitialClient } from "@/components/PaymentLinkModal";
 import { useAdminNotifications } from "@/hooks/use-admin-notifications";
 import { unlockNotificationAudio } from "@/lib/notification-sound";
 import { Switch } from "@/components/ui/switch";
@@ -905,6 +906,9 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
     handleAgendamentoPontualDelete,
     agendamentos
   );
+
+  const [agendaLinkOpen, setAgendaLinkOpen] = useState(false);
+  const [agendaLinkClient, setAgendaLinkClient] = useState<PaymentLinkInitialClient | null>(null);
 
   const loadData = useCallback(async (options?: { silent?: boolean }) => {
     if (isLoadingDataRef.current) return;
@@ -2350,6 +2354,35 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                           >
                             <Edit2 className="h-3.5 w-3.5" /> Editar Agendamento
                           </button>
+                          {a.status !== "cancelado" && a.status !== "falta" && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const restante = Math.max(
+                                  0,
+                                  Math.round(
+                                    (Number(a.valor || 0) -
+                                      Number(a.valor_pago || 0) -
+                                      Number((a as any).valor_desconto_credito || 0)) *
+                                      100
+                                  ) / 100
+                                );
+                                setDetalheAgendamento(null);
+                                setAgendaLinkClient({
+                                  userId: a.user_id || undefined,
+                                  nome: cliente?.nome || a.cliente_nome || "",
+                                  whatsapp: cliente?.whatsapp || "",
+                                  pendingAmount: restante > 0 ? restante : Number(a.valor || 0),
+                                  targetFaturaIds: restante > 0 ? [a.id] : undefined,
+                                  initialDescricao: a.variacao ? `${a.servico} · ${a.variacao}` : a.servico,
+                                });
+                                setAgendaLinkOpen(true);
+                              }}
+                              className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-gold/30 bg-gold/10 px-4 py-2.5 font-body text-[12px] font-medium text-gold hover:bg-gold/20 transition-all"
+                            >
+                              <Link2 className="h-3.5 w-3.5" /> Gerar Link
+                            </button>
+                          )}
                         </div>
 
                         {cliente && (
@@ -3769,6 +3802,14 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
           </ErrorBoundary>
         </div>
       </div>
+
+      <PaymentLinkModal
+        open={agendaLinkOpen}
+        onClose={() => setAgendaLinkOpen(false)}
+        clientes={clientes}
+        initialClient={agendaLinkClient}
+        onSynced={() => loadData({ silent: true })}
+      />
 
       {/* Bottom nav fixa - mobile only - atalhos do dia a dia */}
       <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-primary-foreground/[0.06] bg-charcoal/95 backdrop-blur-xl lg:hidden">

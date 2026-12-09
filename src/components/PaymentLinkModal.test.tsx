@@ -367,4 +367,92 @@ describe("PaymentLinkModal fluxo de seleção de cliente e envio WhatsApp via AP
       description: "Sinal — Atendimento",
     });
   });
+
+  it("permite alternar para Por Fatura, selecionar uma fatura específica e enviar target_invoice_ids", async () => {
+    invokeMock.mockResolvedValue({
+      data: {
+        ok: true,
+        link: {
+          id: "pl-fatura-1",
+          user_id: "cli-1",
+          cliente_nome: "Maria Silva",
+          whatsapp: "48999991234",
+          descricao: "Design de sobrancelhas",
+          valor: 45,
+          status: "pendente",
+          is_sinal: false,
+          target_invoice_ids: ["ag-hoje"],
+          init_point: "https://www.estudiodyoligodim.com.br/pagar/pl-fatura-1",
+          forma_pagamento: null,
+          valor_abatido: 0,
+          valor_excedente: 0,
+          paid_at: null,
+          created_at: "2026-12-08T14:00:00Z",
+        },
+      },
+      error: null,
+    });
+
+    render(
+      <PaymentLinkModal
+        open={true}
+        onClose={vi.fn()}
+        clientes={clientes}
+        pendingByUserId={{ "cli-1": 80 }}
+        pendingFaturasByUserId={{
+          "cli-1": [
+            {
+              id: "ag-hoje",
+              servico: "Design de sobrancelhas",
+              data: "2026-12-08",
+              restante: 45,
+              valorTotal: 45,
+              valorPago: 0,
+            },
+            {
+              id: "ag-antigo",
+              servico: "Depilação buço",
+              data: "2026-11-17",
+              restante: 35,
+              valorTotal: 35,
+              valorPago: 0,
+            },
+          ],
+        }}
+      />,
+    );
+
+    const nomeInput = screen.getByPlaceholderText("Digite o nome ou selecione...");
+    fireEvent.focus(nomeInput);
+    fireEvent.click(await screen.findByText("Maria Silva"));
+
+    expect(screen.getByText(/Geral \(Todas\)/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Por Fatura/i }));
+
+    // Ao entrar em Por Fatura, já pré-seleciona a fatura mais recente (08/12)
+    expect(await screen.findByText("Design de sobrancelhas")).toBeInTheDocument();
+    expect(screen.getByText("Depilação buço")).toBeInTheDocument();
+
+    const valorInput = screen.getByPlaceholderText("Ex: 200,00") as HTMLInputElement;
+    expect(valorInput.value).toBe("45,00");
+
+    // Adiciona a fatura antiga e depois desmarca, garantindo recálculo dinâmico
+    fireEvent.click(screen.getByText("Depilação buço"));
+    expect(valorInput.value).toBe("80,00");
+    fireEvent.click(screen.getByText("Depilação buço"));
+    expect(valorInput.value).toBe("45,00");
+
+    fireEvent.click(screen.getByRole("button", { name: /Gerar Link/i }));
+
+    await waitFor(() => {
+      expect(invokeMock).toHaveBeenCalledTimes(1);
+    });
+    expect(invokeMock.mock.calls[0][1].body).toMatchObject({
+      mode: "payment_link",
+      user_id: "cli-1",
+      amount: 45,
+      target_invoice_ids: ["ag-hoje"],
+      description: "Design de sobrancelhas",
+    });
+  });
 });

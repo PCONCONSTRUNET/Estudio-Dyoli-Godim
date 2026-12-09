@@ -213,7 +213,10 @@ export async function processApprovedPaymentLink(
         }
       }
 
-      const plan = planPaymentLinkAmortization(paidAmount, pendingItems);
+      const targetInvoiceIds = Array.isArray(claimed.target_invoice_ids)
+        ? claimed.target_invoice_ids.map((id: any) => String(id)).filter(Boolean)
+        : null;
+      const plan = planPaymentLinkAmortization(paidAmount, pendingItems, { targetInvoiceIds });
       const statusFromValor = (pago: number, total: number) =>
         pago <= 0 ? "nao_pago" : pago >= total - 0.01 ? "quitado" : "quitado_parcial";
 
@@ -349,16 +352,21 @@ export async function processApprovedPaymentLink(
       const resumo = isSinal
         ? "Sinal entrou na carteira da cliente"
         : planValorAbatido > 0
-          ? `abateu R$ ${planValorAbatido.toFixed(2)} do pendente`
+          ? `abateu R$ ${planValorAbatido.toFixed(2).replace(".", ",")} do pendente`
           : claimed.descricao || "Link de pagamento";
-      await supabase.functions.invoke("send-push", {
+      const { data: pushData, error: pushErr } = await supabase.functions.invoke("send-push", {
         body: {
           role: "admin",
-          title: isSinal ? "💰 Sinal pago na carteira!" : "💰 Link pago!",
-          message: `${claimed.cliente_nome} pagou R$ ${paidAmount.toFixed(2)} (${resumo})`,
+          title: `Link pago ${claimed.cliente_nome}`,
+          message: `Pagamento aprovado: R$ ${paidAmount.toFixed(2).replace(".", ",")} · ${resumo}`,
           url: "/admin",
         },
       });
+      if (pushErr || pushData?.ok === false) {
+        console.warn("send-push (payment_link) warning:", pushErr || pushData);
+      } else if (pushData?.sent === 0) {
+        console.warn("send-push (payment_link): nenhum dispositivo admin ativo inscrito em push_subscriptions");
+      }
     } catch (e) {
       console.warn("send-push (payment_link) failed:", e);
     }

@@ -205,6 +205,54 @@ describe("planPaymentLinkAmortization", () => {
       quitada: true,
     });
   });
+
+  it("restringe estritamente às faturas selecionadas quando targetInvoiceIds é informado (Por Fatura)", () => {
+    const pendentes: PendingInvoiceInput[] = [
+      {
+        id: "ag-antigo-17-11",
+        tipo: "agendamento",
+        servico: "Buço",
+        data: "2026-11-17",
+        valorTotal: 35,
+        valorPagoDb: 0,
+        valorDescontoCredito: 0,
+      },
+      {
+        id: "ag-hoje-08-12",
+        tipo: "agendamento",
+        servico: "Design de sobrancelhas",
+        data: "2026-12-08",
+        valorTotal: 45,
+        valorPagoDb: 0,
+        valorDescontoCredito: 0,
+      },
+    ];
+
+    const planParcial = planPaymentLinkAmortization(20, pendentes, {
+      targetInvoiceIds: ["ag-hoje-08-12"],
+    });
+    expect(planParcial.valorAbatido).toBe(20);
+    expect(planParcial.saldoExcedente).toBe(0);
+    expect(planParcial.allocations).toHaveLength(1);
+    expect(planParcial.allocations[0]).toMatchObject({
+      id: "ag-hoje-08-12",
+      aPagar: 20,
+      quitada: false,
+      novoValorPagoDb: 20,
+    });
+
+    const planExcedente = planPaymentLinkAmortization(60, pendentes, {
+      targetInvoiceIds: ["ag-hoje-08-12"],
+    });
+    expect(planExcedente.valorAbatido).toBe(45);
+    expect(planExcedente.saldoExcedente).toBe(15);
+    expect(planExcedente.allocations).toHaveLength(1);
+    expect(planExcedente.allocations[0]).toMatchObject({
+      id: "ag-hoje-08-12",
+      aPagar: 45,
+      quitada: true,
+    });
+  });
 });
 
 describe("processApprovedPaymentLink (idempotência e filtro)", () => {
@@ -408,6 +456,13 @@ describe("buildPaymentConfirmedBotMessage", () => {
       status: "pago",
       valor_abatido: 0,
       valor_excedente: 100,
+    });
+    expect(invokeMock).toHaveBeenCalledWith("send-push", {
+      body: expect.objectContaining({
+        role: "admin",
+        title: "Link pago Maria Silva",
+        url: "/admin",
+      }),
     });
   });
 });

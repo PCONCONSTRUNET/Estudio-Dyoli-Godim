@@ -31,6 +31,7 @@ Deno.serve(async (req) => {
       whatsapp,
       allowed_methods,
       is_sinal,
+      target_invoice_ids,
       payment_link_id,
       method,
       card_data,
@@ -49,6 +50,7 @@ Deno.serve(async (req) => {
         customer_email,
         allowed_methods: allowed_methods || { pix: true, cartao: true, boleto: false },
         is_sinal: Boolean(is_sinal),
+        target_invoice_ids: Array.isArray(target_invoice_ids) ? target_invoice_ids : null,
       });
     }
 
@@ -377,9 +379,10 @@ async function handleCreatePaymentLink(
     customer_email?: string;
     allowed_methods: { pix?: boolean; cartao?: boolean; boleto?: boolean };
     is_sinal?: boolean;
+    target_invoice_ids?: string[] | null;
   },
 ) {
-  const { amount, description, user_id, cliente_nome, whatsapp, allowed_methods, is_sinal } = params;
+  const { amount, description, user_id, cliente_nome, whatsapp, allowed_methods, is_sinal, target_invoice_ids } = params;
   if (!Number.isFinite(amount) || amount <= 0) {
     return new Response(JSON.stringify({ error: "Informe um valor maior que zero" }), {
       status: 400,
@@ -495,16 +498,26 @@ async function handleCreatePaymentLink(
     preference_id: encodedMethods,
   };
 
+  const cleanTargetIds = Array.isArray(target_invoice_ids)
+    ? Array.from(new Set(target_invoice_ids.map((id) => String(id).trim()).filter(Boolean)))
+    : [];
+
   let payload: Record<string, unknown> = {
     ...basePayload,
     allowed_methods: cleanAllowed,
     is_sinal: isSinalFlag,
+    target_invoice_ids: !isSinalFlag && cleanTargetIds.length > 0 ? cleanTargetIds : null,
   };
 
   let insertRes = await supabase.from("payment_links").insert(payload).select("*").single();
   if (insertRes.error) {
     const errMsg = String(insertRes.error.message || "").toLowerCase();
-    if (errMsg.includes("is_sinal")) {
+    if (errMsg.includes("target_invoice_ids")) {
+      const { target_invoice_ids: _omitT, ...restT } = payload;
+      payload = restT;
+      insertRes = await supabase.from("payment_links").insert(payload).select("*").single();
+    }
+    if (insertRes.error && String(insertRes.error.message || "").toLowerCase().includes("is_sinal")) {
       const { is_sinal: _omit, ...rest } = payload;
       payload = rest;
       insertRes = await supabase.from("payment_links").insert(payload).select("*").single();

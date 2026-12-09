@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { getPaymentDate } from "@/lib/utils";
 import { sendWhatsAppViaApi } from "@/lib/notify-webhook";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
-import PaymentLinkModal, { type PaymentLinkInitialClient } from "@/components/PaymentLinkModal";
+import PaymentLinkModal, { type PaymentLinkInitialClient, type PendingFaturaOption } from "@/components/PaymentLinkModal";
 
 interface Agendamento {
   id: string;
@@ -533,6 +533,35 @@ const PagamentosTab = ({ agendamentos, getClientName, onUpdate, onEdit, clientes
       ) {
         map[f.user_id] = Math.round(((map[f.user_id] || 0) + (Number(f.valor_fatura) || 0)) * 100) / 100;
       }
+    });
+    return map;
+  }, [faturas]);
+
+  const pendingFaturasByUserId = useMemo(() => {
+    const map: Record<string, PendingFaturaOption[]> = {};
+    faturas.forEach((f) => {
+      if (
+        !f._is_saida &&
+        f.fatura_tipo === "pendente" &&
+        !["cancelado", "falta"].includes(f.status) &&
+        f.user_id &&
+        f.user_id !== "admin" &&
+        (Number(f.valor_fatura) || 0) > 0
+      ) {
+        if (!map[f.user_id]) map[f.user_id] = [];
+        map[f.user_id].push({
+          id: f.id,
+          servico: f.variacao ? `${f.servico} · ${f.variacao}` : f.servico,
+          data: f.data_fatura,
+          restante: Math.round((Number(f.valor_fatura) || 0) * 100) / 100,
+          valorTotal: Math.round((Number(f.valor) || 0) * 100) / 100,
+          valorPago: Math.round((Number(f.valor_pago) || 0) * 100) / 100,
+          isVenda: !!f._is_venda,
+        });
+      }
+    });
+    Object.values(map).forEach((list) => {
+      list.sort((a, b) => b.data.localeCompare(a.data));
     });
     return map;
   }, [faturas]);
@@ -1324,11 +1353,27 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                                 .reduce((s, f) => s + (Number(f.valor_fatura) || 0), 0) * 100
                             ) / 100;
 
+                        const groupPendentes = group.faturas.filter(
+                          (f) => !f._is_saida && f.fatura_tipo === "pendente" && !["cancelado", "falta"].includes(f.status) && (Number(f.valor_fatura) || 0) > 0
+                        );
+                        const shouldPreselectGroup =
+                          groupPendentes.length > 0 &&
+                          !!validUserId &&
+                          (pendingFaturasByUserId[validUserId]?.length || 0) > groupPendentes.length;
+
                         setPaymentLinkClient({
                           userId: validUserId,
                           nome: group.clienteNome,
                           whatsapp: clienteData?.whatsapp || "",
                           pendingAmount: group.totalPendente > 0 ? group.totalPendente : pendingTotal,
+                          ...(shouldPreselectGroup
+                            ? {
+                                targetFaturaIds: groupPendentes.map((f) => f.id),
+                                initialDescricao: groupPendentes
+                                  .map((f) => (f.variacao ? `${f.servico} · ${f.variacao}` : f.servico))
+                                  .join(", "),
+                              }
+                            : {}),
                         });
                         setPaymentLinkOpen(true);
                       }}
@@ -1666,6 +1711,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
         onClose={() => setPaymentLinkOpen(false)}
         clientes={clientes}
         pendingByUserId={pendingByUserId}
+        pendingFaturasByUserId={pendingFaturasByUserId}
         initialClient={paymentLinkClient}
         onSynced={() => {
           setRefetchKey((k) => k + 1);

@@ -129,7 +129,7 @@ export function usePushNotifications({ role, userId, autoInit = true }: UsePushO
   );
 
   useEffect(() => {
-    if (!supported || !userId) return;
+    if (!supported || (role !== "admin" && !userId)) return;
 
     const currentId = OneSignal.User?.PushSubscription?.id ?? playerId;
     const optedIn = OneSignal.User?.PushSubscription?.optedIn ?? subscribed;
@@ -139,7 +139,7 @@ export function usePushNotifications({ role, userId, autoInit = true }: UsePushO
     savePlayerId(currentId).catch((error) => {
       console.error("Falha ao vincular player_id ao usuário:", error);
     });
-  }, [supported, userId, playerId, subscribed, savePlayerId]);
+  }, [supported, role, userId, playerId, subscribed, savePlayerId]);
 
   const enable = useCallback(async () => {
     if (!supported) {
