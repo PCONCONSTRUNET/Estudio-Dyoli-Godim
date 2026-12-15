@@ -5,6 +5,11 @@ import {
   roundCurrency2,
   type PendingInvoiceInput,
 } from "./payment-link-plan.ts";
+import {
+  isValidWhatsappForApi,
+  normalizeWhatsappForApi,
+  sanitizeWhatsappStorage,
+} from "./phone.ts";
 
 const WEBHOOK_URL = "http://217.76.50.145:3001/webhook/notificacao";
 const WEBHOOK_TOKEN = "dyoli123";
@@ -28,11 +33,7 @@ function getBrasiliaDateAndTime(isoStr: string): { date: string; time: string } 
 }
 
 function normalizeWa(raw: string): string {
-  let digits = (raw || "").replace(/\D/g, "").replace(/^0+/, "");
-  if (digits.length === 10 || digits.length === 11) {
-    digits = `55${digits}`;
-  }
-  return digits;
+  return normalizeWhatsappForApi(raw);
 }
 
 export async function processApprovedPaymentLink(
@@ -95,7 +96,7 @@ export async function processApprovedPaymentLink(
       // e como entrada paga ("Adição de Crédito") para contabilizar no Caixa hoje sem duplicar depois.
       if (!resolvedUserId) {
         const cleanNome = String(claimed.cliente_nome || "Cliente").trim() || "Cliente";
-        const cleanWpp = String(claimed.whatsapp || "").replace(/\D/g, "");
+        const cleanWpp = sanitizeWhatsappStorage(String(claimed.whatsapp || ""));
         const fakeEmail = `sinal_${linkId.slice(0, 8)}_${Date.now()}@estudiodyoligodim.com.br`;
         const { data: createdUser } = await supabase.auth.admin.createUser({
           email: fakeEmail,
@@ -392,7 +393,7 @@ export async function processApprovedPaymentLink(
           rawPhone = prof?.whatsapp || "";
         }
         const numero = normalizeWa(rawPhone);
-        if (numero.length >= 12) {
+        if (isValidWhatsappForApi(rawPhone || numero)) {
           const mensagem = buildPaymentConfirmedBotMessage({
             clienteNome: claimed.cliente_nome,
             paidAmount,

@@ -8,6 +8,7 @@
 // Pensado para rodar a cada ~10-15 minutos via pg_cron.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { normalizeWhatsappForApi } from "../_shared/phone.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -146,7 +147,7 @@ Deno.serve(async (req) => {
     const erros: string[] = [];
 
     for (const a of pendentes) {
-      let numero = "";
+      let rawNumero = "";
       let nomeFinal = a.cliente_nome || "";
 
       if (a.user_id) {
@@ -157,11 +158,11 @@ Deno.serve(async (req) => {
           .maybeSingle();
 
         if (prof?.whatsapp) {
-          numero = prof.whatsapp.replace(/\D/g, "");
+          rawNumero = prof.whatsapp;
           if (!nomeFinal) nomeFinal = prof.nome || "";
         }
 
-        if (!numero) {
+        if (!rawNumero) {
           const { data: cli } = await supabase
             .from("clientes")
             .select("nome, telefone")
@@ -169,17 +170,14 @@ Deno.serve(async (req) => {
             .maybeSingle();
 
           if (cli?.telefone) {
-            numero = cli.telefone.replace(/\D/g, "");
+            rawNumero = cli.telefone;
             if (!nomeFinal) nomeFinal = cli.nome || "";
           }
         }
       }
 
-      if (!numero) continue;
-      numero = numero.replace(/^0+/, "");
-      if (numero.length === 10 || numero.length === 11) {
-        numero = `55${numero}`;
-      }
+      const numero = normalizeWhatsappForApi(rawNumero);
+      if (!numero || numero.length < 8) continue;
 
       const mensagem = interpolate(template, {
         nome: nomeFinal,

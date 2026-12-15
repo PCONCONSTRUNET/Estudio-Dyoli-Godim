@@ -2,6 +2,8 @@
 // Como o login é derivado do whatsapp (whatsapp@studio-dyoli.app), também
 // atualizamos o email em auth.users. A senha permanece a mesma.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { normalizeWhatsapp, whatsappVariations } from "../_shared/bot-auth.ts";
+import { isValidWhatsappForApi, sanitizeWhatsappStorage } from "../_shared/phone.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -39,22 +41,25 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const raw = String(body?.whatsapp || "");
-    const digits = raw.replace(/\D/g, "");
+    const stored = sanitizeWhatsappStorage(raw);
+    const digits = normalizeWhatsapp(raw);
 
-    if (digits.length < 10 || digits.length > 13) {
+    if (!isValidWhatsappForApi(raw)) {
       return json({ error: "Número de WhatsApp inválido" }, 400);
     }
 
-    const newEmail = emailFromWhatsapp(digits);
+    const emailDigits = stored.replace(/\D/g, "") || digits;
+    const newEmail = emailFromWhatsapp(emailDigits);
 
-    // Verifica se o número já pertence a outro perfil
-    const { data: existing } = await admin
+    // Verifica se o número já pertence a outro perfil (em qualquer variação)
+    const { data: existingList } = await admin
       .from("profiles")
       .select("id")
-      .eq("whatsapp", digits)
-      .maybeSingle();
+      .in("whatsapp", whatsappVariations(digits))
+      .limit(5);
+    const existing = (existingList || []).find((p: any) => p.id !== user.id);
 
-    if (existing && existing.id !== user.id) {
+    if (existing) {
       return json({ error: "Este número já está cadastrado em outra conta" }, 409);
     }
 
@@ -62,7 +67,7 @@ Deno.serve(async (req) => {
     const { error: authErr } = await admin.auth.admin.updateUserById(user.id, {
       email: newEmail,
       email_confirm: true,
-      user_metadata: { ...(user.user_metadata || {}), whatsapp: digits },
+      user_metadata: { ...(user.user_metadata || {}), whatsapp: stored },
     });
     if (authErr) {
       const msg = authErr.message?.toLowerCase() || "";
@@ -75,11 +80,11 @@ Deno.serve(async (req) => {
     // Atualiza profile
     const { error: profErr } = await admin
       .from("profiles")
-      .update({ whatsapp: digits })
+      .update({ whatsapp: stored })
       .eq("id", user.id);
     if (profErr) return json({ error: profErr.message }, 500);
 
-    return json({ success: true, whatsapp: digits, email: newEmail });
+    return json({ success: true, whatsapp: stored, email: newEmail });
   } catch (err) {
     console.error("update-cliente-whatsapp error", err);
     return json({ error: err instanceof Error ? err.message : "Erro interno" }, 500);

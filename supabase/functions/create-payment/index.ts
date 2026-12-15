@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { processApprovedPaymentLink } from "../_shared/process-payment-link.ts";
+import { sanitizeWhatsappStorage } from "../_shared/phone.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -46,7 +47,7 @@ Deno.serve(async (req) => {
         description: String(description || "Atendimento").trim(),
         user_id: user_id || null,
         cliente_nome: String(cliente_nome || customer_name || "Cliente").trim(),
-        whatsapp: String(whatsapp || "").replace(/\D/g, ""),
+        whatsapp: sanitizeWhatsappStorage(String(whatsapp || "")),
         customer_email,
         allowed_methods: allowed_methods || { pix: true, cartao: true, boleto: false },
         is_sinal: Boolean(is_sinal),
@@ -426,7 +427,8 @@ async function handleCreatePaymentLink(
     const cleanNome = cliente_nome.trim();
     const normNome = normalizeTxt(cleanNome);
     const typedFirst = normNome.split(/\s+/)[0] || "";
-    const cleanPhone = whatsapp.replace(/\D/g, "");
+    const storedPhone = sanitizeWhatsappStorage(whatsapp);
+    const cleanPhoneDigits = storedPhone.replace(/\D/g, "");
 
     const { data: exactProfs } = await supabase
       .from("profiles")
@@ -440,11 +442,11 @@ async function handleCreatePaymentLink(
 
     if (exactMatch?.id) {
       resolvedUserId = exactMatch.id;
-      if (!exactMatch.whatsapp && cleanPhone) {
-        await supabase.from("profiles").update({ whatsapp: cleanPhone }).eq("id", resolvedUserId);
+      if (!exactMatch.whatsapp && storedPhone) {
+        await supabase.from("profiles").update({ whatsapp: storedPhone }).eq("id", resolvedUserId);
       }
-    } else if (cleanPhone.length >= 8) {
-      const phoneSuffix = cleanPhone.slice(-8);
+    } else if (cleanPhoneDigits.length >= 8) {
+      const phoneSuffix = cleanPhoneDigits.slice(-8);
       const { data: phoneProfs } = await supabase
         .from("profiles")
         .select("id, nome, whatsapp")
@@ -466,14 +468,14 @@ async function handleCreatePaymentLink(
         email: fakeEmail,
         password: `Manual@${Date.now()}!XyZ`,
         email_confirm: true,
-        user_metadata: { nome: cleanNome, whatsapp: cleanPhone },
+        user_metadata: { nome: cleanNome, whatsapp: storedPhone },
       });
       if (createdUser?.user?.id) {
         resolvedUserId = createdUser.user.id;
         await supabase
           .from("profiles")
           .upsert(
-            { id: resolvedUserId, nome: cleanNome, whatsapp: cleanPhone, credito_saldo: 0 },
+            { id: resolvedUserId, nome: cleanNome, whatsapp: storedPhone, credito_saldo: 0 },
             { onConflict: "id" },
           );
       }

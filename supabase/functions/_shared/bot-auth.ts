@@ -1,3 +1,5 @@
+import { parsePhonePrefix } from "./phone.ts";
+
 // Shared helper for chatbot endpoints
 export const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -31,44 +33,55 @@ export function jsonResponse(data: unknown, status = 200): Response {
   });
 }
 
-// Normalize a Brazilian WhatsApp number to canonical format: 55 + DDD (2) + 9 + 8 digits = 13 digits.
-// Examples:
-//   "+55 (48) 99918-4231" -> "5548999184231"
-//   "48999184231"          -> "5548999184231"
-//   "4899184231"           -> "5548999184231" (adds missing 9 for mobile)
-//   "5548999184231"        -> "5548999184231"
-// Returns the cleaned digits unchanged if it doesn't fit the BR mobile pattern (so we don't corrupt foreign numbers).
+// Normaliza telefone WhatsApp:
+// - Internacional explícito (+DDI / 00DDI não-55, ou >=12 dígitos não-55): preserva DDI original sem injetar 55.
+// - Residencial / Fixo BR (10 dígitos ou 12 com 55, dígito assinante 2..5): mantém 12 dígitos (55 + DDD + 8 dígitos) sem injetar 9.
+// - Celular BR (11 dígitos ou 13 com 55; legado 8 dígitos iniciando em 6..9): normaliza para 13 dígitos (55 + DDD + 9 + 8 dígitos).
 export function normalizeWhatsapp(input: string): string {
-  let digits = (input || "").replace(/\D/g, "");
+  const { digits, explicitInternational } = parsePhonePrefix(input);
+  if (!digits) return "";
 
-  // Strip leading 0s
-  digits = digits.replace(/^0+/, "");
+  // Número internacional não-brasileiro explícito (ex: +45 176 23141791, +1 305 555 1234)
+  if (explicitInternational && !digits.startsWith("55")) {
+    return digits;
+  }
 
-  // Already canonical: 13 digits starting with 55
+  // Número já canônico celular BR: 13 dígitos começando com 55
   if (digits.length === 13 && digits.startsWith("55")) {
     return digits;
   }
 
-  // 12 digits starting with 55: BR landline OR BR mobile missing the 9 -> add 9 after DDD
+  // 12 dígitos começando com 55: residencial/fixo BR (2-5) OU celular antigo sem o 9 (6-9)
   if (digits.length === 12 && digits.startsWith("55")) {
     const ddd = digits.slice(2, 4);
-    const rest = digits.slice(4); // 8 digits
+    const rest = digits.slice(4); // 8 dígitos
+    if (/^[2-5]/.test(rest)) {
+      return digits; // Mantém fixo/residencial intacto
+    }
     return `55${ddd}9${rest}`;
   }
 
-  // 11 digits: BR mobile without country code (DDD + 9 + 8) -> prepend 55
+  // >= 12 dígitos sem 55 (número internacional salvo sem "+")
+  if (digits.length >= 12 && !digits.startsWith("55")) {
+    return digits;
+  }
+
+  // 11 dígitos sem prefixo internacional: celular BR (DDD + 9 + 8)
   if (digits.length === 11) {
     return `55${digits}`;
   }
 
-  // 10 digits: BR landline OR mobile without 9 (DDD + 8) -> prepend 55 + insert 9 after DDD
+  // 10 dígitos sem prefixo internacional: residencial/fixo BR (2-5) OU celular antigo sem 9 (6-9)
   if (digits.length === 10) {
     const ddd = digits.slice(0, 2);
     const rest = digits.slice(2);
+    if (/^[2-5]/.test(rest)) {
+      return `55${digits}`; // Residencial/fixo -> 55 + DDD + 8 dígitos (sem injetar 9)
+    }
     return `55${ddd}9${rest}`;
   }
 
-  // Anything else (foreign / malformed) — return digits as-is
+  // Qualquer outro formato (ex: internacional curto com + já tratado acima)
   return digits;
 }
 
@@ -83,16 +96,18 @@ export function whatsappToEmail(whatsapp: string): string {
 
 export const DEFAULT_BOT_PASSWORD = "123123";
 
-// Build all legacy variations of a canonical BR WhatsApp so we can find
-// profiles created before normalization (without country code, without 9 digit, etc.)
+// Build all legacy variations so we find profiles saved with or without 55, 9, or +
 export function whatsappVariations(canonical: string): string[] {
-  const set = new Set<string>([canonical]);
-  if (canonical.length === 13 && canonical.startsWith("55")) {
-    const ddd = canonical.slice(2, 4);
-    const after9 = canonical.slice(5); // 8 digits after the leading 9
-    set.add(canonical.slice(2)); // 11 digits: DDD + 9 + 8
+  const clean = canonical.replace(/^\+/, "");
+  const set = new Set<string>([clean, `+${clean}`]);
+  if (clean.length === 13 && clean.startsWith("55")) {
+    const ddd = clean.slice(2, 4);
+    const after9 = clean.slice(5); // 8 digits after the leading 9
+    set.add(clean.slice(2)); // 11 digits: DDD + 9 + 8
     set.add(`${ddd}${after9}`); // 10 digits: DDD + 8 (no 9)
     set.add(`55${ddd}${after9}`); // 12 digits: 55 + DDD + 8 (no 9)
+  } else if (clean.length === 12 && clean.startsWith("55")) {
+    set.add(clean.slice(2)); // 10 digits: DDD + 8 (residencial)
   }
   return Array.from(set);
 }

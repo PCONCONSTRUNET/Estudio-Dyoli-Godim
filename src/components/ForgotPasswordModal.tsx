@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { X, Check, Loader2 } from "lucide-react";
+import {
+  formatWhatsappInput,
+  isValidWhatsappNumber,
+  sanitizeWhatsappForStorage,
+} from "@/lib/phone";
 
 interface ForgotPasswordModalProps {
   open: boolean;
@@ -8,12 +13,7 @@ interface ForgotPasswordModalProps {
   initialWhatsapp?: string;
 }
 
-const formatWhatsapp = (value: string) => {
-  const digits = value.replace(/\D/g, "").slice(0, 11);
-  if (digits.length <= 2) return digits;
-  if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
-};
+const formatWhatsapp = (value: string) => formatWhatsappInput(value);
 
 const ForgotPasswordModal = ({ open, onClose, initialWhatsapp = "" }: ForgotPasswordModalProps) => {
   const [whatsapp, setWhatsapp] = useState(initialWhatsapp);
@@ -35,8 +35,7 @@ const ForgotPasswordModal = ({ open, onClose, initialWhatsapp = "" }: ForgotPass
     e.preventDefault();
     setError("");
 
-    const digits = whatsapp.replace(/\D/g, "");
-    if (digits.length < 10) {
+    if (!isValidWhatsappNumber(whatsapp)) {
       setError("Informe um WhatsApp válido");
       return;
     }
@@ -49,7 +48,7 @@ const ForgotPasswordModal = ({ open, onClose, initialWhatsapp = "" }: ForgotPass
     setLoading(true);
     try {
       const { data, error: fnError } = await supabase.functions.invoke("request-password-reset", {
-        body: { whatsapp: digits, email: mail },
+        body: { whatsapp: sanitizeWhatsappForStorage(whatsapp), email: mail },
       });
       if (fnError || !data?.success) {
         setError(data?.error || "Não foi possível enviar agora. Tente novamente.");
@@ -112,7 +111,7 @@ const ForgotPasswordModal = ({ open, onClose, initialWhatsapp = "" }: ForgotPass
                 type="tel"
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(formatWhatsapp(e.target.value))}
-                placeholder="(00) 00000-0000"
+                placeholder="(48) 99999-9999 ou +DDI..."
                 className="w-full px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-gold/20"
               />
             </div>

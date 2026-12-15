@@ -6,6 +6,7 @@ import BinButton from "@/components/ui/bin-button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertTriangle } from "lucide-react";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
+import { formatWhatsappDisplay } from "@/lib/phone";
 
 type Status = "pendente" | "aprovada" | "negada";
 
@@ -31,13 +32,7 @@ const formatDate = (s: string) => {
  } catch { return s; }
 };
 
-const formatWhatsapp = (w: string) => {
- const d = (w || "").replace(/\D/g, "");
- if (d.length === 13 && d.startsWith("55")) {
- return `+55 (${d.slice(2,4)}) ${d.slice(4,9)}-${d.slice(9)}`;
- }
- return w;
-};
+const formatWhatsapp = (w: string) => formatWhatsappDisplay(w);
 
 const AnamneseTab = () => {
  const [items, setItems] = useState<Anamnese[]>([]);

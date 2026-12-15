@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { normalizeWhatsappForApi } from "../_shared/phone.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -108,10 +109,7 @@ Deno.serve(async (req) => {
           .eq("id", a.user_id)
           .maybeSingle();
 
-        let numero = (prof?.whatsapp || "").replace(/\D/g, "").replace(/^0+/, "");
-        if (numero.length === 10 || numero.length === 11) {
-          numero = `55${numero}`;
-        }
+        const numero = normalizeWhatsappForApi(prof?.whatsapp);
         if (!numero) continue;
 
         const nome = a.cliente_nome || prof?.nome || "";

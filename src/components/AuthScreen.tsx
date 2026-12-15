@@ -3,6 +3,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import professionalImg from "@/assets/professional.png";
 import ForgotPasswordModal from "./ForgotPasswordModal";
+import {
+  formatWhatsappInput,
+  isValidWhatsappNumber,
+  sanitizeWhatsappForStorage,
+} from "@/lib/phone";
 
 interface AuthScreenProps {
   onSuccess: () => void;
@@ -22,15 +27,10 @@ const AuthScreen = ({ onSuccess, onBack, initialMode = "signup" }: AuthScreenPro
   const [error, setError] = useState("");
   const [showForgot, setShowForgot] = useState(false);
 
-  const formatWhatsapp = (value: string) => {
-    const digits = value.replace(/\D/g, "").slice(0, 11);
-    if (digits.length <= 2) return digits;
-    if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
-  };
+  const formatWhatsapp = (value: string) => formatWhatsappInput(value);
 
   const getEmailFromWhatsapp = (wpp: string) => {
-    const digits = wpp.replace(/\D/g, "");
+    const digits = sanitizeWhatsappForStorage(wpp).replace(/\D/g, "");
     return `${digits}@studio-dyoli.app`;
   };
 
@@ -39,8 +39,8 @@ const AuthScreen = ({ onSuccess, onBack, initialMode = "signup" }: AuthScreenPro
     setError("");
     setLoading(true);
 
-    const digits = whatsapp.replace(/\D/g, "");
-    if (digits.length < 10) {
+    const storedWhatsapp = sanitizeWhatsappForStorage(whatsapp);
+    if (!isValidWhatsappNumber(whatsapp)) {
       setError("Informe um número de WhatsApp válido");
       setLoading(false);
       return;
@@ -68,7 +68,7 @@ const AuthScreen = ({ onSuccess, onBack, initialMode = "signup" }: AuthScreenPro
           options: {
             data: {
               nome: nome.trim(),
-              whatsapp: digits,
+              whatsapp: storedWhatsapp,
             },
           },
         });
@@ -182,7 +182,7 @@ const AuthScreen = ({ onSuccess, onBack, initialMode = "signup" }: AuthScreenPro
               type="tel"
               value={whatsapp}
               onChange={(e) => setWhatsapp(formatWhatsapp(e.target.value))}
-              placeholder="(00) 00000-0000"
+              placeholder="(48) 99999-9999 ou +DDI..."
               className="w-full px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-gold/20 focus:border-transparent focus:bg-primary-foreground/[0.07] transition-all duration-200"
             />
           </div>

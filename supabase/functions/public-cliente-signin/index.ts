@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
     }
 
     const wa = normalizeWhatsapp(whatsapp);
-    if (wa.length < 10 || wa.length > 15) {
+    if (wa.length < 8 || wa.length > 15) {
       return json({ error: "WhatsApp inválido" }, 400);
     }
 

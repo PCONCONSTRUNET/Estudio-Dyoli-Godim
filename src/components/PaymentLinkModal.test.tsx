@@ -455,4 +455,63 @@ describe("PaymentLinkModal fluxo de seleção de cliente e envio WhatsApp via AP
       description: "Design de sobrancelhas",
     });
   });
+
+  it("aceita número internacional (+45 176 23141791) sem truncar e envia com +DDI intacto", async () => {
+    const generatedUrl = "https://www.estudiodyoligodim.com.br/pagar/pl-intl";
+    invokeMock.mockResolvedValue({
+      data: {
+        ok: true,
+        link: {
+          id: "pl-intl",
+          user_id: null,
+          cliente_nome: "Freja Jensen",
+          whatsapp: "+4517623141791",
+          descricao: "Design de sobrancelhas",
+          valor: 100,
+          status: "pendente",
+          init_point: generatedUrl,
+          forma_pagamento: null,
+          valor_abatido: 0,
+          valor_excedente: 0,
+          paid_at: null,
+          created_at: "2026-12-14T23:00:00Z",
+        },
+      },
+      error: null,
+    });
+
+    render(
+      <PaymentLinkModal
+        open={true}
+        onClose={vi.fn()}
+        clientes={clientes}
+        pendingByUserId={{}}
+      />,
+    );
+
+    const nomeInput = screen.getByPlaceholderText("Digite o nome ou selecione...");
+    fireEvent.change(nomeInput, { target: { value: "Freja Jensen" } });
+
+    const wppInput = screen.getByPlaceholderText("(48) 99999-9999") as HTMLInputElement;
+    fireEvent.change(wppInput, { target: { value: "+45 176 23141791" } });
+    expect(wppInput.value).toBe("+45 176 23141791");
+
+    fireEvent.change(screen.getByPlaceholderText("Ex: 200,00"), {
+      target: { value: "100" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Gerar e Enviar WhatsApp/i }));
+
+    await waitFor(() => {
+      expect(invokeMock).toHaveBeenCalledTimes(1);
+      expect(sendWhatsAppViaApiMock).toHaveBeenCalledTimes(1);
+    });
+
+    expect(invokeMock.mock.calls[0][1].body).toMatchObject({
+      mode: "payment_link",
+      cliente_nome: "Freja Jensen",
+      whatsapp: "+4517623141791",
+    });
+    expect(sendWhatsAppViaApiMock.mock.calls[0][0]).toBe("+4517623141791");
+  });
 });

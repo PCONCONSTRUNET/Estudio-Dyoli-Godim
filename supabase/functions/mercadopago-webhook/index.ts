@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { processApprovedPaymentLink } from "../_shared/process-payment-link.ts";
+import { normalizeWhatsappForApi } from "../_shared/phone.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -120,10 +121,7 @@ Deno.serve(async (req) => {
                     .eq("id", ag.user_id)
                     .maybeSingle();
                   if (prof?.whatsapp) {
-                    let numero = prof.whatsapp.replace(/\D/g, "").replace(/^0+/, "");
-                    if (numero.length === 10 || numero.length === 11) {
-                      numero = `55${numero}`;
-                    }
+                    const numero = normalizeWhatsappForApi(prof.whatsapp);
                     const [y, mo, d] = String(ag.data_agendamento).split("-");
                     const dataFmt = `${d}/${mo}/${y}`;
                     const nome = prof.nome || ag.cliente_nome || "";

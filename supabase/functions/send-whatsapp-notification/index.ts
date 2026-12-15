@@ -1,3 +1,8 @@
+import {
+  isValidWhatsappForApi,
+  normalizeWhatsappForApi,
+} from "../_shared/phone.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-connection-encrypted",
@@ -13,14 +18,6 @@ const json = (data: unknown, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-const normalizeWhatsappNumber = (raw: string): string => {
-  let digits = raw.replace(/\D/g, "").replace(/^0+/, "");
-  if (digits.length === 10 || digits.length === 11) {
-    digits = `55${digits}`;
-  }
-  return digits;
-};
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Método não permitido" }, 405);
@@ -28,10 +25,10 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => null) as { numero?: unknown; mensagem?: unknown } | null;
     const rawNumero = typeof body?.numero === "string" ? body.numero : "";
-    const numero = normalizeWhatsappNumber(rawNumero);
+    const numero = normalizeWhatsappForApi(rawNumero);
     const mensagem = typeof body?.mensagem === "string" ? body.mensagem.trim() : "";
 
-    if (numero.length < 10 || numero.length > 15) {
+    if (!isValidWhatsappForApi(rawNumero)) {
       return json({ error: "WhatsApp inválido" }, 400);
     }
 

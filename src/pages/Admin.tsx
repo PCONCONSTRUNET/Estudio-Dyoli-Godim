@@ -4,6 +4,12 @@ import { motion, useAnimation } from "framer-motion";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { notifyAgendamentoConfirmadoById, notifyLembreteById, normalizeWhatsappNumber, shouldResendConfirmationOnScheduleChange } from "@/lib/notify-webhook";
+import {
+  formatWhatsappDisplay,
+  formatWhatsappInput,
+  sameWhatsappNumber,
+  sanitizeWhatsappForStorage,
+} from "@/lib/phone";
 import { sendPush } from "@/lib/push-notify";
 import {
   BarChart3, Calendar, Users, Clock, Settings, LogOut, Search,
@@ -841,7 +847,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
   const handleSaveProfile = async () => {
     if (!selectedClient) return;
     setEditProfileSaving(true);
-    const cleanWhatsapp = editProfileWhatsapp.replace(/\D/g, "");
+    const cleanWhatsapp = sanitizeWhatsappForStorage(editProfileWhatsapp);
     
     const { error } = await (supabase as any).rpc("admin_update_profile", {
       p_user_id: selectedClient,
@@ -1090,14 +1096,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
     return clientes.find((c) => c.id === userId)?.nome || "Presencial";
   };
   const formatDate = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
-  const formatWhatsapp = (w: string) => {
-    if (!w) return "—";
-    let d = w.replace(/\D/g, "");
-    if ((d.length === 12 || d.length === 13) && d.startsWith("55")) d = d.slice(2);
-    if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
-    if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
-    return w;
-  };
+  const formatWhatsapp = (w: string) => formatWhatsappDisplay(w) || "—";
 
   const handleExcluirCliente = async () => {
     if (!clienteParaExcluir) return;
@@ -1347,14 +1346,12 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
       // Auto-registrar o cliente caso seja inserido apenas o nome
       if (!userId && clienteNome) {
         let existingClient = null;
-        const cleanManualPhone = manualClienteTelefone.replace(/\D/g, "");
+        const cleanManualPhone = sanitizeWhatsappForStorage(manualClienteTelefone);
         if (cleanManualPhone) {
-          const normalizedManualPhone = normalizeWhatsappNumber(cleanManualPhone);
           const typedFirstName = normalizePersonText(clienteNome).split(/\s+/)[0] || "";
           existingClient = clientes.find((c) => {
-            const cClean = (c.whatsapp || "").replace(/\D/g, "");
-            if (!cClean) return false;
-            const phoneMatch = cClean === cleanManualPhone || normalizeWhatsappNumber(cClean) === normalizedManualPhone;
+            if (!c.whatsapp) return false;
+            const phoneMatch = sameWhatsappNumber(c.whatsapp, cleanManualPhone);
             if (!phoneMatch) return false;
             // Só vincula pelo telefone se o primeiro nome também coincidir (evita misturar familiares como mãe/filha)
             const cFirstName = normalizePersonText(c.nome).split(/\s+/)[0] || "";
@@ -3043,9 +3040,9 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                           </label>
                           <input
                             type="tel"
-                            placeholder="Ex: 51999999999"
+                            placeholder="Ex: (48) 99999-9999 ou +45 176 23141791"
                             value={manualClienteTelefone}
-                            onChange={(e) => setManualClienteTelefone(e.target.value)}
+                            onChange={(e) => setManualClienteTelefone(formatWhatsappInput(e.target.value))}
                             className="w-full px-4 py-3.5 rounded-xl bg-white/[0.08] border border-gold/40 text-primary-foreground font-body text-[14px] focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/40 placeholder:text-primary-foreground/50 backdrop-blur-sm transition-all shadow-[0_2px_12px_-4px_rgba(0,0,0,0.5)]"
                           />
                         </div>
@@ -3517,10 +3514,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                           {!editProfileEditing && selProfile && (
                             <button onClick={() => {
                               setEditProfileNome(selProfile.nome);
-                              let initialWpp = (selProfile.whatsapp || "").replace(/\D/g, "");
-                              if (initialWpp.length > 2) initialWpp = `(${initialWpp.slice(0, 2)}) ${initialWpp.slice(2)}`;
-                              if (initialWpp.length > 10) initialWpp = `${initialWpp.slice(0, 10)}-${initialWpp.slice(10)}`;
-                              setEditProfileWhatsapp(initialWpp);
+                              setEditProfileWhatsapp(formatWhatsappDisplay(selProfile.whatsapp));
                               setEditProfileEditing(true);
                             }} className="p-1 text-white/40 hover:text-white transition-colors">
                               <Edit2 className="w-4 h-4" />
@@ -3540,14 +3534,9 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                               <div>
                                 <label className="font-body text-[11px] text-white/50 mb-1 block uppercase tracking-wider font-semibold">WhatsApp</label>
                                 <input 
-                                  value={editProfileWhatsapp} 
-                                  onChange={e => {
-                                    let val = e.target.value.replace(/\D/g, "");
-                                    if (val.length > 11) val = val.slice(0, 11);
-                                    if (val.length > 2) val = `(${val.slice(0, 2)}) ${val.slice(2)}`;
-                                    if (val.length > 10) val = `${val.slice(0, 10)}-${val.slice(10)}`;
-                                    setEditProfileWhatsapp(val);
-                                  }} 
+                                  value={editProfileWhatsapp}
+                                  placeholder="(48) 99999-9999 ou +DDI..."
+                                  onChange={e => setEditProfileWhatsapp(formatWhatsappInput(e.target.value))}
                                   className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-white font-body text-[13px] focus:outline-none focus:border-white/30" 
                                 />
                               </div>

@@ -18,7 +18,15 @@ import {
 } from "lucide-react";
 import { parseCurrencyStr } from "@/lib/utils";
 import { sendWhatsAppViaApi } from "@/lib/notify-webhook";
+import {
+  formatWhatsappDisplay,
+  formatWhatsappInput,
+  isValidWhatsappNumber,
+  sanitizeWhatsappForStorage,
+} from "@/lib/phone";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
+
+export { formatWhatsappDisplay };
 
 interface ClienteItem {
   id: string;
@@ -84,20 +92,6 @@ const formatDateBR = (d?: string) => {
   const [y, m, day] = d.split("-");
   return `${day}/${m}/${y}`;
 };
-
-export function formatWhatsappDisplay(raw?: string | null): string {
-  let digits = (raw || "").replace(/\D/g, "").replace(/^0+/, "");
-  if ((digits.length === 12 || digits.length === 13) && digits.startsWith("55")) {
-    digits = digits.slice(2);
-  }
-  if (digits.length === 11) {
-    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
-  }
-  if (digits.length === 10) {
-    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
-  }
-  return raw?.trim() || digits;
-}
 
 export function buildPaymentLinkWhatsappMessage(params: {
   clienteNome: string;
@@ -473,7 +467,7 @@ export default function PaymentLinkModal({
     setClienteNome(c.nome);
     const formatted = formatWhatsappDisplay(c.whatsapp);
     setWhatsapp(formatted);
-    setWhatsappAutoFilled(Boolean((c.whatsapp || "").replace(/\D/g, "")));
+    setWhatsappAutoFilled(Boolean(sanitizeWhatsappForStorage(c.whatsapp)));
     setLinkScope("geral");
     setSelectedFaturaIds([]);
     setClientDropdownOpen(false);
@@ -527,7 +521,7 @@ export default function PaymentLinkModal({
           description: descricao.trim() || (isSinal ? "Sinal — Atendimento" : "Atendimento / Pagamento"),
           user_id: selectedUserId && !selectedUserId.startsWith("ag-alias:") ? selectedUserId : null,
           cliente_nome: nomeFinal,
-          whatsapp: whatsapp.replace(/\D/g, ""),
+          whatsapp: sanitizeWhatsappForStorage(whatsapp),
           is_sinal: isSinal,
           target_invoice_ids: targetIdsToSend,
           allowed_methods: {
@@ -582,8 +576,8 @@ export default function PaymentLinkModal({
 
   const handleSendWpp = async (link: PaymentLinkRow, overrideWhatsapp?: string) => {
     const rawNum = overrideWhatsapp !== undefined ? overrideWhatsapp : link.whatsapp || whatsapp;
-    const num = (rawNum || "").replace(/\D/g, "");
-    if (num.length < 10) {
+    const storedNum = sanitizeWhatsappForStorage(rawNum);
+    if (!isValidWhatsappNumber(rawNum)) {
       toast.error("Informe o WhatsApp do cliente para enviar pela API");
       return false;
     }
@@ -592,15 +586,15 @@ export default function PaymentLinkModal({
     setSendingWppId(link.id);
     try {
       // Atualiza o WhatsApp salvo no registro caso tenha sido editado manualmente após gerar
-      if (num !== (link.whatsapp || "").replace(/\D/g, "")) {
+      if (storedNum && storedNum !== sanitizeWhatsappForStorage(link.whatsapp || "")) {
         void (supabase.from as any)("payment_links")
-          .update({ whatsapp: num })
+          .update({ whatsapp: storedNum })
           .eq("id", link.id);
         setRecentLinks((prev) =>
-          prev.map((l) => (l.id === link.id ? { ...l, whatsapp: num } : l)),
+          prev.map((l) => (l.id === link.id ? { ...l, whatsapp: storedNum } : l)),
         );
         if (generatedLink?.id === link.id) {
-          setGeneratedLink((cur) => (cur ? { ...cur, whatsapp: num } : cur));
+          setGeneratedLink((cur) => (cur ? { ...cur, whatsapp: storedNum } : cur));
         }
       }
 
@@ -610,7 +604,7 @@ export default function PaymentLinkModal({
         descricao: link.descricao,
         initPoint: link.init_point,
       });
-      const res = await sendWhatsAppViaApi(num, msg);
+      const res = await sendWhatsAppViaApi(storedNum, msg);
       if (res.ok) {
         toast.success("Link enviado para a cliente no WhatsApp!");
         return true;
@@ -624,17 +618,17 @@ export default function PaymentLinkModal({
   };
 
   const handleGenerateAndSendWpp = async () => {
-    const numDigits = whatsapp.replace(/\D/g, "");
-    if (numDigits.length < 10) {
+    if (!isValidWhatsappNumber(whatsapp)) {
       toast.error("Informe o WhatsApp do cliente para enviar pela API");
       return;
     }
+    const storedNum = sanitizeWhatsappForStorage(whatsapp);
 
     setSendingDirectWpp(true);
     try {
       const result = await createOrReusePaymentLink();
       if (!result) return;
-      await handleSendWpp(result.link, numDigits);
+      await handleSendWpp(result.link, storedNum);
     } finally {
       setSendingDirectWpp(false);
     }
@@ -968,17 +962,19 @@ export default function PaymentLinkModal({
                 <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider block">
                   WhatsApp
                 </label>
-                {whatsappAutoFilled && whatsapp.replace(/\D/g, "").length >= 10 ? (
+                {whatsappAutoFilled && isValidWhatsappNumber(whatsapp) ? (
                   <span className="font-body text-[9px] text-emerald-400">✓ do cadastro</span>
                 ) : selectedUserId && !whatsapp.replace(/\D/g, "") ? (
                   <span className="font-body text-[9px] text-amber-300/80">sem número</span>
-                ) : null}
+                ) : (
+                  <span className="font-body text-[9px] text-primary-foreground/45">BR ou +DDI</span>
+                )}
               </div>
               <input
                 type="tel"
                 value={whatsapp}
                 onChange={(e) => {
-                  setWhatsapp(e.target.value);
+                  setWhatsapp(formatWhatsappInput(e.target.value));
                   setWhatsappAutoFilled(false);
                 }}
                 placeholder="(48) 99999-9999"

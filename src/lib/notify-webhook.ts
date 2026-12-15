@@ -1,4 +1,10 @@
 import { supabase } from "@/integrations/supabase/client";
+import {
+  isValidWhatsappNumber,
+  normalizeWhatsappNumber,
+} from "@/lib/phone";
+
+export { normalizeWhatsappNumber };
 
 export type LembreteTipo =
   | "confirmacao"
@@ -29,18 +35,6 @@ export interface NotifyOptions {
   /** Envia mesmo se o lembrete automático estiver desativado nas configurações */
   force?: boolean;
 }
-
-/**
- * Normaliza números brasileiros removendo pontuação/zeros à esquerda e
- * garantindo o DDI 55 quando o telefone tiver 10 ou 11 dígitos.
- */
-export const normalizeWhatsappNumber = (raw: string): string => {
-  let digits = (raw || "").replace(/\D/g, "").replace(/^0+/, "");
-  if (digits.length === 10 || digits.length === 11) {
-    digits = `55${digits}`;
-  }
-  return digits;
-};
 
 const formatDate = (iso: string) => {
   try {
@@ -131,7 +125,7 @@ const extractApiError = (data: any): string | null => {
  */
 export const sendWhatsAppViaApi = async (numeroRaw: string, mensagem: string): Promise<NotifyResult> => {
   const numero = normalizeWhatsappNumber(numeroRaw);
-  if (numero.length < 10 || numero.length > 15) {
+  if (!isValidWhatsappNumber(numeroRaw)) {
     return {
       ok: false,
       skipped: true,
@@ -186,7 +180,7 @@ export const notifyLembrete = async (
   options?: NotifyOptions,
 ): Promise<NotifyResult> => {
   const numero = normalizeWhatsappNumber(params.numero);
-  if (numero.length < 10 || numero.length > 15) {
+  if (!isValidWhatsappNumber(params.numero)) {
     console.log(`[webhook:${tipo}] ignorado — sem número de WhatsApp válido`);
     return {
       ok: false,

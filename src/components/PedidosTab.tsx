@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { notifyAgendamentoConfirmadoById, notifyLembreteById } from "@/lib/notify-webhook";
+import { formatWhatsappDisplay } from "@/lib/phone";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 import { useConfirm } from "@/contexts/ConfirmContext";
 
@@ -101,7 +102,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
   const [devedoresOpen, setDevedoresOpen] = useState(false);
   const [expandedDevedorId, setExpandedDevedorId] = useState<string | null>(null);
   const getClienteWhatsapp = (userId: string): string => clientes.find((c) => c.id === userId)?.whatsapp || "";
-  const formatWhatsapp = (w: string) => (w ? `(${w.slice(0, 2)}) ${w.slice(2, 7)}-${w.slice(7)}` : "");
+  const formatWhatsapp = (w: string) => formatWhatsappDisplay(w);
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [searchAgendamentos, setSearchAgendamentos] = useState<Agendamento[]>([]);

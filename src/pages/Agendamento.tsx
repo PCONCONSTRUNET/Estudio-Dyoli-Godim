@@ -6,6 +6,11 @@ import { supabase } from "@/integrations/supabase/client";
 import BookingFlow from "@/components/BookingFlow";
 import SuccessScreen from "@/components/SuccessScreen";
 import logo from "@/assets/logo.png";
+import {
+  formatWhatsappInput,
+  isValidWhatsappNumber,
+  sanitizeWhatsappForStorage,
+} from "@/lib/phone";
 
 type Step = "identificacao" | "categoria" | "servico" | "booking" | "sucesso";
 
@@ -17,13 +22,7 @@ interface Servico {
   categoria: string;
 }
 
-const formatWhatsApp = (value: string) => {
-  const digits = value.replace(/\D/g, "").slice(0, 11);
-  if (digits.length <= 2) return digits;
-  if (digits.length <= 6) return `(${digits.slice(0, 2)})${digits.slice(2)}`;
-  if (digits.length <= 10) return `(${digits.slice(0, 2)})${digits.slice(2, 6)}-${digits.slice(6)}`;
-  return `(${digits.slice(0, 2)})${digits.slice(2, 7)}-${digits.slice(7)}`;
-};
+const formatWhatsApp = (value: string) => formatWhatsappInput(value);
 
 const Agendamento = () => {
   const navigate = useNavigate();
@@ -44,12 +43,12 @@ const Agendamento = () => {
   const handleIdentificar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading) return;
-    const wa = whatsapp.replace(/\D/g, "");
+    const wa = sanitizeWhatsappForStorage(whatsapp);
     if (!nome.trim() || nome.trim().length < 2) {
       toast.error("Informe seu nome completo");
       return;
     }
-    if (wa.length < 10 || wa.length > 11) {
+    if (!isValidWhatsappNumber(whatsapp)) {
       toast.error("WhatsApp inválido");
       return;
     }
@@ -378,7 +377,7 @@ const Agendamento = () => {
               type="tel"
               value={whatsapp}
               onChange={(e) => setWhatsapp(formatWhatsApp(e.target.value))}
-              placeholder="(48) 99977-9829"
+              placeholder="(48) 99977-9829 ou +DDI..."
               autoComplete="tel"
               inputMode="tel"
               style={{ fontSize: "16px" }}

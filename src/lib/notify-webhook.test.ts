@@ -81,6 +81,25 @@ describe("sendWhatsAppViaApi", () => {
     const res = await sendWhatsAppViaApi("48933818601", "Confirmado");
     expect(res).toEqual({ ok: true, numero: "5548933818601", mensagem: "Confirmado" });
   });
+
+  it("envia para números internacionais e residenciais brasileiros sem corromper o DDI", async () => {
+    invokeMock.mockResolvedValue({
+      data: { ok: true, status: 200, detail: JSON.stringify({ sucesso: true }) },
+      error: null,
+    });
+
+    const dk = await sendWhatsAppViaApi("+45 176 23141791", "Oi Dinamarca");
+    expect(dk).toEqual({ ok: true, numero: "4517623141791", mensagem: "Oi Dinamarca" });
+    expect(invokeMock).toHaveBeenCalledWith("send-whatsapp-notification", {
+      body: { numero: "4517623141791", mensagem: "Oi Dinamarca" },
+    });
+
+    const us = await sendWhatsAppViaApi("+1 (305) 555-1234", "Hello US");
+    expect(us).toEqual({ ok: true, numero: "13055551234", mensagem: "Hello US" });
+
+    const res = await sendWhatsAppViaApi("(48) 3222-1111", "Fixo BR");
+    expect(res).toEqual({ ok: true, numero: "554832221111", mensagem: "Fixo BR" });
+  });
 });
 
 describe("notifyAgendamentoConfirmadoById", () => {

@@ -3,6 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { User, Calendar, Clock, LogOut, X, Sparkles, Cake, TrendingUp, Award, Pencil, Check, Heart, FileText, Download, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { notifyLembreteById } from "@/lib/notify-webhook";
+import {
+  formatWhatsappDisplay,
+  formatWhatsappInput,
+  isValidWhatsappNumber,
+  sanitizeWhatsappForStorage,
+} from "@/lib/phone";
 import { sendPush } from "@/lib/push-notify";
 import PushToggle from "@/components/PushToggle";
 import RatingModal from "@/components/RatingModal";
@@ -154,16 +160,16 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
   };
 
   const saveWhatsapp = async () => {
-    const digits = wppDraft.replace(/\D/g, "");
-    if (digits.length < 10 || digits.length > 13) {
-      setWppError("Número inválido. Inclua DDD + número.");
+    const stored = sanitizeWhatsappForStorage(wppDraft);
+    if (!isValidWhatsappNumber(wppDraft)) {
+      setWppError("Número inválido. Inclua DDD (ou +DDI) + número.");
       return;
     }
     setWppError(null);
     setSavingWpp(true);
     try {
       const { data, error } = await supabase.functions.invoke("update-cliente-whatsapp", {
-        body: { whatsapp: digits },
+        body: { whatsapp: stored },
       });
       if (error) {
         // Tenta extrair mensagem amigável do contexto da edge function
@@ -183,7 +189,7 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
         setWppError(data.error);
         return;
       }
-      setProfile(prev => prev ? { ...prev, whatsapp: digits } : prev);
+      setProfile(prev => prev ? { ...prev, whatsapp: stored } : prev);
       setEditingWpp(false);
     } catch (e: any) {
       setWppError(e?.message || "Erro ao atualizar WhatsApp.");
@@ -264,7 +270,7 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
     ? new Date(profile.created_at).toLocaleDateString("pt-BR", { month: "short", year: "numeric" })
     : "—";
 
-  const formatWhatsapp = (w: string) => w ? `(${w.slice(0,2)}) ${w.slice(2,7)}-${w.slice(7)}` : "";
+  const formatWhatsapp = (w: string) => formatWhatsappDisplay(w);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4 animate-fade-in overflow-hidden">
@@ -479,10 +485,10 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
                       <input
                         autoFocus
                         type="tel"
-                        inputMode="numeric"
-                        placeholder="(11) 99999-9999"
+                        inputMode="tel"
+                        placeholder="(48) 99999-9999 ou +DDI..."
                         value={wppDraft}
-                        onChange={(e) => { setWppDraft(e.target.value); setWppError(null); }}
+                        onChange={(e) => { setWppDraft(formatWhatsappInput(e.target.value)); setWppError(null); }}
                         className="flex-1 px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-gold/30 text-primary-foreground font-body text-[15px] outline-none focus:border-gold/60"
                       />
                       <button
