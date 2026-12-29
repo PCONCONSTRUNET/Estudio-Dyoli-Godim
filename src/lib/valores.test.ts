@@ -20,17 +20,29 @@ describe("fetchAllRows", () => {
 });
 
 describe("distribuirPagamentos", () => {
-  const h = (valor_delta: number, dia: string, acao = "registro") => ({ valor_delta, created_at: dia, acao });
+  const h = (valor_delta: number, created_at: string, acao = "registro") => ({ valor_delta, created_at, acao });
+  const ANTES1 = "2026-11-10T15:00:00+00:00";
+  const ANTES2 = "2026-12-05T15:00:00+00:00";
+  const DEPOIS1 = "2026-12-29T15:00:00+00:00";
+  const DEPOIS2 = "2027-01-10T15:00:00+00:00";
 
-  it("mantém cada pagamento na sua data e ignora acréscimos", () => {
-    expect(distribuirPagamentos(150, [h(100, "2026-12-02"), h(20, "2026-12-03", "acrescimo"), h(30.5, "2026-11-30")])).toEqual({
-      pagamentos: [{ valor: 30.5, created_at: "2026-11-30" }, { valor: 100, created_at: "2026-12-02" }],
-      restante: 19.5,
+  it("não mexe em pagamentos anteriores ao corte", () => {
+    const r = distribuirPagamentos(150, [h(50, ANTES1), h(100, ANTES2)]);
+    expect(r).toMatchObject({ pagamentos: [], anterior: 150, temNovos: false });
+  });
+
+  it("pagamento novo entra na sua data sem mover a parte antiga", () => {
+    const r = distribuirPagamentos(180.5, [h(100, ANTES1), h(50, DEPOIS1), h(30.5, DEPOIS2), h(20, DEPOIS2, "acrescimo")]);
+    expect(r).toEqual({
+      anterior: 100,
+      dataAnterior: ANTES1,
+      temNovos: true,
+      pagamentos: [{ valor: 50, created_at: DEPOIS1 }, { valor: 30.5, created_at: DEPOIS2 }],
     });
   });
 
-  it("não soma mais que o valor pago após estorno", () => {
-    const r = distribuirPagamentos(80, [h(100, "2026-12-01"), h(-20, "2026-12-02")]);
-    expect(r).toEqual({ pagamentos: [{ valor: 80, created_at: "2026-12-01" }], restante: 0 });
+  it("estorno novo não gera valor a mais", () => {
+    const r = distribuirPagamentos(100, [h(100, ANTES1), h(50, DEPOIS1), h(-50, DEPOIS2)]);
+    expect(r).toMatchObject({ anterior: 100, pagamentos: [] });
   });
 });

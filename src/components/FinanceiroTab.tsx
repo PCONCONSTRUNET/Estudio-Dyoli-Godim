@@ -1,4 +1,4 @@
-import { distribuirPagamentos } from "@/lib/faturas";
+import { CORTE_CORRECAO_DATA, distribuirPagamentos } from "@/lib/faturas";
 import { useState, useMemo, useRef, useEffect } from "react";
 import { BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from "recharts";
 import { Calendar, Download, FileText, Table2, TrendingUp, Wallet, X, Percent, Settings, ArrowDown, ChevronLeft, ChevronRight, Sparkles, CheckCircle2, Clock, FileSpreadsheet, Brain, Plus } from "lucide-react";
@@ -154,6 +154,8 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
     return allAgendamentos.filter(a => {
       if (a.status === "cancelado" || a.status === "falta") return false;
       const d = a.data_agendamento;
+      // Vendas anteriores ao corte seguem fora da receita bruta, como já eram exibidas
+      if (a.servico === "Venda de Produtos" && d < CORTE_CORRECAO_DATA) return false;
       if (period === "hoje") return d === today;
       if (period === "semana") {
         const weekAgo = new Date(now);
@@ -202,7 +204,7 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
       }
 
       const valorPago = Number(a.valor_pago || 0) + Number(a.valor_desconto_credito || 0);
-      const { pagamentos, restante } = distribuirPagamentos(
+      const { pagamentos, anterior, dataAnterior, temNovos } = distribuirPagamentos(
         valorPago,
         historico.filter((h) => h.agendamento_id === a.id),
       );
@@ -214,9 +216,13 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
           data_fatura: getPaymentDate({ paid_at: p.created_at, data_agendamento: a.data_agendamento }),
         });
       });
-      if (restante > 0) {
-        // Parte sem registro no histórico fica com a data real da transação (paid_at || created_at)
-        list.push({ ...a, fatura_tipo: "pagamento", valor_fatura: restante, data_fatura: getPaymentDate(a) });
+      if (anterior > 0) {
+        // Sem pagamento novo: data real da transação (paid_at || created_at), como sempre foi.
+        // Com pagamento novo, paid_at já mudou; a parte antiga permanece na data original.
+        const dataFatura = temNovos
+          ? getPaymentDate({ paid_at: dataAnterior, created_at: a.created_at, data_agendamento: a.data_agendamento })
+          : getPaymentDate(a);
+        list.push({ ...a, fatura_tipo: "pagamento", valor_fatura: anterior, data_fatura: dataFatura });
       }
 
       if (Number(a.valor_gorjeta) > 0) {
@@ -238,7 +244,8 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
   
   const totalPendente = validServices.reduce((s, a) => {
     const devido = Number(a.valor) + Number(a.valor_gorjeta || 0);
-    const quitado = Number(a.valor_pago || 0) + Number(a.valor_gorjeta || 0) + Number(a.valor_credito || 0) + Number(a.valor_desconto_credito || 0);
+    const quitado = Number(a.valor_pago || 0) + Number(a.valor_gorjeta || 0) + Number(a.valor_credito || 0)
+      + (a.data_agendamento >= CORTE_CORRECAO_DATA ? Number(a.valor_desconto_credito || 0) : 0);
     return s + Math.max(0, devido - quitado);
   }, 0);
   

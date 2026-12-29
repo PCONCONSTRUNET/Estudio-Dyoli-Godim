@@ -1,3 +1,4 @@
+import { CORTE_CORRECAO_ISO } from "@/lib/faturas";
 import { fetchAllRows } from "@/lib/fetch-all";
 import { parseCurrencyStr } from "@/lib/utils";
 import { useState, useMemo, useEffect } from "react";
@@ -275,9 +276,17 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
     }
 
     (async () => {
-      const [movsRes, despRes, configRes] = await Promise.all([
+      const [movsAntigosRes, movsNovosRes, despRes, configRes] = await Promise.all([
+        // Antes do corte: mesma consulta de sempre, para não alterar o acumulado já exibido.
+        (supabase.from as any)("caixa_movimentacoes")
+          .select("valor,tipo,contabiliza_comissao,forma_pagamento,referencia_tipo,referencia_id,data_pagamento,ocorrido_em,origem,cliente_nome,inferido")
+          .lt("ocorrido_em", CORTE_CORRECAO_ISO)
+          .order("ocorrido_em", { ascending: false })
+          .limit(20000),
+        // Do corte em diante: todas as páginas, sem perder movimentações.
         fetchAllRows<any>((from, to) => (supabase.from as any)("caixa_movimentacoes")
           .select("valor,tipo,contabiliza_comissao,forma_pagamento,referencia_tipo,referencia_id,data_pagamento,ocorrido_em,origem,cliente_nome,inferido")
+          .gte("ocorrido_em", CORTE_CORRECAO_ISO)
           .order("ocorrido_em", { ascending: false })
           .order("id")
           .range(from, to)),
@@ -293,6 +302,11 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
       ]);
 
       if (cancelled) return;
+      const movsError = movsAntigosRes.error || movsNovosRes.error;
+      const movsRes = {
+        error: movsError,
+        data: movsError ? null : [...(movsNovosRes.data || []), ...(movsAntigosRes.data || [])],
+      };
       const normalizedMovs = (movsRes.data || []).map((m: any) => ({ ...m, valor: Number(m.valor) }));
       const despData = despRes.data || [];
       const ajusteVal = configRes.data?.saldo_fisico_manual != null
