@@ -701,7 +701,7 @@ export default function PaymentLinkModal({
         <div className="overflow-y-auto px-5 py-4 space-y-4">
           {/* Cliente */}
           <div className="relative space-y-1.5">
-            <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider block">
+            <label className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-wider block">
               Cliente (cadastrada ou nova)
             </label>
             <div className="relative">
@@ -764,11 +764,11 @@ export default function PaymentLinkModal({
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => handleSelectCliente(c)}
-                        className="w-full text-left px-3.5 py-2.5 hover:bg-gold/10 flex items-center justify-between gap-2 border-b border-primary-foreground/[0.04] last:border-b-0"
+                        className="w-full text-left px-3.5 py-2.5 hover:bg-brand/10 flex items-center justify-between gap-2 border-b border-primary-foreground/[0.04] last:border-b-0"
                       >
                         <div className="min-w-0">
                           <p className="font-body text-[12px] font-medium text-primary-foreground truncate">{c.nome}</p>
-                          <p className="font-body text-[10px] text-primary-foreground/45 truncate">
+                          <p className="font-body text-[11px] text-primary-foreground/45 truncate">
                             {c.whatsapp ? formatWhatsappDisplay(c.whatsapp) : "Sem WhatsApp cadastrado"}
                             {c.agendamentoAlias
                               ? ` · Do agendamento${c.viaNome ? ` (via ${c.viaNome})` : ""}`
@@ -776,7 +776,7 @@ export default function PaymentLinkModal({
                           </p>
                         </div>
                         {pend > 0 && (
-                          <span className="shrink-0 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 font-body text-[10px] font-semibold text-amber-300">
+                          <span className="shrink-0 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 font-body text-[11px] font-semibold text-amber-300">
                             Pend. {formatBRL(pend)}
                           </span>
                         )}
@@ -804,10 +804,10 @@ export default function PaymentLinkModal({
           {clienteFaturas.length > 0 && !isSinal && (
             <div className="space-y-2.5 rounded-2xl border border-primary-foreground/[0.08] bg-primary-foreground/[0.02] p-3">
               <div className="flex items-center justify-between gap-2">
-                <p className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/75 font-semibold">
+                <p className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/75 font-semibold">
                   Qual fatura este link vai quitar?
                 </p>
-                <span className="font-body text-[10px] text-amber-300 font-semibold">
+                <span className="font-body text-[11px] text-amber-300 font-semibold">
                   Devendo: {formatBRL(currentPending)}
                 </span>
               </div>
@@ -825,7 +825,7 @@ export default function PaymentLinkModal({
                   }}
                   className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 font-body text-[11px] font-semibold transition-all ${
                     linkScope === "geral"
-                      ? "bg-gold/15 border-gold/55 text-gold"
+                      ? "bg-brand/15 border-brand/55 text-brand-soft"
                       : "bg-primary-foreground/[0.03] border-primary-foreground/[0.08] text-primary-foreground/65 hover:text-primary-foreground"
                   }`}
                 >
@@ -852,7 +852,7 @@ export default function PaymentLinkModal({
               </div>
 
               {linkScope === "geral" ? (
-                <p className="font-body text-[10px] text-primary-foreground/55 leading-snug">
+                <p className="font-body text-[11px] text-primary-foreground/55 leading-snug">
                   Abate automaticamente nas pendências do sistema ao confirmar o pagamento.
                 </p>
               ) : (
@@ -879,7 +879,7 @@ export default function PaymentLinkModal({
                           <p className={`font-body text-[11px] font-medium truncate ${isSel ? "text-amber-200" : "text-primary-foreground"}`}>
                             {f.servico}
                           </p>
-                          <p className="font-body text-[10px] text-primary-foreground/55">
+                          <p className="font-body text-[11px] text-primary-foreground/55">
                             {formatDateBR(f.data)}
                             {f.valorPago && f.valorPago > 0 ? ` · já pago ${formatBRL(f.valorPago)}` : ""}
                           </p>
@@ -917,7 +917,7 @@ export default function PaymentLinkModal({
                 <p className={`font-body text-[12px] font-semibold ${isSinal ? "text-amber-300" : "text-primary-foreground/85"}`}>
                   É um Sinal? (Entra na carteira)
                 </p>
-                <p className="font-body text-[10px] text-primary-foreground/55 leading-snug">
+                <p className="font-body text-[11px] text-primary-foreground/55 leading-snug">
                   {isSinal
                     ? "Ao pagar, entra no saldo da cliente e desconta automático no próximo serviço manual."
                     : "Ative se for sinal/reserva para acumular na carteira da cliente."}
@@ -959,15 +959,15 @@ export default function PaymentLinkModal({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <div className="flex items-center justify-between gap-1 mb-1">
-                <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider block">
+                <label className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-wider block">
                   WhatsApp
                 </label>
                 {whatsappAutoFilled && isValidWhatsappNumber(whatsapp) ? (
-                  <span className="font-body text-[9px] text-emerald-400">✓ do cadastro</span>
+                  <span className="font-body text-[10px] text-emerald-400">✓ do cadastro</span>
                 ) : selectedUserId && !whatsapp.replace(/\D/g, "") ? (
-                  <span className="font-body text-[9px] text-amber-300/80">sem número</span>
+                  <span className="font-body text-[10px] text-amber-300/80">sem número</span>
                 ) : (
-                  <span className="font-body text-[9px] text-primary-foreground/45">BR ou +DDI</span>
+                  <span className="font-body text-[10px] text-primary-foreground/45">BR ou +DDI</span>
                 )}
               </div>
               <input
@@ -982,7 +982,7 @@ export default function PaymentLinkModal({
               />
             </div>
             <div>
-              <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider mb-1 block">
+              <label className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-wider mb-1 block">
                 Valor do link (R$)
               </label>
               <input
@@ -998,7 +998,7 @@ export default function PaymentLinkModal({
 
           {/* Serviço / Descrição */}
           <div>
-            <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider mb-1 block">
+            <label className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-wider mb-1 block">
               Serviço / Descrição
             </label>
             <input
@@ -1008,14 +1008,14 @@ export default function PaymentLinkModal({
               placeholder="Ex: Micropigmentação, Sinal, Pagamento parcial..."
               className="w-full rounded-xl bg-primary-foreground/[0.06] border border-primary-foreground/[0.12] px-3 py-2.5 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/40 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
             />
-            <p className="font-body text-[10px] text-primary-foreground/45 mt-1">
+            <p className="font-body text-[11px] text-primary-foreground/45 mt-1">
               Ao confirmar o pagamento, a assistente avisa a cliente no WhatsApp automaticamente.
             </p>
           </div>
 
           {/* Meios aceitos */}
           <div>
-            <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider mb-1.5 block">
+            <label className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-wider mb-1.5 block">
               Formas liberadas no link
             </label>
             <div className="flex gap-2">
@@ -1126,14 +1126,14 @@ export default function PaymentLinkModal({
           {/* Links recentes */}
           <div className="pt-2 border-t border-primary-foreground/[0.08] space-y-2">
             <div className="flex items-center justify-between">
-              <p className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/60">
+              <p className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/60">
                 Links recentes
               </p>
               <button
                 type="button"
                 onClick={() => void loadRecentLinks()}
                 disabled={loadingLinks}
-                className="inline-flex items-center gap-1 font-body text-[11px] text-primary-foreground/60 hover:text-gold"
+                className="inline-flex items-center gap-1 font-body text-[11px] text-primary-foreground/60 hover:text-brand-soft"
               >
                 <RefreshCw className={`w-3 h-3 ${loadingLinks ? "animate-spin" : ""}`} />
                 Atualizar
@@ -1141,7 +1141,7 @@ export default function PaymentLinkModal({
             </div>
 
             {recentLinks.length === 0 ? (
-              <p className="font-body text-[12px] text-primary-foreground/40 text-center py-3">
+              <p className="font-body text-[12px] text-primary-foreground/55 text-center py-3">
                 Nenhum link gerado ainda.
               </p>
             ) : (
@@ -1162,17 +1162,17 @@ export default function PaymentLinkModal({
                               {l.cliente_nome}
                             </p>
                             {linkIsSinal && (
-                              <span className="shrink-0 rounded-full bg-blue-500/15 border border-blue-500/30 px-1.5 py-0.5 font-body text-[8px] font-bold uppercase text-blue-300">
+                              <span className="shrink-0 rounded-full bg-blue-500/15 border border-blue-500/30 px-1.5 py-0.5 font-body text-[10px] font-bold uppercase text-blue-300">
                                 Sinal
                               </span>
                             )}
                             {!linkIsSinal && Array.isArray(l.target_invoice_ids) && l.target_invoice_ids.length > 0 && (
-                              <span className="shrink-0 rounded-full bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 font-body text-[8px] font-bold uppercase text-amber-300">
+                              <span className="shrink-0 rounded-full bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 font-body text-[10px] font-bold uppercase text-amber-300">
                                 Fatura
                               </span>
                             )}
                           </div>
-                          <p className="font-body text-[10px] text-primary-foreground/55 truncate">
+                          <p className="font-body text-[11px] text-primary-foreground/55 truncate">
                             {l.descricao}
                           </p>
                         </div>
@@ -1181,7 +1181,7 @@ export default function PaymentLinkModal({
                             {formatBRL(l.valor)}
                           </p>
                           <span
-                            className={`inline-block rounded-full px-2 py-0.5 font-body text-[9px] font-bold uppercase ${
+                            className={`inline-block rounded-full px-2 py-0.5 font-body text-[10px] font-bold uppercase ${
                               isPaid
                                 ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
                                 : "bg-amber-500/15 text-amber-300 border border-amber-500/30"
@@ -1193,13 +1193,13 @@ export default function PaymentLinkModal({
                       </div>
 
                       {isPaid && linkIsSinal ? (
-                        <p className="font-body text-[10px] text-blue-300/90">
+                        <p className="font-body text-[11px] text-blue-300/90">
                           💳 {formatBRL(l.valor)} adicionado à carteira da cliente
                         </p>
                       ) : (
                         isPaid &&
                         Number(l.valor_abatido) > 0 && (
-                          <p className="font-body text-[10px] text-emerald-300/80">
+                          <p className="font-body text-[11px] text-emerald-300/80">
                             ✓ Abateu {formatBRL(l.valor_abatido)} do pendente
                             {Number(l.valor_excedente) > 0 ? ` · Excedente ${formatBRL(l.valor_excedente)}` : ""}
                           </p>
@@ -1211,7 +1211,7 @@ export default function PaymentLinkModal({
                           <button
                             type="button"
                             onClick={() => handleCopy(l.id, l.init_point)}
-                            className="px-2.5 py-1 rounded-lg bg-primary-foreground/[0.06] hover:bg-primary-foreground/[0.12] text-primary-foreground/85 font-body text-[10px] inline-flex items-center gap-1"
+                            className="px-2.5 py-1 rounded-lg bg-primary-foreground/[0.06] hover:bg-primary-foreground/[0.12] text-primary-foreground/85 font-body text-[11px] inline-flex items-center gap-1"
                           >
                             <Copy className="w-3 h-3" /> Copiar
                           </button>
@@ -1219,7 +1219,7 @@ export default function PaymentLinkModal({
                             type="button"
                             onClick={() => handleSendWpp(l)}
                             disabled={sendingWppId === l.id}
-                            className="px-2.5 py-1 rounded-lg bg-green-500/15 hover:bg-green-500/25 text-green-300 font-body text-[10px] inline-flex items-center gap-1 disabled:opacity-50"
+                            className="px-2.5 py-1 rounded-lg bg-green-500/15 hover:bg-green-500/25 text-green-300 font-body text-[11px] inline-flex items-center gap-1 disabled:opacity-50"
                           >
                             <WhatsAppIcon className="w-3 h-3" /> WhatsApp
                           </button>
@@ -1227,7 +1227,7 @@ export default function PaymentLinkModal({
                             type="button"
                             onClick={() => handleCheckStatus(l)}
                             disabled={checkingId === l.id}
-                            className="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 font-body text-[10px] inline-flex items-center gap-1 disabled:opacity-50"
+                            className="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 font-body text-[11px] inline-flex items-center gap-1 disabled:opacity-50"
                           >
                             <RefreshCw className={`w-3 h-3 ${checkingId === l.id ? "animate-spin" : ""}`} />
                             Verificar

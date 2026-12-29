@@ -47,14 +47,14 @@ const Avaliar = () => {
   if (done) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-charcoal px-6 text-center">
-        <div className="w-16 h-16 rounded-full bg-gold/20 flex items-center justify-center mb-4">
+        <div className="w-16 h-16 rounded-full bg-brand/20 flex items-center justify-center mb-4">
           <Check className="w-8 h-8 text-gold" />
         </div>
         <p className="font-heading text-xl text-primary-foreground mb-2">Obrigada pela avaliação!</p>
         <p className="font-body text-primary-foreground/60 text-sm mb-6">Sua opinião nos ajuda a evoluir 💛</p>
         <button
           onClick={() => navigate("/")}
-          className="ios-press px-6 py-3 rounded-full bg-gradient-to-r from-gold to-nude text-charcoal font-body text-[14px] font-semibold"
+          className="ios-press px-6 py-3 rounded-full bg-gradient-to-r from-brand to-brand text-white font-body text-[14px] font-semibold"
         >
           Ir para o app
         </button>
@@ -67,7 +67,7 @@ const Avaliar = () => {
       <div className="w-full max-w-md rounded-3xl border border-primary-foreground/[0.08] bg-primary-foreground/[0.03] backdrop-blur-2xl p-6 shadow-2xl">
         <div className="flex items-center gap-2 mb-1">
           <Sparkles className="w-4 h-4 text-gold" />
-          <span className="font-body text-[10px] uppercase tracking-widest text-gold/80 font-medium">
+          <span className="font-body text-[11px] uppercase tracking-widest text-gold/80 font-medium">
             Avalie seu atendimento
           </span>
         </div>
@@ -85,7 +85,7 @@ const Avaliar = () => {
           value={nome}
           onChange={(e) => setNome(e.target.value.slice(0, 100))}
           placeholder="Digite seu nome"
-          className="w-full px-4 py-3 rounded-2xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.08] text-primary-foreground font-body text-[14px] placeholder:text-primary-foreground/30 outline-none focus:border-gold/40"
+          className="w-full px-4 py-3 rounded-2xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.08] text-primary-foreground font-body text-[14px] placeholder:text-primary-foreground/45 outline-none focus:border-brand/40"
         />
 
         <div className="flex justify-center gap-1.5 my-6">
@@ -101,8 +101,8 @@ const Avaliar = () => {
               <Star
                 className={`w-10 h-10 transition-all ${
                   n <= displayNota
-                    ? "fill-gold text-gold drop-shadow-[0_0_8px_hsl(40_40%_55%/0.5)]"
-                    : "text-primary-foreground/20"
+                    ? "fill-gold text-gold drop-shadow-[0_0_8px_hsl(var(--brand)/0.5)]"
+                    : "text-primary-foreground/55"
                 }`}
                 strokeWidth={1.5}
               />
@@ -121,20 +121,20 @@ const Avaliar = () => {
           onChange={(e) => setComentario(e.target.value.slice(0, 500))}
           placeholder="Conte como foi (opcional)..."
           rows={4}
-          className="w-full px-4 py-3 rounded-2xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.08] text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/30 outline-none focus:border-gold/40 resize-none"
+          className="w-full px-4 py-3 rounded-2xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.08] text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/45 outline-none focus:border-brand/40 resize-none"
         />
-        <p className="text-right font-body text-[10px] text-primary-foreground/30 mt-1">
+        <p className="text-right font-body text-[11px] text-primary-foreground/55 mt-1">
           {comentario.length}/500
         </p>
 
         {error && (
-          <p className="text-center font-body text-[12px] text-rose mt-2">{error}</p>
+          <p className="text-center font-body text-[12px] text-brand-soft mt-2">{error}</p>
         )}
 
         <button
           onClick={handleSubmit}
           disabled={saving || nota < 1 || !nome.trim()}
-          className="ios-press w-full mt-4 py-3.5 rounded-full bg-gradient-to-r from-gold to-nude text-charcoal font-body text-[15px] font-semibold transition-all hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="ios-press w-full mt-4 py-3.5 rounded-full bg-gradient-to-r from-brand to-brand text-white font-body text-[15px] font-semibold transition-all hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {saving ? "Enviando..." : "Enviar avaliação"}
         </button>

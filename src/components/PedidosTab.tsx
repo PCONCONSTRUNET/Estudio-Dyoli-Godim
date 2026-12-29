@@ -431,14 +431,14 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
 
   const statusBadge = (s: string) => {
     const map: Record<string, string> = {
-      confirmado: "bg-gold/10 text-gold border-gold/20",
-      cancelado: "bg-rose/10 text-rose border-rose/20",
+      confirmado: "bg-brand/10 text-brand-soft border-brand/20",
+      cancelado: "bg-rose/10 text-brand-soft border-rose/20",
       concluido: "bg-green-500/10 text-green-500 border-green-500/20",
       falta: "bg-orange-500/10 text-orange-500 border-orange-500/20",
     };
     const labels: Record<string, string> = { confirmado: "Confirmado", cancelado: "Cancelado", concluido: "Concluído", falta: "Não veio" };
     return (
-      <span className={`px-2 py-0.5 rounded-full text-[10px] font-body font-medium border ${map[s] || "bg-secondary text-muted-foreground border-border"}`}>
+      <span className={`px-2 py-0.5 rounded-full text-[11px] font-body font-medium border ${map[s] || "bg-secondary text-muted-foreground border-border"}`}>
         {labels[s] || s}
       </span>
     );
@@ -447,20 +447,20 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
   const paidBadge = (a: Agendamento) => {
     if (isPago(a)) {
       return (
-        <span title="Pago integralmente" className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-green-500/30 bg-green-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-green-400">
+        <span title="Pago integralmente" className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-green-500/30 bg-green-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-green-400">
           <CheckCircle className="h-2.5 w-2.5" /> Pago
         </span>
       );
     }
     if (isSinalPago(a)) {
       return (
-        <span title="Quitado parcial — falta receber o restante" className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-amber-400">
+        <span title="Quitado parcial — falta receber o restante" className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-400">
           <Wallet className="h-2.5 w-2.5" /> Quitado parcial
         </span>
       );
     }
     return (
-      <span title="Não pago" className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-red-500/30 bg-red-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-red-400">
+      <span title="Não pago" className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-red-500/30 bg-red-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-red-400">
         <AlertTriangle className="h-2.5 w-2.5" /> Não pago
       </span>
     );
@@ -471,7 +471,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
     return (
       <span className="inline-flex flex-wrap items-center gap-1">
         {recepcao && (
-          <span title="Pagar na recepção" className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-blue-400">
+          <span title="Pagar na recepção" className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-blue-400">
             <Clock className="h-2.5 w-2.5" /> Recepção
           </span>
         )}
@@ -809,7 +809,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
   }, [devedores]);
 
   const notifConfig = {
-    hoje: { bg: "bg-gold/10 border-gold/25", icon: Clock, iconColor: "text-gold", titleColor: "text-gold" },
+    hoje: { bg: "bg-brand/10 border-brand/25", icon: Clock, iconColor: "text-gold", titleColor: "text-gold" },
     proximo: { bg: "bg-blue-500/10 border-blue-500/25", icon: Clock, iconColor: "text-blue-400", titleColor: "text-blue-400" },
     pendente: { bg: "bg-red-500/10 border-red-500/25", icon: AlertTriangle, iconColor: "text-red-400", titleColor: "text-red-400" },
     sinal: { bg: "bg-amber-500/10 border-amber-500/25", icon: Wallet, iconColor: "text-amber-400", titleColor: "text-amber-400" },
@@ -829,7 +829,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
             <button className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] transition-all hover:bg-primary-foreground/[0.1]">
               <Bell className={`h-4 w-4 ${activeNotifications.length > 0 ? "text-gold" : "text-primary-foreground/95"}`} />
               {activeNotifications.length > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white animate-pulse">
+                <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white animate-pulse">
                   {activeNotifications.length}
                 </span>
               )}
@@ -841,7 +841,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                 <Bell className="w-4 h-4 text-gold" />
                 Notificações da Agenda
                 {activeNotifications.length > 0 && (
-                  <span className="ml-auto px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 text-[10px] font-body font-medium border border-red-500/20">
+                  <span className="ml-auto px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 text-[11px] font-body font-medium border border-red-500/20">
                     {activeNotifications.length}
                   </span>
                 )}
@@ -851,7 +851,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
             {activeNotifications.length > 0 && (
               <div className="px-4 pt-3 flex justify-end">
                 <button onClick={clearAllNotifications}
-                  className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-body text-[10px] font-medium text-primary-foreground/95 transition-all hover:bg-primary-foreground/[0.06] hover:text-primary-foreground/85">
+                  className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-body text-[11px] font-medium text-primary-foreground/95 transition-all hover:bg-primary-foreground/[0.06] hover:text-primary-foreground/85">
                   <X className="h-3 w-3" /> Limpar tudo
                 </button>
               </div>
@@ -886,14 +886,14 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                             <span className="font-heading text-[13px] font-bold text-primary-foreground">
                               {formatCurrency(Number(n.agendamento.valor))}
                             </span>
-                            <span className="font-body text-[10px] text-primary-foreground/95">
+                            <span className="font-body text-[11px] text-primary-foreground/95">
                               {formatDate(n.agendamento.data_agendamento)} · {n.agendamento.horario}
                             </span>
                           </div>
                           <div className="flex items-center gap-1.5 mt-2">
                             <button
                               onClick={() => dismissNotification(n.agendamento.id, n.tipo)}
-                              className="flex items-center gap-1 rounded-lg px-2 py-1 bg-primary-foreground/[0.06] text-primary-foreground/75 text-[10px] font-body font-medium border border-primary-foreground/[0.08] hover:bg-primary-foreground/[0.1] hover:text-primary-foreground/95 transition-all"
+                              className="flex items-center gap-1 rounded-lg px-2 py-1 bg-primary-foreground/[0.06] text-primary-foreground/75 text-[11px] font-body font-medium border border-primary-foreground/[0.08] hover:bg-primary-foreground/[0.1] hover:text-primary-foreground/95 transition-all"
                             >
                               <Eye className="h-3 w-3" /> Lida
                             </button>
@@ -916,7 +916,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
 
       {/* Alert banner */}
       {activeNotifications.filter(n => n.tipo === "hoje" || n.tipo === "falta").length > 0 && (
-        <div className="flex items-center gap-2 rounded-xl border border-gold/30 bg-gold/10 px-3 py-2.5">
+        <div className="flex items-center gap-2 rounded-xl border border-brand/30 bg-brand/10 px-3 py-2.5">
           <Bell className="h-4 w-4 text-gold shrink-0" />
           <p className="font-body text-[12px] text-gold flex-1">
             Você tem <strong>{activeNotifications.filter(n => n.tipo === "hoje").length}</strong> atendimento(s) hoje
@@ -933,12 +933,12 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
           { key: "todos", label: "Total", color: "text-primary-foreground" },
           { key: "confirmado", label: "Confirmados", color: "text-gold" },
           { key: "concluido", label: "Concluídos", color: "text-green-400" },
-          { key: "cancelado", label: "Cancelados", color: "text-rose" },
+          { key: "cancelado", label: "Cancelados", color: "text-brand-soft" },
           { key: "falta", label: "Faltas", color: "text-orange-400" },
         ] as const).map((s) => (
-          <div key={s.key} className="rounded-xl border border-gold/15 bg-gradient-to-br from-gold/[0.06] to-nude/[0.03] p-2 text-center shadow-[0_2px_8px_-4px_hsl(var(--gold)/0.15)]">
+          <div key={s.key} className="rounded-xl border border-brand/15 bg-gradient-to-br from-brand/[0.06] to-nude/[0.03] px-0.5 py-2 text-center shadow-[0_2px_8px_-4px_hsl(var(--brand)/0.15)]">
             <p className={`font-heading text-[16px] font-bold ${s.color}`}>{counts[s.key]}</p>
-            <p className="font-body text-[8px] text-primary-foreground/75 uppercase tracking-wider">{s.label}</p>
+            <p className="font-body text-[10px] tracking-tight text-primary-foreground/75">{s.label}</p>
           </div>
         ))}
       </div>
@@ -950,7 +950,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Buscar por cliente, serviço ou data..."
-          className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] py-2.5 pl-10 pr-4 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-gold/20"
+          className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] py-2.5 pl-10 pr-4 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-brand/20"
         />
       </div>
 
@@ -959,7 +959,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="shrink-0 rounded-full border border-gold/20 bg-gold/5 px-3 py-1.5 font-body text-[11px] font-medium text-gold focus:outline-none focus:ring-2 focus:ring-gold/20 cursor-pointer"
+          className="shrink-0 rounded-full border border-brand/20 bg-brand/5 px-3 py-1.5 font-body text-[11px] font-medium text-brand-soft focus:outline-none focus:ring-2 focus:ring-brand/20 cursor-pointer"
         >
           <option value="todos">Todos os status</option>
           <option value="confirmado">Confirmados</option>
@@ -973,10 +973,10 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
             type="date"
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
-            className={`rounded-full border border-gold/20 px-3 py-1.5 font-body text-[11px] font-medium focus:outline-none focus:ring-2 focus:ring-gold/20 cursor-pointer ${dateFilter ? 'bg-gold/15 text-gold' : 'bg-gold/5 text-gold/70'}`}
+            className={`rounded-full border border-gold/20 px-3 py-1.5 font-body text-[11px] font-medium focus:outline-none focus:ring-2 focus:ring-brand/20 cursor-pointer ${dateFilter ? 'bg-brand/15 text-brand-soft' : 'bg-brand/5 text-brand-soft/70'}`}
           />
           {dateFilter && (
-            <button onClick={() => setDateFilter("")} className="text-gold/50 hover:text-rose p-1 transition-colors" title="Limpar data">
+            <button onClick={() => setDateFilter("")} className="text-gold/50 hover:text-brand-soft p-1 transition-colors" title="Limpar data">
               <X className="w-3.5 h-3.5" />
             </button>
           )}
@@ -984,14 +984,14 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
 
         <div className="flex items-center gap-1 ml-auto">
           {([
-            { value: "todos" as PagamentoFilter, label: "Tudo", activeClass: "bg-gold/15 text-gold border-gold/40 shadow-[0_0_0_1px_hsl(var(--gold)/0.2)]", inactiveClass: "bg-gold/[0.04] text-gold/60 border-gold/20 hover:bg-gold/10 hover:text-gold/80", count: pagamentoCounts.todos },
+            { value: "todos" as PagamentoFilter, label: "Tudo", activeClass: "bg-brand/15 text-brand-soft border-brand/40 shadow-[0_0_0_1px_hsl(var(--brand)/0.2)]", inactiveClass: "bg-brand/[0.04] text-brand-soft/60 border-brand/20 hover:bg-brand/10 hover:text-brand-soft/80", count: pagamentoCounts.todos },
             { value: "pago" as PagamentoFilter, label: "Pago", activeClass: "bg-green-500/15 text-green-400 border-green-500/40 shadow-[0_0_0_1px_rgb(34_197_94_/_0.2)]", inactiveClass: "bg-green-500/[0.05] text-green-400/70 border-green-500/20 hover:bg-green-500/10 hover:text-green-400", count: pagamentoCounts.pago },
             { value: "recepcao" as PagamentoFilter, label: "Recepção", activeClass: "bg-blue-500/15 text-blue-400 border-blue-500/40 shadow-[0_0_0_1px_rgb(59_130_246_/_0.2)]", inactiveClass: "bg-blue-500/[0.05] text-blue-400/70 border-blue-500/20 hover:bg-blue-500/10 hover:text-blue-400", count: pagamentoCounts.recepcao },
             { value: "sinal" as PagamentoFilter, label: "Parcial", activeClass: "bg-amber-500/15 text-amber-400 border-amber-500/40 shadow-[0_0_0_1px_rgb(245_158_11_/_0.2)]", inactiveClass: "bg-amber-500/[0.05] text-amber-400/70 border-amber-500/20 hover:bg-amber-500/10 hover:text-amber-400", count: pagamentoCounts.sinal },
             { value: "pendente" as PagamentoFilter, label: "Não pago", activeClass: "bg-red-500/15 text-red-400 border-red-500/40 shadow-[0_0_0_1px_rgb(239_68_68_/_0.2)]", inactiveClass: "bg-red-500/[0.05] text-red-400/70 border-red-500/20 hover:bg-red-500/10 hover:text-red-400", count: pagamentoCounts.pendente },
           ]).map((f) => (
             <button key={f.value} onClick={() => setPagamentoFilter(f.value)}
-              className={`shrink-0 rounded-full border px-2.5 py-1 font-body text-[10px] font-medium transition-all ${
+              className={`shrink-0 rounded-full border px-2 py-1 font-body text-[11px] font-medium transition-all ${
                 pagamentoFilter === f.value ? f.activeClass : f.inactiveClass
               }`}>
               {f.label} <span className="opacity-70">{f.count}</span>
@@ -1015,16 +1015,16 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
           <div className="flex items-center gap-2 min-w-0">
             <Wallet className="h-4 w-4 text-amber-400 shrink-0" />
             <div className="min-w-0">
-              <p className="font-body text-[10px] text-amber-400/70 uppercase tracking-wider">Total a receber</p>
+              <p className="font-body text-[11px] text-amber-400/70 uppercase tracking-wider">Total a receber</p>
               <p className="font-heading text-[15px] font-bold text-amber-300 leading-tight">{formatCurrency(totalAReceber)}</p>
             </div>
           </div>
           <div className="flex flex-col items-end shrink-0">
             {pagamentoCounts.sinal > 0 && (
-              <span className="font-body text-[10px] text-amber-300/80">{pagamentoCounts.sinal} parcial</span>
+              <span className="font-body text-[11px] text-amber-300/80">{pagamentoCounts.sinal} parcial</span>
             )}
             {pagamentoCounts.pendente > 0 && (
-              <span className="font-body text-[10px] text-red-300/80">{pagamentoCounts.pendente} sem pagar</span>
+              <span className="font-body text-[11px] text-red-300/80">{pagamentoCounts.pendente} sem pagar</span>
             )}
           </div>
         </button>
@@ -1045,10 +1045,10 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
           {filtered.map((a) => {
             const isExpanded = expandedId === a.id;
             return (
-              <div key={a.id} className="rounded-xl border border-gold/15 bg-gradient-to-br from-gold/[0.05] via-primary-foreground/[0.02] to-nude/[0.03] overflow-hidden transition-all hover:border-gold/25 hover:shadow-[0_4px_16px_-8px_hsl(var(--gold)/0.25)]">
+              <div key={a.id} className="rounded-xl border border-brand/15 bg-gradient-to-br from-brand/[0.05] via-primary-foreground/[0.02] to-nude/[0.03] overflow-hidden transition-all hover:border-brand/25 hover:shadow-[0_4px_16px_-8px_hsl(var(--brand)/0.25)]">
                 <button onClick={() => setExpandedId(isExpanded ? null : a.id)} className="flex w-full items-center gap-3 p-3 text-left">
-                  <div className="flex min-w-[52px] flex-col items-center rounded-xl border border-gold/60 bg-gradient-to-br from-gold/30 to-nude/20 px-2 py-1.5 shadow-[0_2px_12px_-3px_hsl(var(--gold)/0.5)]">
-                    <span className="font-body text-[10px] font-semibold text-white/90 leading-tight">
+                  <div className="flex min-w-[52px] flex-col items-center rounded-xl border border-brand/60 bg-gradient-to-br from-brand/30 to-nude/20 px-2 py-1.5 shadow-[0_2px_12px_-3px_hsl(var(--brand)/0.5)]">
+                    <span className="font-body text-[11px] font-semibold text-white/90 leading-tight">
                       {new Date(a.data_agendamento + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}
                     </span>
                     <span className="font-heading text-[15px] font-bold text-white">{a.horario}</span>
@@ -1057,7 +1057,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                     <p className="font-body text-[14px] font-medium text-primary-foreground break-words">{getClientName(a.user_id, a.cliente_nome)}</p>
                     <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
                       {a.origem === "whatsapp_bot" && (
-                        <span title="Via WhatsApp" className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-green-500/30 bg-green-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-green-400">
+                        <span title="Via WhatsApp" className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-green-500/30 bg-green-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-green-400">
                           <WhatsAppIcon className="h-2.5 w-2.5" />
                           WA
                         </span>
@@ -1072,7 +1072,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                         <p className="font-heading text-[14px] font-bold text-green-400">
                           {formatCurrency(Math.max(0, Number(a.valor) - Number(a.valor_desconto_credito)))}
                         </p>
-                         <p className="font-heading text-[10px] font-medium text-primary-foreground/75 line-through">
+                         <p className="font-heading text-[11px] font-medium text-primary-foreground/75 line-through">
                            {formatCurrency(Number(a.valor))}
                          </p>
                       </div>
@@ -1095,7 +1095,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                         <p className="text-primary-foreground/95">Valor total</p>
                         {Number(a.valor_desconto_credito) > 0 ? (
                           <div className="flex items-center gap-2 mt-0.5">
-                             <p className="text-primary-foreground/75 font-medium text-[10px] line-through">{formatCurrency(Number(a.valor))}</p>
+                             <p className="text-primary-foreground/75 font-medium text-[11px] line-through">{formatCurrency(Number(a.valor))}</p>
                             <p className="text-green-400 font-bold">{formatCurrency(Math.max(0, Number(a.valor) - Number(a.valor_desconto_credito)))}</p>
                           </div>
                         ) : (
@@ -1122,7 +1122,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
 
                       {(Number(a.valor_gorjeta) > 0 || Number(a.valor_troco) > 0 || Number(a.valor_credito) > 0 || Number(a.valor_desconto_credito) > 0) && (
                         <div className="col-span-2 rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.03] p-3 space-y-2 mt-1">
-                          <p className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/60 mb-1">Extras Financeiros</p>
+                          <p className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/60 mb-1">Extras Financeiros</p>
                           {Number(a.valor_desconto_credito) > 0 && (
                             <div className="flex items-center justify-between">
                               <p className="text-primary-foreground/95">Desconto de Crédito</p>
@@ -1132,7 +1132,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                           {Number(a.valor_gorjeta) > 0 && (
                             <div className="flex items-center justify-between">
                               <p className="text-primary-foreground/95">Gorjeta</p>
-                              <p className="text-purple-400 font-medium">{formatCurrency(Number(a.valor_gorjeta))}</p>
+                              <p className="text-brand-soft font-medium">{formatCurrency(Number(a.valor_gorjeta))}</p>
                             </div>
                           )}
                           {Number(a.valor_troco) > 0 && (
@@ -1158,15 +1158,15 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                           </div>
                           <div className="grid grid-cols-3 gap-2 text-[11px]">
                             <div>
-                              <p className="text-primary-foreground/75 text-[10px]">Total</p>
+                              <p className="text-primary-foreground/75 text-[11px]">Total</p>
                               <p className="text-primary-foreground/90 font-medium">{formatCurrency(Number(a.valor))}</p>
                             </div>
                             <div>
-                              <p className="text-primary-foreground/75 text-[10px]">Pago parcial</p>
+                              <p className="text-primary-foreground/75 text-[11px]">Pago parcial</p>
                               <p className="text-green-400 font-semibold">{formatCurrency(Number(a.valor_pago || 0))}</p>
                             </div>
                             <div>
-                              <p className="text-primary-foreground/75 text-[10px]">A receber</p>
+                              <p className="text-primary-foreground/75 text-[11px]">A receber</p>
                               <p className="text-amber-300 font-bold">{formatCurrency(Number(a.valor) - Number(a.valor_pago || 0) - Number(a.valor_desconto_credito || 0))}</p>
                             </div>
                           </div>
@@ -1230,15 +1230,15 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                       {/* Observação do pedido */}
                       <div className="col-span-2">
                         {a.observacao ? (
-                          <div className="rounded-xl border border-gold/25 bg-gold/[0.06] px-3 py-2.5 flex items-start gap-2">
+                          <div className="rounded-xl border border-brand/25 bg-brand/[0.06] px-3 py-2.5 flex items-start gap-2">
                             <span className="text-[13px] shrink-0 mt-0.5">📝</span>
                             <div className="flex-1 min-w-0">
-                              <p className="font-body text-[9px] text-gold/70 uppercase tracking-wider mb-0.5">Observação do Pedido</p>
+                              <p className="font-body text-[10px] text-gold/70 uppercase tracking-wider mb-0.5">Observação do Pedido</p>
                               <p className="font-body text-[12px] text-primary-foreground/85 leading-snug whitespace-pre-wrap break-words">{a.observacao}</p>
                             </div>
                             <button
                               onClick={(e) => { e.stopPropagation(); abrirObsModal(a); }}
-                              className="shrink-0 h-6 w-6 flex items-center justify-center rounded-lg bg-gold/10 border border-gold/20 text-gold/70 hover:bg-gold/20 hover:text-gold transition-all"
+                              className="shrink-0 h-6 w-6 flex items-center justify-center rounded-lg bg-brand/10 border border-brand/20 text-brand-soft/70 hover:bg-brand/20 hover:text-brand-soft transition-all"
                               title="Editar observação"
                             >
                               <Edit2 className="h-3 w-3" />
@@ -1247,7 +1247,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                         ) : (
                           <button
                             onClick={(e) => { e.stopPropagation(); abrirObsModal(a); }}
-                            className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-primary-foreground/20 bg-transparent px-3 py-2 font-body text-[11px] text-primary-foreground/50 hover:border-gold/30 hover:text-gold/70 hover:bg-gold/[0.04] transition-all"
+                            className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-primary-foreground/20 bg-transparent px-3 py-2 font-body text-[11px] text-primary-foreground/50 hover:border-brand/30 hover:text-brand-soft/70 hover:bg-brand/[0.04] transition-all"
                           >
                             <span className="text-[13px]">📝</span> Adicionar observação ao pedido
                           </button>
@@ -1275,7 +1275,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                           )}
                           <div className="flex justify-between gap-2">
                             <span className="text-primary-foreground/75 text-[11px]">ID da transação</span>
-                            <span className="text-primary-foreground/100 text-[10px] font-mono truncate max-w-[55%]" title={a.payment_id}>{a.payment_id}</span>
+                            <span className="text-primary-foreground/100 text-[11px] font-mono truncate max-w-[55%]" title={a.payment_id}>{a.payment_id}</span>
                           </div>
                           {a.receipt_url && (
                             <a
@@ -1293,11 +1293,11 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                     </div>
 
                     <div className="border-t border-primary-foreground/[0.06] pt-3 space-y-2">
-                      <p className="font-body text-[10px] text-primary-foreground/95 uppercase tracking-wider">Alterar status</p>
+                      <p className="font-body text-[11px] text-primary-foreground/95 uppercase tracking-wider">Alterar status</p>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {a.status !== "confirmado" && (
                           <button onClick={() => updateStatus(a.id, "confirmado")}
-                            className="group relative flex items-center gap-1.5 overflow-hidden rounded-xl border border-gold/30 bg-gold/[0.08] px-3 py-1.5 font-body text-[11px] font-semibold text-gold backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_4px_12px_-4px_rgba(212,175,55,0.25)] transition-all hover:border-gold/60 hover:bg-gold/15 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_6px_18px_-4px_rgba(212,175,55,0.45)] active:scale-[0.97]">
+                            className="group relative flex items-center gap-1.5 overflow-hidden rounded-xl border border-brand/30 bg-brand/[0.08] px-3 py-1.5 font-body text-[11px] font-semibold text-brand-soft backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_4px_12px_-4px_rgba(212,175,55,0.25)] transition-all hover:border-brand/60 hover:bg-brand/15 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_6px_18px_-4px_rgba(212,175,55,0.45)] active:scale-[0.97]">
                             <span className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/10 to-transparent" />
                             <CheckCircle className="relative h-3.5 w-3.5" /> <span className="relative">Confirmado</span>
                           </button>
@@ -1318,7 +1318,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                         )}
                         {a.status !== "cancelado" && (
                           <button onClick={() => updateStatus(a.id, "cancelado")}
-                            className="group relative flex items-center gap-1.5 overflow-hidden rounded-xl border border-rose/30 bg-rose/[0.08] px-3 py-1.5 font-body text-[11px] font-semibold text-rose backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_4px_12px_-4px_rgba(244,63,94,0.25)] transition-all hover:border-rose/60 hover:bg-rose/15 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_6px_18px_-4px_rgba(244,63,94,0.45)] active:scale-[0.97]">
+                            className="group relative flex items-center gap-1.5 overflow-hidden rounded-xl border border-rose/30 bg-rose/[0.08] px-3 py-1.5 font-body text-[11px] font-semibold text-brand-soft backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_4px_12px_-4px_rgba(244,63,94,0.25)] transition-all hover:border-rose/60 hover:bg-rose/15 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_6px_18px_-4px_rgba(244,63,94,0.45)] active:scale-[0.97]">
                             <span className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/10 to-transparent" />
                             <X className="relative h-3.5 w-3.5" /> <span className="relative">Cancelado</span>
                           </button>
@@ -1354,11 +1354,11 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
             </SheetTitle>
             <div className="flex items-center gap-3 pt-2">
               <div>
-                <p className="font-body text-[10px] text-amber-400/70 uppercase tracking-wider">Total</p>
+                <p className="font-body text-[11px] text-amber-400/70 uppercase tracking-wider">Total</p>
                 <p className="font-heading text-[20px] font-bold text-amber-300 leading-tight">{formatCurrency(totalAReceber)}</p>
               </div>
               <div className="ml-auto text-right">
-                <p className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider">Pedidos</p>
+                <p className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-wider">Pedidos</p>
                 <p className="font-heading text-[16px] font-semibold text-primary-foreground">{devedores.length}</p>
               </div>
             </div>
@@ -1391,34 +1391,34 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <p className="font-body text-[14px] font-semibold text-primary-foreground truncate">{nome}</p>
-                          <span className={`shrink-0 inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase ${
-                            a.origem === "whatsapp_bot" ? "border-green-500/30 bg-green-500/10 text-green-400" : a.origem === "venda" ? "border-purple-500/30 bg-purple-500/10 text-purple-400" : "border-blue-500/30 bg-blue-500/10 text-blue-400"
+                          <span className={`shrink-0 inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+                            a.origem === "whatsapp_bot" ? "border-green-500/30 bg-green-500/10 text-green-400" : a.origem === "venda" ? "border-brand/30 bg-brand/10 text-brand-soft" : "border-blue-500/30 bg-blue-500/10 text-blue-400"
                           }`}>{origemLabel}</span>
                           {a.origem === "venda" ? (
-                            <span className="shrink-0 inline-flex items-center gap-0.5 rounded-full border border-purple-500/30 bg-purple-500/10 text-purple-400 px-1.5 py-0.5 text-[9px] font-semibold uppercase">Venda</span>
+                            <span className="shrink-0 inline-flex items-center gap-0.5 rounded-full border border-brand/30 bg-brand/10 text-brand-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase">Venda</span>
                           ) : a.status === "concluido" ? (
-                            <span className="shrink-0 inline-flex items-center gap-0.5 rounded-full border border-pink-500/30 bg-pink-500/10 text-pink-400 px-1.5 py-0.5 text-[9px] font-semibold uppercase">Atendido s/ Pgto</span>
+                            <span className="shrink-0 inline-flex items-center gap-0.5 rounded-full border border-pink-500/30 bg-pink-500/10 text-pink-400 px-1.5 py-0.5 text-[10px] font-semibold uppercase">Atendido s/ Pgto</span>
                           ) : (
-                            <span className="shrink-0 inline-flex items-center gap-0.5 rounded-full border border-sky-500/30 bg-sky-500/10 text-sky-400 px-1.5 py-0.5 text-[9px] font-semibold uppercase">Agendado</span>
+                            <span className="shrink-0 inline-flex items-center gap-0.5 rounded-full border border-sky-500/30 bg-sky-500/10 text-sky-400 px-1.5 py-0.5 text-[10px] font-semibold uppercase">Agendado</span>
                           )}
                         </div>
                         <p className="font-body text-[11px] text-primary-foreground/85 mt-0.5 truncate">{a.servico}{a.variacao ? ` · ${a.variacao}` : ""}</p>
                       </div>
                       <div className="text-right shrink-0">
-                        <p className="font-body text-[9px] text-amber-400/70 uppercase tracking-wider">A receber</p>
+                        <p className="font-body text-[10px] text-amber-400/70 uppercase tracking-wider">A receber</p>
                         <p className="font-heading text-[15px] font-bold text-amber-300 leading-tight">{formatCurrency(restante)}</p>
                         {sinal ? (
-                          <span className="inline-flex items-center gap-0.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-amber-400 mt-0.5">
+                          <span className="inline-flex items-center gap-0.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-400 mt-0.5">
                             Quitado parcial
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-0.5 rounded-full border border-red-500/30 bg-red-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-red-400 mt-0.5">
+                          <span className="inline-flex items-center gap-0.5 rounded-full border border-red-500/30 bg-red-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-red-400 mt-0.5">
                             Não pago
                           </span>
                         )}
                       </div>
                     </div>
-                    <div className="flex items-center justify-between gap-2 pt-1 text-[10px] font-body text-primary-foreground/75 uppercase tracking-wider">
+                    <div className="flex items-center justify-between gap-2 pt-1 text-[11px] font-body text-primary-foreground/75 uppercase tracking-wider">
                       <span>{isExpanded ? "Recolher detalhes" : "Toque para ver detalhes"}</span>
                       <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
                     </div>
@@ -1428,16 +1428,16 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                     <div className="px-3 pb-3 pt-1 space-y-3 border-t border-primary-foreground/[0.06]">
                       <div className="space-y-2 pt-2">
                         <div>
-                          <p className="text-primary-foreground/75 text-[9px] uppercase tracking-wider font-body">Nome completo</p>
+                          <p className="text-primary-foreground/75 text-[10px] uppercase tracking-wider font-body">Nome completo</p>
                           <p className="text-primary-foreground/90 font-body text-[13px] font-medium">{nome}</p>
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <p className="text-primary-foreground/75 text-[9px] uppercase tracking-wider font-body">CPF</p>
+                            <p className="text-primary-foreground/75 text-[10px] uppercase tracking-wider font-body">CPF</p>
                             <p className="text-primary-foreground/85 font-body text-[12px] italic">Não cadastrado</p>
                           </div>
                           <div>
-                            <p className="text-primary-foreground/75 text-[9px] uppercase tracking-wider font-body">Telefone</p>
+                            <p className="text-primary-foreground/75 text-[10px] uppercase tracking-wider font-body">Telefone</p>
                             {whats ? (
                               <a
                                 href={`https://wa.me/55${whats.replace(/\D/g, "")}?text=${encodeURIComponent(`Olá ${nome}! Passando para lembrar do valor restante do seu atendimento (${formatCurrency(restante)}). Obrigada!`)}`}
@@ -1455,33 +1455,33 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <p className="text-primary-foreground/75 text-[9px] uppercase tracking-wider font-body">Gerado em</p>
+                            <p className="text-primary-foreground/75 text-[10px] uppercase tracking-wider font-body">Gerado em</p>
                             <p className="text-primary-foreground/80 font-body text-[12px]">{new Date(a.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
                           </div>
                           <div>
-                            <p className="text-primary-foreground/75 text-[9px] uppercase tracking-wider font-body">Tipo</p>
+                            <p className="text-primary-foreground/75 text-[10px] uppercase tracking-wider font-body">Tipo</p>
                             <p className="text-primary-foreground/80 font-body text-[12px]">{tipoAgendamento}</p>
                           </div>
                         </div>
                         <div>
-                          <p className="text-primary-foreground/75 text-[9px] uppercase tracking-wider font-body">Serviço</p>
+                          <p className="text-primary-foreground/75 text-[10px] uppercase tracking-wider font-body">Serviço</p>
                           <p className="text-primary-foreground/90 font-body text-[13px] font-medium">{a.servico}{a.variacao ? ` · ${a.variacao}` : ""}</p>
                         </div>
                         <div>
-                          <p className="text-primary-foreground/75 text-[9px] uppercase tracking-wider font-body">Atendimento</p>
+                          <p className="text-primary-foreground/75 text-[10px] uppercase tracking-wider font-body">Atendimento</p>
                           <p className="text-primary-foreground/80 font-body text-[12px]">{formatDate(a.data_agendamento)} · {a.horario}</p>
                         </div>
                         <div className="grid grid-cols-3 gap-2 pt-2 border-t border-primary-foreground/[0.06]">
                           <div>
-                            <p className="text-primary-foreground/75 text-[9px] uppercase tracking-wider font-body">Total</p>
+                            <p className="text-primary-foreground/75 text-[10px] uppercase tracking-wider font-body">Total</p>
                             <p className="text-primary-foreground/90 font-body text-[13px] font-semibold">{formatCurrency(Number(a.valor))}</p>
                           </div>
                           <div>
-                            <p className="text-primary-foreground/75 text-[9px] uppercase tracking-wider font-body">Pago</p>
+                            <p className="text-primary-foreground/75 text-[10px] uppercase tracking-wider font-body">Pago</p>
                             <p className="text-green-400 font-body text-[13px] font-semibold">{formatCurrency(Number(a.valor_pago || 0))}</p>
                           </div>
                           <div>
-                            <p className="text-primary-foreground/75 text-[9px] uppercase tracking-wider font-body">Em aberto</p>
+                            <p className="text-primary-foreground/75 text-[10px] uppercase tracking-wider font-body">Em aberto</p>
                             <p className="text-amber-300 font-body text-[13px] font-semibold">{formatCurrency(restante)}</p>
                           </div>
                         </div>
@@ -1512,7 +1512,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                       <div className="pt-2 border-t border-primary-foreground/[0.06]">
                         <div className="flex items-center gap-1.5 mb-2">
                           <History className="h-3.5 w-3.5 text-primary-foreground/85" />
-                          <p className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/85 font-semibold">Histórico de pagamentos</p>
+                          <p className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/85 font-semibold">Histórico de pagamentos</p>
                         </div>
                         {!historicoMap[a.id] ? (
                           <p className="font-body text-[11px] text-primary-foreground/95">Carregando…</p>
@@ -1523,21 +1523,21 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                             {historicoMap[a.id].map((h) => (
                               <li key={h.id} className="rounded-lg border border-primary-foreground/[0.06] bg-primary-foreground/[0.02] px-2.5 py-2">
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase ${statusColor(h.status_anterior)}`}>{statusLabel(h.status_anterior)}</span>
-                                  <span className="text-primary-foreground/95 text-[10px]">→</span>
-                                  <span className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase ${statusColor(h.status_novo)}`}>{statusLabel(h.status_novo)}</span>
+                                  <span className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-semibold uppercase ${statusColor(h.status_anterior)}`}>{statusLabel(h.status_anterior)}</span>
+                                  <span className="text-primary-foreground/95 text-[11px]">→</span>
+                                  <span className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-semibold uppercase ${statusColor(h.status_novo)}`}>{statusLabel(h.status_novo)}</span>
                                   {h.acao === "acrescimo" ? (
                                     <span className="ml-auto font-body text-[11px] font-semibold text-amber-400">Dívida +{formatCurrency(h.valor_delta)}</span>
                                   ) : (
                                     <span className="ml-auto font-body text-[11px] font-semibold text-green-400">+{formatCurrency(h.valor_delta)}</span>
                                   )}
                                 </div>
-                                <div className="flex items-center justify-between gap-2 mt-1 font-body text-[10px] text-primary-foreground/85">
+                                <div className="flex items-center justify-between gap-2 mt-1 font-body text-[11px] text-primary-foreground/85">
                                   <span>por <span className="text-primary-foreground/80">{h.autor_nome}</span></span>
                                   <span>{new Date(h.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
                                 </div>
                                 {h.observacao && h.observacao.trim() && (
-                                  <div className="mt-1.5 flex items-start gap-1.5 rounded-lg bg-gold/[0.06] border border-gold/20 px-2 py-1.5">
+                                  <div className="mt-1.5 flex items-start gap-1.5 rounded-lg bg-brand/[0.06] border border-brand/20 px-2 py-1.5">
                                     <span className="text-[11px] shrink-0">📝</span>
                                     <p className="font-body text-[11px] text-primary-foreground/80 leading-snug">{h.observacao}</p>
                                   </div>
@@ -1588,24 +1588,24 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                   </p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-primary-foreground/[0.08] bg-primary-foreground/[0.03] p-2 text-[10px] font-body">
+                <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-primary-foreground/[0.08] bg-primary-foreground/[0.03] p-2 text-[11px] font-body">
                   <div>
-                    <p className="text-primary-foreground/60 text-[8px] uppercase tracking-wider mb-0.5">Total</p>
+                    <p className="text-primary-foreground/60 text-[10px] uppercase tracking-wider mb-0.5">Total</p>
                     <p className="text-primary-foreground/90 font-semibold">{formatCurrency(valorTotal)}</p>
                   </div>
                   <div>
-                    <p className="text-green-400/70 text-[8px] uppercase tracking-wider mb-0.5">Já pago</p>
+                    <p className="text-green-400/70 text-[10px] uppercase tracking-wider mb-0.5">Já pago</p>
                     <p className="text-green-400 font-semibold">{formatCurrency(jaPago)}</p>
                   </div>
                   <div>
-                    <p className="text-amber-300/70 text-[8px] uppercase tracking-wider mb-0.5">A receber</p>
+                    <p className="text-amber-300/70 text-[10px] uppercase tracking-wider mb-0.5">A receber</p>
                     <p className="text-amber-300 font-semibold">{formatCurrency(restante)}</p>
                   </div>
                 </div>
 
                 {/* Forma de pagamento */}
                 <div className="space-y-1.5">
-                  <label className="font-body text-[10px] font-bold text-gold uppercase tracking-[0.05em]">Forma de pagamento</label>
+                  <label className="font-body text-[11px] font-bold text-gold uppercase tracking-[0.05em]">Forma de pagamento</label>
                   <div className="grid grid-cols-3 gap-2">
                     {formaOpts.map((f) => (
                       <button
@@ -1614,8 +1614,8 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                         onClick={() => setPagamentoForma(f.value)}
                         className={`flex flex-col items-center gap-1 rounded-xl border py-2.5 font-body text-[11px] font-semibold transition-all ${
                           pagamentoForma === f.value
-                            ? "border-gold bg-gold/15 text-gold shadow-[0_0_8px_hsl(var(--gold)/0.25)]"
-                            : "border-primary-foreground/[0.08] bg-primary-foreground/[0.03] text-primary-foreground/70 hover:border-gold/30 hover:bg-gold/[0.05] hover:text-gold/80"
+                            ? "border-brand bg-brand/15 text-brand-soft shadow-[0_0_8px_hsl(var(--brand)/0.25)]"
+                            : "border-primary-foreground/[0.08] bg-primary-foreground/[0.03] text-primary-foreground/70 hover:border-brand/30 hover:bg-brand/[0.05] hover:text-brand-soft/80"
                         }`}
                       >
                         <span className="text-lg">{f.emoji}</span>
@@ -1626,11 +1626,11 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                 </div>
 
                 <div className="space-y-1.5 pt-1">
-                  <label className="font-body text-[10px] font-bold text-gold uppercase tracking-[0.05em] flex items-center gap-1.5">
+                  <label className="font-body text-[11px] font-bold text-gold uppercase tracking-[0.05em] flex items-center gap-1.5">
                     Valor recebido agora
                   </label>
                   <div className="relative group">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-heading text-lg text-primary-foreground/50 group-focus-within:text-gold transition-colors">R$</span>
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-heading text-lg text-primary-foreground/50 group-focus-within:text-brand-soft transition-colors">R$</span>
                     <input
                       type="text"
                       inputMode="decimal"
@@ -1638,7 +1638,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                       placeholder="0,00"
                       value={pagamentoInput}
                       onChange={(e) => setPagamentoInput(e.target.value.replace(/[^\d,.]/g, ""))}
-                      className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.08] text-primary-foreground font-heading text-xl font-bold focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/30 transition-all"
+                      className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.08] text-primary-foreground font-heading text-xl font-bold focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 transition-all"
                     />
                   </div>
                   <div className="flex flex-wrap gap-1.5 pt-1">
@@ -1646,7 +1646,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                       <button
                         key={p.label}
                         onClick={() => setPagamentoInput(p.valor.toFixed(2).replace(".", ","))}
-                        className="rounded-full border border-gold/20 bg-gold/[0.04] px-2.5 py-1 font-body text-[10px] text-gold/80 hover:bg-gold/15 hover:text-gold transition-all"
+                        className="rounded-full border border-brand/20 bg-brand/[0.04] px-2.5 py-1 font-body text-[11px] text-brand-soft/80 hover:bg-brand/15 hover:text-brand-soft transition-all"
                       >
                         {p.label}
                       </button>
@@ -1664,8 +1664,8 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                     <span className={`font-bold ${novoRestante === 0 ? "text-green-400" : "text-amber-300"}`}>{formatCurrency(novoRestante)}</span>
                   </div>
                   <div className="pt-1.5 mt-1.5 border-t border-primary-foreground/[0.06] flex items-center justify-between">
-                    <span className="text-primary-foreground/60 text-[9px] uppercase tracking-wider">Novo status</span>
-                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-semibold uppercase ${
+                    <span className="text-primary-foreground/60 text-[10px] uppercase tracking-wider">Novo status</span>
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
                       quitaTudo ? "bg-green-500/15 text-green-400 border border-green-500/30" :
                       novoTotal > 0 ? "bg-amber-500/15 text-amber-400 border border-amber-500/30" :
                       "bg-red-500/15 text-red-400 border border-red-500/30"
@@ -1677,21 +1677,21 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
 
                 {/* Observação do pagamento */}
                 <div className="space-y-1.5">
-                  <label className="font-body text-[10px] font-bold text-gold/80 uppercase tracking-[0.05em] flex items-center gap-1.5">
-                    📝 Observação <span className="text-primary-foreground/40 font-normal normal-case tracking-normal">(opcional)</span>
+                  <label className="font-body text-[11px] font-bold text-gold/80 uppercase tracking-[0.05em] flex items-center gap-1.5">
+                    📝 Observação <span className="text-primary-foreground/55 font-normal normal-case tracking-normal">(opcional)</span>
                   </label>
                   <textarea
                     rows={2}
                     placeholder="Ex: Sinal da sessão de tatuagem, cliente pagou via pix pessoal…"
                     value={pagamentoObs}
                     onChange={(e) => setPagamentoObs(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.08] text-primary-foreground font-body text-[12px] placeholder:text-primary-foreground/30 focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/20 transition-all resize-none leading-relaxed"
+                    className="w-full px-3 py-2 rounded-xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.08] text-primary-foreground font-body text-[12px] placeholder:text-primary-foreground/45 focus:outline-none focus:border-brand/50 focus:ring-1 focus:ring-brand/20 transition-all resize-none leading-relaxed"
                   />
                 </div>
 
                 <div className="pt-1 flex gap-2">
                   <button onClick={() => { setPagamentoAg(null); setPagamentoInput(""); setPagamentoForma(""); setPagamentoObs(""); }} className="flex-1 py-2.5 rounded-xl bg-primary-foreground/[0.04] text-primary-foreground/80 hover:bg-primary-foreground/[0.08] hover:text-primary-foreground font-heading text-[11px] font-bold uppercase tracking-wider transition-all">Cancelar</button>
-                  <button onClick={confirmarRegistroPagamento} disabled={valorAtual <= 0 || !pagamentoForma} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-gold text-charcoal font-heading text-[11px] font-bold uppercase tracking-wider hover:bg-gold/90 transition-all shadow-[0_0_10px_hsl(var(--gold)/0.2)] disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none">Confirmar</button>
+                  <button onClick={confirmarRegistroPagamento} disabled={valorAtual <= 0 || !pagamentoForma} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-brand text-white font-heading text-[11px] font-bold uppercase tracking-wider hover:bg-brand/90 transition-all shadow-[0_0_10px_hsl(var(--brand)/0.2)] disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none">Confirmar</button>
                 </div>
               </div>
             );
@@ -1725,7 +1725,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                 </div>
 
                 <div className="space-y-2">
-                  <label className="font-body text-[10px] font-bold text-gold uppercase tracking-[0.05em]">Forma de pagamento</label>
+                  <label className="font-body text-[11px] font-bold text-gold uppercase tracking-[0.05em]">Forma de pagamento</label>
                   <div className="grid grid-cols-3 gap-2">
                     {formaOpts.map((f) => (
                       <button
@@ -1774,23 +1774,23 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-primary-foreground/[0.08] bg-primary-foreground/[0.03] p-2 text-[10px] font-body">
+                <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-primary-foreground/[0.08] bg-primary-foreground/[0.03] p-2 text-[11px] font-body">
                   <div>
-                    <p className="text-primary-foreground/60 text-[8px] uppercase tracking-wider mb-0.5">Dívida atual</p>
+                    <p className="text-primary-foreground/60 text-[10px] uppercase tracking-wider mb-0.5">Dívida atual</p>
                     <p className="text-primary-foreground/90 font-semibold">{formatCurrency(valorTotalAtual)}</p>
                   </div>
                   <div>
-                    <p className="text-amber-300/70 text-[8px] uppercase tracking-wider mb-0.5">Nova dívida total</p>
+                    <p className="text-amber-300/70 text-[10px] uppercase tracking-wider mb-0.5">Nova dívida total</p>
                     <p className="text-amber-300 font-semibold">{formatCurrency(novoTotal)}</p>
                   </div>
                 </div>
 
                 <div className="space-y-1.5 pt-1">
-                  <label className="font-body text-[10px] font-bold text-gold uppercase tracking-[0.05em] flex items-center gap-1.5">
+                  <label className="font-body text-[11px] font-bold text-gold uppercase tracking-[0.05em] flex items-center gap-1.5">
                     Valor adicional
                   </label>
                   <div className="relative group">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-heading text-lg text-primary-foreground/50 group-focus-within:text-gold transition-colors">R$</span>
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-heading text-lg text-primary-foreground/50 group-focus-within:text-brand-soft transition-colors">R$</span>
                     <input
                       type="text"
                       inputMode="decimal"
@@ -1798,14 +1798,14 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                       placeholder="0,00"
                       value={addValorInput}
                       onChange={(e) => setAddValorInput(e.target.value.replace(/[^\d,.]/g, ""))}
-                      className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.08] text-primary-foreground font-heading text-xl font-bold focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/30 transition-all"
+                      className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.08] text-primary-foreground font-heading text-xl font-bold focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 transition-all"
                     />
                   </div>
                 </div>
 
                 <div className="pt-2 flex gap-2">
                   <button onClick={() => { setAddValorAg(null); setAddValorInput(""); }} className="flex-1 py-2.5 rounded-xl bg-primary-foreground/[0.04] text-primary-foreground/80 hover:bg-primary-foreground/[0.08] hover:text-primary-foreground font-heading text-[11px] font-bold uppercase tracking-wider transition-all">Cancelar</button>
-                  <button onClick={confirmarAddValor} disabled={valorAdicional <= 0} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-gold text-charcoal font-heading text-[11px] font-bold uppercase tracking-wider hover:bg-gold/90 transition-all shadow-[0_0_10px_hsl(var(--gold)/0.2)] disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none">Confirmar</button>
+                  <button onClick={confirmarAddValor} disabled={valorAdicional <= 0} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-brand text-white font-heading text-[11px] font-bold uppercase tracking-wider hover:bg-brand/90 transition-all shadow-[0_0_10px_hsl(var(--brand)/0.2)] disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none">Confirmar</button>
                 </div>
               </div>
             );
@@ -1824,32 +1824,32 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
             <div>
               <label className="font-body text-[11px] font-semibold uppercase tracking-wider text-primary-foreground/75 mb-1.5 block">Valor Total (R$)</label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 font-body text-[14px] text-primary-foreground/40">R$</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 font-body text-[14px] text-primary-foreground/55">R$</span>
                 <input
                   type="text"
                   placeholder="0,00"
                   value={editValorInput}
                   onChange={(e) => setEditValorInput(e.target.value.replace(/[^\d,.]/g, ""))}
-                  className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.08] text-primary-foreground font-heading text-xl font-bold focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/30 transition-all"
+                  className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.08] text-primary-foreground font-heading text-xl font-bold focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 transition-all"
                 />
               </div>
             </div>
             <div>
               <label className="font-body text-[11px] font-semibold uppercase tracking-wider text-primary-foreground/75 mb-1.5 block">Valor Pago (R$)</label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 font-body text-[14px] text-primary-foreground/40">R$</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 font-body text-[14px] text-primary-foreground/55">R$</span>
                 <input
                   type="text"
                   placeholder="0,00"
                   value={editValorPagoInput}
                   onChange={(e) => setEditValorPagoInput(e.target.value.replace(/[^\d,.]/g, ""))}
-                  className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.08] text-primary-foreground font-heading text-xl font-bold focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/30 transition-all"
+                  className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.08] text-primary-foreground font-heading text-xl font-bold focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 transition-all"
                 />
               </div>
             </div>
             <div className="pt-2 flex gap-2">
               <button onClick={() => setEditAg(null)} className="flex-1 py-2.5 rounded-xl bg-primary-foreground/[0.04] text-primary-foreground/80 hover:bg-primary-foreground/[0.08] hover:text-primary-foreground font-heading text-[11px] font-bold uppercase tracking-wider transition-all">Cancelar</button>
-              <button onClick={confirmarEdicaoValores} disabled={savingEdit} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-gold text-charcoal font-heading text-[11px] font-bold uppercase tracking-wider hover:bg-gold/90 transition-all shadow-[0_0_10px_hsl(var(--gold)/0.2)] disabled:opacity-40">Salvar</button>
+              <button onClick={confirmarEdicaoValores} disabled={savingEdit} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-brand text-white font-heading text-[11px] font-bold uppercase tracking-wider hover:bg-brand/90 transition-all shadow-[0_0_10px_hsl(var(--brand)/0.2)] disabled:opacity-40">Salvar</button>
             </div>
           </div>
         </DialogContent>
@@ -1869,19 +1869,19 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                 {getClientName(obsModalAg.user_id, obsModalAg.cliente_nome)} · {obsModalAg.servico}
               </p>
               <div className="space-y-1.5">
-                <label className="font-body text-[10px] font-bold text-gold/80 uppercase tracking-[0.05em]">Nota interna <span className="text-primary-foreground/40 font-normal normal-case tracking-normal">(visível apenas para o estúdio)</span></label>
+                <label className="font-body text-[11px] font-bold text-gold/80 uppercase tracking-[0.05em]">Nota interna <span className="text-primary-foreground/55 font-normal normal-case tracking-normal">(visível apenas para o estúdio)</span></label>
                 <textarea
                   rows={4}
                   autoFocus
                   placeholder="Ex: cliente prefere sessões após as 14h, tem alergia a tinta X, sinal pago por transferência…"
                   value={obsModalText}
                   onChange={(e) => setObsModalText(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/25 focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/20 transition-all resize-none leading-relaxed"
+                  className="w-full px-3 py-2.5 rounded-xl bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/45 focus:outline-none focus:border-brand/50 focus:ring-1 focus:ring-brand/20 transition-all resize-none leading-relaxed"
                 />
                 {obsModalText.trim() && (
                   <button
                     onClick={() => setObsModalText("")}
-                    className="font-body text-[10px] text-red-400/70 hover:text-red-400 transition-colors"
+                    className="font-body text-[11px] text-red-400/70 hover:text-red-400 transition-colors"
                   >
                     ✕ Limpar observação
                   </button>
@@ -1897,7 +1897,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                 <button
                   onClick={salvarObservacaoPedido}
                   disabled={savingObs}
-                  className="flex-1 py-2.5 rounded-xl bg-gold text-charcoal font-heading text-[11px] font-bold uppercase tracking-wider hover:bg-gold/90 transition-all shadow-[0_0_10px_hsl(var(--gold)/0.2)] disabled:opacity-40"
+                  className="flex-1 py-2.5 rounded-xl bg-brand text-white font-heading text-[11px] font-bold uppercase tracking-wider hover:bg-brand/90 transition-all shadow-[0_0_10px_hsl(var(--brand)/0.2)] disabled:opacity-40"
                 >
                   {savingObs ? "Salvando…" : "Salvar"}
                 </button>

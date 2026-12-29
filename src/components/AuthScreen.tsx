@@ -115,7 +115,7 @@ const AuthScreen = ({ onSuccess, onBack, initialMode = "signup" }: AuthScreenPro
         background: 'linear-gradient(135deg, hsl(0 0% 8%) 0%, hsl(30 15% 12%) 25%, hsl(20 10% 10%) 50%, hsl(0 0% 9%) 75%, hsl(30 20% 11%) 100%)',
         backgroundSize: '400% 400%',
       }} />
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-gold/[0.025] blur-[150px] animate-hero-glow" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-brand/[0.025] blur-[150px] animate-hero-glow" />
       <div className="absolute bottom-1/4 right-1/4 w-[350px] h-[350px] rounded-full bg-nude/[0.03] blur-[130px] animate-hero-glow-alt" />
       {/* Dark overlay */}
       <div className="absolute inset-0 bg-black/40" onClick={onBack} />
@@ -126,7 +126,7 @@ const AuthScreen = ({ onSuccess, onBack, initialMode = "signup" }: AuthScreenPro
         <div className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-br from-primary-foreground/[0.08] via-transparent to-transparent" />
         <div className="pointer-events-none absolute -top-px left-6 right-6 h-px bg-gradient-to-r from-transparent via-primary-foreground/40 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-3xl bg-gradient-to-b from-primary-foreground/[0.06] to-transparent" />
-        <div className="pointer-events-none absolute -inset-x-10 -top-20 h-40 bg-gradient-to-b from-gold/[0.08] to-transparent blur-2xl" />
+        <div className="pointer-events-none absolute -inset-x-10 -top-20 h-40 bg-gradient-to-b from-brand/[0.08] to-transparent blur-2xl" />
 
         {/* Close */}
         <button
@@ -138,7 +138,7 @@ const AuthScreen = ({ onSuccess, onBack, initialMode = "signup" }: AuthScreenPro
 
         {/* Photo */}
         <div className="relative flex justify-center">
-          <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-gold/20 shadow-[0_8px_30px_-8px_hsl(40_40%_55%/0.2)]">
+          <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-gold/20 shadow-[0_8px_30px_-8px_hsl(var(--brand)/0.2)]">
             <img src={professionalImg} alt="Dyoli Godim" className="w-full h-full object-cover object-top" />
             <div className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-br from-primary-foreground/20 via-transparent to-transparent" />
           </div>
@@ -168,7 +168,7 @@ const AuthScreen = ({ onSuccess, onBack, initialMode = "signup" }: AuthScreenPro
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
                 placeholder="Seu nome completo"
-                className="w-full px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-gold/20 focus:border-transparent focus:bg-primary-foreground/[0.07] transition-all duration-200"
+                className="w-full px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-transparent focus:bg-primary-foreground/[0.07] transition-all duration-200"
                 maxLength={100}
               />
             </div>
@@ -183,7 +183,7 @@ const AuthScreen = ({ onSuccess, onBack, initialMode = "signup" }: AuthScreenPro
               value={whatsapp}
               onChange={(e) => setWhatsapp(formatWhatsapp(e.target.value))}
               placeholder="(48) 99999-9999 ou +DDI..."
-              className="w-full px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-gold/20 focus:border-transparent focus:bg-primary-foreground/[0.07] transition-all duration-200"
+              className="w-full px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-transparent focus:bg-primary-foreground/[0.07] transition-all duration-200"
             />
           </div>
 
@@ -197,7 +197,7 @@ const AuthScreen = ({ onSuccess, onBack, initialMode = "signup" }: AuthScreenPro
                 value={senha}
                 onChange={(e) => setSenha(e.target.value)}
                 placeholder="Mínimo 6 caracteres"
-                className="w-full px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-gold/20 focus:border-transparent focus:bg-primary-foreground/[0.07] transition-all duration-200 pr-12"
+                className="w-full px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-transparent focus:bg-primary-foreground/[0.07] transition-all duration-200 pr-12"
                 maxLength={72}
               />
               <button
@@ -212,7 +212,7 @@ const AuthScreen = ({ onSuccess, onBack, initialMode = "signup" }: AuthScreenPro
 
           {error && (
             <div className="px-3 py-2 rounded-xl bg-rose/10 border border-rose/20">
-              <p className="font-body text-[12px] text-rose text-center">{error}</p>
+              <p className="font-body text-[12px] text-brand-soft text-center">{error}</p>
             </div>
           )}
 
@@ -232,7 +232,7 @@ const AuthScreen = ({ onSuccess, onBack, initialMode = "signup" }: AuthScreenPro
             <button
               type="button"
               onClick={() => setShowForgot(true)}
-              className="block mx-auto pt-1 font-body text-[12px] text-primary-foreground/75 hover:text-gold transition-colors"
+              className="block mx-auto pt-1 font-body text-[12px] text-primary-foreground/75 hover:text-brand-soft transition-colors"
             >
               Esqueci minha senha
             </button>
@@ -246,7 +246,7 @@ const AuthScreen = ({ onSuccess, onBack, initialMode = "signup" }: AuthScreenPro
               setMode(mode === "signup" ? "login" : "signup");
               setError("");
             }}
-            className="font-body text-[13px] text-primary-foreground/95 hover:text-gold transition-colors duration-200"
+            className="font-body text-[13px] text-primary-foreground/95 hover:text-brand-soft transition-colors duration-200"
           >
             {mode === "signup"
               ? "Já tenho conta · Entrar"

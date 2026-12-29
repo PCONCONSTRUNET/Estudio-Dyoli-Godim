@@ -28,7 +28,7 @@ const ServiceCard = ({
       {/* Header */}
       <div className="space-y-1.5">
         <h3 className="font-heading text-2xl font-semibold text-foreground">{title}</h3>
-        <p className="font-body text-[13px] text-rose font-medium">{shortDescription}</p>
+        <p className="font-body text-[13px] text-brand-soft font-medium">{shortDescription}</p>
       </div>
 
       {/* Tags */}
@@ -55,12 +55,12 @@ const ServiceCard = ({
               <button
                 key={v.label}
                 onClick={() => onSchedule(v.label)}
-                className="ios-press w-full flex items-center justify-between p-4 rounded-2xl border border-border/60 bg-background/60 backdrop-blur-sm hover:border-gold/40 hover:bg-background/80 transition-all duration-200 group"
+                className="ios-press w-full flex items-center justify-between p-4 rounded-2xl border border-border/60 bg-background/60 backdrop-blur-sm hover:border-brand/40 hover:bg-background/80 transition-all duration-200 group"
               >
                 <span className="font-body text-[14px] font-medium text-foreground">{v.label}</span>
                 <div className="flex items-center gap-2">
                   <span className="font-body text-[14px] font-semibold text-gold">{v.price}</span>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-gold/50 group-hover:translate-x-0.5 transition-all duration-200" />
+                  <ChevronRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-brand-soft/50 group-hover:translate-x-0.5 transition-all duration-200" />
                 </div>
               </button>
             ))}

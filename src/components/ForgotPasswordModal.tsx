@@ -112,7 +112,7 @@ const ForgotPasswordModal = ({ open, onClose, initialWhatsapp = "" }: ForgotPass
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(formatWhatsapp(e.target.value))}
                 placeholder="(48) 99999-9999 ou +DDI..."
-                className="w-full px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-gold/20"
+                className="w-full px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
 
@@ -127,13 +127,13 @@ const ForgotPasswordModal = ({ open, onClose, initialWhatsapp = "" }: ForgotPass
                 placeholder="seu@email.com"
                 maxLength={255}
                 autoComplete="email"
-                className="w-full px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-gold/20"
+                className="w-full px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
 
             {error && (
               <div className="px-3 py-2 rounded-xl bg-rose/10 border border-rose/20">
-                <p className="font-body text-[12px] text-rose text-center">{error}</p>
+                <p className="font-body text-[12px] text-brand-soft text-center">{error}</p>
               </div>
             )}
 

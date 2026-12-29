@@ -69,14 +69,14 @@ const Instalar = () => {
 
       <main className="mx-auto max-w-2xl px-4">
         {/* Hero */}
-        <section className="relative mt-8 overflow-hidden rounded-3xl border border-gold/20 bg-gradient-to-br from-charcoal via-charcoal to-[hsl(340_25%_18%)] p-8 text-center shadow-xl">
-          <div className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-gold/15 blur-3xl" />
+        <section className="dark relative mt-8 overflow-hidden rounded-3xl border border-gold/20 bg-gradient-to-br from-charcoal via-charcoal to-[hsl(340_25%_18%)] p-8 text-center shadow-xl">
+          <div className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-brand/15 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-20 -right-10 h-56 w-56 rounded-full bg-rose/20 blur-3xl" />
 
-          <div className="relative mx-auto mb-5 h-24 w-24 overflow-hidden rounded-3xl border border-gold/40 bg-charcoal shadow-lg shadow-gold/20">
+          <div className="relative mx-auto mb-5 h-24 w-24 overflow-hidden rounded-3xl border border-gold/40 bg-charcoal shadow-lg shadow-brand/20">
             <img src={logo} alt="Estúdio Dyoli Godim" className="h-full w-full object-cover" />
           </div>
-          <p className="font-body text-[10px] tracking-[0.3em] uppercase text-gold/80">
+          <p className="font-body text-[11px] tracking-[0.3em] uppercase text-gold/80">
             Estúdio Dyoli Godim
           </p>
           <h2 className="mt-2 font-heading text-3xl font-semibold text-primary-foreground">
@@ -88,7 +88,7 @@ const Instalar = () => {
           </p>
 
           {installed && (
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/15 px-4 py-2 text-sm font-medium text-gold">
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-brand/40 bg-brand/15 px-4 py-2 text-sm font-medium text-brand-soft">
               <CheckCircle2 className="h-4 w-4" />
               App já instalado neste dispositivo
             </div>
@@ -149,9 +149,9 @@ const Instalar = () => {
         </section>
 
         {/* Tip box */}
-        <section className="mt-8 rounded-2xl border border-gold/30 bg-gold/5 p-5">
+        <section className="mt-8 rounded-2xl border border-brand/30 bg-brand/5 p-5">
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold/20 text-gold">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/20 text-brand-soft">
               <Sparkles className="h-4 w-4" />
             </div>
             <div>

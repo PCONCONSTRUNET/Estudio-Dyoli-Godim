@@ -52,7 +52,7 @@ export const AnimatedSearch: React.FC<AnimatedSearchProps> = ({ className = '', 
         .animated-search-wrapper .search-input {
           background: transparent;
           border-radius: 50%;
-          box-shadow: 0 0 0 0.25em hsl(var(--gold)) inset;
+          box-shadow: 0 0 0 0.25em hsl(var(--brand)) inset;
           caret-color: #255ff4;
           width: 2em;
           height: 2em;
@@ -112,7 +112,7 @@ export const AnimatedSearch: React.FC<AnimatedSearchProps> = ({ className = '', 
         }
 
         .animated-search-wrapper .search-caret {
-          background: hsl(var(--gold));
+          background: hsl(var(--brand));
           border-radius: 0 0 0.125em 0.125em;
           margin-bottom: -0.6em;
           width: 0.25em;

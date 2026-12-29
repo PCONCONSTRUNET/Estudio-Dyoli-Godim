@@ -19,7 +19,7 @@ const HeroSection = ({ onSchedule, onLogin, onProfile, onProdutos, isAuthenticat
         backgroundSize: '400% 400%',
       }} />
       {/* Soft ambient glow - nude/warm */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-gold/[0.025] blur-[150px] animate-hero-glow" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-brand/[0.025] blur-[150px] animate-hero-glow" />
       <div className="absolute bottom-1/4 right-1/4 w-[350px] h-[350px] rounded-full bg-nude/[0.03] blur-[130px] animate-hero-glow-alt" />
 
       {/* Profile button (top-right) */}
@@ -36,7 +36,7 @@ const HeroSection = ({ onSchedule, onLogin, onProfile, onProdutos, isAuthenticat
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 pb-16 pt-12 lg:flex-row lg:justify-center lg:gap-16 lg:px-16 lg:pb-8">
         {/* 1. IMAGEM */}
         <div className="relative w-56 h-56 mb-6 animate-fade-in lg:w-72 lg:h-72 lg:mb-0 lg:shrink-0">
-          <div className="absolute inset-0 rounded-full bg-gold/[0.08] blur-[60px] scale-125 animate-hero-glow" />
+          <div className="absolute inset-0 rounded-full bg-brand/[0.08] blur-[60px] scale-125 animate-hero-glow" />
           <img
             src={professionalImg}
             alt="Dyoli Godim - Profissional de Micropigmentação e Piercing"

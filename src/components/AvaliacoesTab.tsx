@@ -106,7 +106,7 @@ const AvaliacoesTab = () => {
                       ))}
                     </span>
                     {!r.agendamento_id && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-primary-foreground/[0.08] font-body text-[9px] uppercase tracking-wider text-primary-foreground/85">
+                      <span className="px-1.5 py-0.5 rounded-full bg-primary-foreground/[0.08] font-body text-[10px] uppercase tracking-wider text-primary-foreground/85">
                         Avulsa
                       </span>
                     )}
@@ -120,7 +120,7 @@ const AvaliacoesTab = () => {
                 </div>
                 <button
                   onClick={() => setToDelete(r)}
-                  className="ios-press shrink-0 w-9 h-9 rounded-full bg-rose/10 border border-rose/20 text-rose flex items-center justify-center"
+                  className="ios-press shrink-0 w-9 h-9 rounded-full bg-rose/10 border border-rose/20 text-brand-soft flex items-center justify-center"
                   aria-label="Excluir avaliação"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -147,7 +147,7 @@ const AvaliacoesTab = () => {
             </button>
 
             <div className="w-12 h-12 rounded-full bg-rose/15 border border-rose/25 flex items-center justify-center mb-3">
-              <AlertTriangle className="w-5 h-5 text-rose" />
+              <AlertTriangle className="w-5 h-5 text-brand-soft" />
             </div>
             <h3 className="font-heading text-lg font-semibold text-primary-foreground leading-tight">
               Excluir avaliação?

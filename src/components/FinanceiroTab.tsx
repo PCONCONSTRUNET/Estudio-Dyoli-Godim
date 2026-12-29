@@ -33,7 +33,7 @@ type FilterPeriod = "hoje" | "semana" | "mes" | "personalizado";
 
 const COLORS = [
   "hsl(340 30% 50%)",   // rose
-  "hsl(40 40% 55%)",    // gold
+  "hsl(var(--brand))",    // gold
   "hsl(142 71% 45%)",   // green
   "hsl(24 80% 55%)",    // orange
   "hsl(262 52% 47%)",   // purple
@@ -318,7 +318,7 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
     });
     return [
       { name: "Pago", value: pago, color: "hsl(142 71% 45%)" },
-      { name: "Sinal", value: sinal, color: "hsl(40 40% 55%)" },
+      { name: "Sinal", value: sinal, color: "hsl(var(--brand))" },
       { name: "Pendente", value: pendente, color: "hsl(0 0% 40%)" },
     ].filter(d => d.value > 0);
   }, [filtered]);
@@ -672,7 +672,7 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
     if (!active || !payload?.length) return null;
     return (
       <div className="bg-charcoal/95 border border-primary-foreground/[0.1] rounded-xl px-3 py-2 shadow-xl">
-        <p className="font-body text-[10px] text-primary-foreground/85 mb-1">{label}</p>
+        <p className="font-body text-[11px] text-primary-foreground/85 mb-1">{label}</p>
         {payload.map((p: any, i: number) => (
           <p key={i} className="font-body text-[11px] font-semibold text-emerald-400">
             {p.name}: {formatCurrency(p.value)}
@@ -706,12 +706,12 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
           <button onClick={exportCSV} className="p-2 rounded-xl hover:bg-green-500/10 text-primary-foreground/95 hover:text-green-500 transition-all" title="Exportar planilha de agendamentos">
             <Table2 className="w-4 h-4" />
           </button>
-          <button onClick={exportPDF} className="p-2 rounded-xl hover:bg-rose/10 text-primary-foreground/95 hover:text-rose transition-all" title="Exportar PDF resumo">
+          <button onClick={exportPDF} className="p-2 rounded-xl hover:bg-rose/10 text-primary-foreground/95 hover:text-brand-soft transition-all" title="Exportar PDF resumo">
             <FileText className="w-4 h-4" />
           </button>
           <button
             onClick={exportDRE}
-            className="px-3 py-2 rounded-xl bg-gradient-to-br from-blue-500/15 to-purple-500/10 border border-blue-500/30 text-blue-300 hover:from-blue-500/25 hover:to-purple-500/15 transition-all flex items-center gap-1.5"
+            className="px-3 py-2 rounded-xl bg-gradient-to-br from-blue-500/15 to-brand/10 border border-blue-500/30 text-blue-300 hover:from-blue-500/25 hover:to-brand/15 transition-all flex items-center gap-1.5"
             title="DRE — Relatório contábil mensal"
           >
             <FileSpreadsheet className="w-4 h-4" />
@@ -721,7 +721,7 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
       </div>
 
       {/* Banner DRE contábil */}
-      <div className="relative overflow-hidden p-4 rounded-2xl border border-blue-500/20 bg-gradient-to-br from-blue-500/[0.08] via-purple-500/[0.04] to-transparent">
+      <div className="relative overflow-hidden p-4 rounded-2xl border border-blue-500/20 bg-gradient-to-br from-blue-500/[0.08] via-brand/[0.04] to-transparent">
         <div className="pointer-events-none absolute -top-12 -right-12 w-32 h-32 rounded-full bg-blue-500/10 blur-3xl" />
         <div className="relative flex items-start gap-3">
           <div className="p-2 rounded-xl bg-blue-500/15 border border-blue-500/20 flex-shrink-0">
@@ -751,16 +751,16 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
       </div>
 
       {/* Banner Análise IA de Cancelamentos */}
-      <div className="relative overflow-hidden p-4 rounded-2xl border border-purple-500/20 bg-gradient-to-br from-purple-500/[0.08] via-pink-500/[0.04] to-transparent">
-        <div className="pointer-events-none absolute -top-12 -right-12 w-32 h-32 rounded-full bg-purple-500/10 blur-3xl" />
+      <div className="relative overflow-hidden p-4 rounded-2xl border border-brand/20 bg-gradient-to-br from-brand/[0.08] via-pink-500/[0.04] to-transparent">
+        <div className="pointer-events-none absolute -top-12 -right-12 w-32 h-32 rounded-full bg-brand/10 blur-3xl" />
         <div className="relative flex items-start gap-3">
-          <div className="p-2 rounded-xl bg-purple-500/15 border border-purple-500/20 flex-shrink-0">
-            <Brain className="w-4 h-4 text-purple-300" />
+          <div className="p-2 rounded-xl bg-brand/15 border border-brand/20 flex-shrink-0">
+            <Brain className="w-4 h-4 text-brand-soft" />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
-              <p className="font-body text-[12px] font-semibold text-purple-200 uppercase tracking-[0.15em]">Análise de Cancelamentos</p>
-              <span className="px-1.5 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/30 font-body text-[8px] font-bold text-purple-200 uppercase tracking-wider">IA</span>
+              <p className="font-body text-[12px] font-semibold text-brand-soft uppercase tracking-[0.15em]">Análise de Cancelamentos</p>
+              <span className="px-1.5 py-0.5 rounded-md bg-brand/20 border border-brand/30 font-body text-[10px] font-bold text-brand-soft uppercase tracking-wider">IA</span>
             </div>
             <p className="font-body text-[11px] text-primary-foreground/55 mt-1 leading-relaxed">
               Identifica padrões nos seus cancelamentos e faltas (horários, dias, clientes recorrentes) e sugere ações práticas para reduzir a perda de receita.
@@ -768,7 +768,7 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
             <div className="flex gap-2 mt-2.5 flex-wrap">
               <button
                 onClick={() => setAnaliseOpen(true)}
-                className="px-3 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/30 text-purple-200 font-body text-[11px] font-semibold transition-all flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg bg-brand/20 hover:bg-brand/30 border border-brand/30 text-brand-soft font-body text-[11px] font-semibold transition-all flex items-center gap-1.5"
               >
                 <Sparkles className="w-3 h-3" /> Analisar com IA
               </button>
@@ -822,13 +822,13 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
                     tabs[last]?.focus();
                   }
                 }}
-                className={`relative px-4 py-2 rounded-full font-body text-[12px] font-semibold whitespace-nowrap border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                className={`relative px-4 py-2 rounded-full font-body text-[12px] font-semibold whitespace-nowrap border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                   active
-                    ? "bg-gradient-to-br from-gold/30 to-gold/10 text-gold border-gold/50 shadow-[0_0_18px_-4px_hsl(40_40%_55%/0.5)]"
-                    : "bg-primary-foreground/[0.04] text-primary-foreground/55 border-primary-foreground/[0.1] hover:border-gold/25 hover:text-primary-foreground hover:bg-primary-foreground/[0.06]"
+                    ? "bg-gradient-to-br from-brand/30 to-brand/10 text-brand-soft border-brand/50 shadow-[0_0_18px_-4px_hsl(var(--brand)/0.5)]"
+                    : "bg-primary-foreground/[0.04] text-primary-foreground/55 border-primary-foreground/[0.1] hover:border-brand/25 hover:text-primary-foreground hover:bg-primary-foreground/[0.06]"
                 }`}
               >
-                {active && <span className="absolute inset-0 rounded-full bg-gold/5 blur-sm -z-10" />}
+                {active && <span className="absolute inset-0 rounded-full bg-brand/5 blur-sm -z-10" />}
                 {f.label}
               </button>
             );
@@ -839,16 +839,16 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
       {period === "personalizado" && (
         <div className="flex gap-2 animate-fade-in">
           <input type="date" value={customStart} onChange={e => setCustomStart(e.target.value)}
-            className="flex-1 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[12px] focus:outline-none focus:ring-2 focus:ring-gold/20" />
+            className="flex-1 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[12px] focus:outline-none focus:ring-2 focus:ring-brand/20" />
           <input type="date" value={customEnd} onChange={e => setCustomEnd(e.target.value)}
-            className="flex-1 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[12px] focus:outline-none focus:ring-2 focus:ring-gold/20" />
+            className="flex-1 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[12px] focus:outline-none focus:ring-2 focus:ring-brand/20" />
         </div>
       )}
 
       {/* Faixa de datas do período ativo */}
       {(period !== "personalizado" || (customStart && customEnd)) && (
         <div className="flex items-center justify-center animate-fade-in" aria-live="polite">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-gold/[0.08] via-gold/[0.04] to-gold/[0.08] border border-gold/20">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-brand/[0.08] via-brand/[0.04] to-brand/[0.08] border border-brand/20">
             <Calendar className="w-3.5 h-3.5 text-gold/70" />
             <span className="font-body text-[11px] font-medium text-primary-foreground/100 tabular-nums tracking-wide">
               {formatDateShort(periodRange.start)}
@@ -861,8 +861,8 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
 
       {/* Metrics */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-gold/[0.06] via-primary-foreground/[0.02] to-transparent border border-gold/15">
-          <div className="pointer-events-none absolute -top-10 -right-10 w-24 h-24 rounded-full bg-gold/10 blur-2xl" />
+        <div className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-brand/[0.06] via-primary-foreground/[0.02] to-transparent border border-brand/15">
+          <div className="pointer-events-none absolute -top-10 -right-10 w-24 h-24 rounded-full bg-brand/10 blur-2xl" />
           <p className="relative font-body text-[11px] font-medium text-primary-foreground/95 uppercase tracking-[0.2em]">Receita Bruta</p>
           <p className="relative font-heading text-2xl font-bold text-gold mt-1.5 tabular-nums">{formatCurrency(totalReceita)}</p>
         </div>
@@ -874,7 +874,7 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
         <div className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-rose/[0.07] via-primary-foreground/[0.02] to-transparent border border-rose/15">
           <div className="pointer-events-none absolute -top-10 -right-10 w-24 h-24 rounded-full bg-rose/10 blur-2xl" />
           <p className="relative font-body text-[11px] font-medium text-primary-foreground/95 uppercase tracking-[0.2em]">Pendente</p>
-          <p className="relative font-heading text-2xl font-bold text-rose mt-1.5 tabular-nums">{formatCurrency(totalPendente)}</p>
+          <p className="relative font-heading text-2xl font-bold text-brand-soft mt-1.5 tabular-nums">{formatCurrency(totalPendente)}</p>
         </div>
         <div className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-primary-foreground/[0.06] via-primary-foreground/[0.02] to-transparent border border-primary-foreground/15">
           <div className="pointer-events-none absolute -top-10 -right-10 w-24 h-24 rounded-full bg-primary-foreground/[0.08] blur-2xl" />
@@ -887,11 +887,11 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
           <p className="relative font-body text-[11px] font-medium text-primary-foreground/95 uppercase tracking-[0.2em] flex items-center gap-1"><ArrowDown className="w-3 h-3" /> Despesas Estúdio</p>
           <p className="relative font-heading text-xl font-bold text-red-400 mt-1.5 tabular-nums leading-tight">- {formatCurrency(totalDespesas)}</p>
         </div>
-        <div className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-purple-500/[0.07] via-primary-foreground/[0.02] to-transparent border border-purple-500/15">
-          <div className="pointer-events-none absolute -top-10 -right-10 w-24 h-24 rounded-full bg-purple-500/10 blur-2xl" />
-          <p className="relative font-body text-[11px] font-medium text-primary-foreground/95 uppercase tracking-[0.2em] flex items-center gap-1"><ArrowDown className="w-3 h-3 text-purple-400" /> Sua Comissão</p>
-          <p className="relative font-heading text-xl font-bold text-purple-400 mt-1.5 tabular-nums leading-tight">- {formatCurrency(comissaoValor)}</p>
-          <p className="relative font-body text-[10px] text-purple-400/70 mt-1">Taxa: {comissaoPct}%</p>
+        <div className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-brand/[0.07] via-primary-foreground/[0.02] to-transparent border border-brand/15">
+          <div className="pointer-events-none absolute -top-10 -right-10 w-24 h-24 rounded-full bg-brand/10 blur-2xl" />
+          <p className="relative font-body text-[11px] font-medium text-primary-foreground/95 uppercase tracking-[0.2em] flex items-center gap-1"><ArrowDown className="w-3 h-3 text-brand-soft" /> Sua Comissão</p>
+          <p className="relative font-heading text-xl font-bold text-brand-soft mt-1.5 tabular-nums leading-tight">- {formatCurrency(comissaoValor)}</p>
+          <p className="relative font-body text-[11px] text-brand-soft/70 mt-1">Taxa: {comissaoPct}%</p>
         </div>
         
         <div className={`col-span-2 relative overflow-hidden p-5 rounded-2xl border ${lucroLiquido >= 0 ? "bg-gradient-to-br from-green-500/[0.1] via-green-500/[0.03] to-transparent border-green-500/25" : "bg-gradient-to-br from-red-500/[0.1] via-red-500/[0.03] to-transparent border-red-500/25"}`}>
@@ -904,29 +904,29 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
       </div>
 
       {/* Comissão */}
-      <div className="relative overflow-hidden p-5 rounded-2xl border border-purple-500/25 bg-gradient-to-br from-purple-500/[0.1] via-purple-500/[0.03] to-transparent">
-        <div className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-purple-500/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-12 w-40 h-40 rounded-full bg-purple-500/10 blur-3xl" />
+      <div className="relative overflow-hidden p-5 rounded-2xl border border-brand/25 bg-gradient-to-br from-brand/[0.1] via-brand/[0.03] to-transparent">
+        <div className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-brand/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 -left-12 w-40 h-40 rounded-full bg-brand/10 blur-3xl" />
         <div className="relative flex items-center justify-between mb-2">
-          <span className="font-body text-[12px] font-medium text-purple-300 uppercase tracking-[0.2em] flex items-center gap-1.5">
+          <span className="font-body text-[12px] font-medium text-brand-soft uppercase tracking-[0.2em] flex items-center gap-1.5">
             <Percent className="w-3.5 h-3.5" /> Minha Comissão ({comissaoPct}%)
           </span>
           <button
             onClick={() => { setShowComissaoConfig(!showComissaoConfig); setTempComissao(comissaoPct.toString()); }}
-            className="p-1.5 rounded-lg hover:bg-purple-500/15 text-purple-300/60 hover:text-purple-300 transition-all"
+            className="p-1.5 rounded-lg hover:bg-brand/15 text-brand-soft/60 hover:text-brand-soft transition-all"
           >
             <Settings className="w-3.5 h-3.5" />
           </button>
         </div>
-        <p className="relative font-heading text-3xl font-bold text-purple-300 tabular-nums">{formatCurrency(comissaoValor)}</p>
-        <p className="relative font-body text-[11px] text-purple-300/60 mt-1.5">
+        <p className="relative font-heading text-3xl font-bold text-brand-soft tabular-nums">{formatCurrency(comissaoValor)}</p>
+        <p className="relative font-body text-[11px] text-brand-soft/60 mt-1.5">
           {comissaoPct}% sobre {formatCurrency(baseComissao)} base
           {totalGorjetas > 0 && ` + ${formatCurrency(totalGorjetas)} (Gorjetas)`}
         </p>
 
         {showComissaoConfig && (
-          <div className="mt-3 pt-3 border-t border-purple-500/10 space-y-2 animate-fade-in">
-            <label className="font-body text-[11px] text-purple-400/60">Percentual de comissão (%)</label>
+          <div className="mt-3 pt-3 border-t border-brand/10 space-y-2 animate-fade-in">
+            <label className="font-body text-[11px] text-brand-soft/60">Percentual de comissão (%)</label>
             <div className="flex gap-2">
               <input
                 type="number"
@@ -935,7 +935,7 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
                 step="1"
                 value={tempComissao}
                 onChange={(e) => setTempComissao(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-purple-500/20 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+                className="flex-1 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-brand/20 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
               <button
                 onClick={() => {
@@ -946,7 +946,7 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
                   setComissaoHistory(updatedHistory);
                   setShowComissaoConfig(false);
                 }}
-                className="px-4 py-2 rounded-xl bg-purple-500/10 text-purple-400 font-body text-[12px] font-medium hover:bg-purple-500/20 transition-all"
+                className="px-4 py-2 rounded-xl bg-brand/10 text-brand-soft font-body text-[12px] font-medium hover:bg-brand/20 transition-all"
               >
                 Salvar
               </button>
@@ -956,10 +956,10 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
                 <button
                   key={p}
                   onClick={() => setTempComissao(p.toString())}
-                  className={`px-2.5 py-1 rounded-full font-body text-[10px] border transition-all ${
+                  className={`px-2.5 py-1 rounded-full font-body text-[11px] border transition-all ${
                     Number(tempComissao) === p
-                      ? "bg-purple-500/20 text-purple-400 border-purple-500/30"
-                      : "bg-primary-foreground/[0.03] text-primary-foreground/95 border-primary-foreground/[0.06] hover:border-purple-500/20"
+                      ? "bg-brand/20 text-brand-soft border-brand/30"
+                      : "bg-primary-foreground/[0.03] text-primary-foreground/95 border-primary-foreground/[0.06] hover:border-brand/20"
                   }`}
                 >
                   {p}%
@@ -971,8 +971,8 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
       </div>
 
       {/* Area Chart - Receita por dia */}
-      <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-gold/[0.04] via-primary-foreground/[0.02] to-transparent border border-gold/15">
-        <div className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-gold/8 blur-3xl" />
+      <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-brand/[0.04] via-primary-foreground/[0.02] to-transparent border border-brand/15">
+        <div className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-brand/8 blur-3xl" />
         <p className="relative font-body text-[12px] font-medium text-primary-foreground/65 uppercase tracking-[0.2em] mb-3">Receita por dia</p>
         {dailyData.length > 0 ? (
           <>
@@ -981,8 +981,8 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
                 <AreaChart data={dailyData}>
                   <defs>
                     <linearGradient id="gradReceita" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="hsl(40 40% 55%)" stopOpacity={0.3} />
-                      <stop offset="100%" stopColor="hsl(40 40% 55%)" stopOpacity={0} />
+                      <stop offset="0%" stopColor="hsl(var(--brand))" stopOpacity={0.3} />
+                      <stop offset="100%" stopColor="hsl(var(--brand))" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="gradRecebido" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="hsl(142 71% 45%)" stopOpacity={0.3} />
@@ -993,14 +993,14 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
                   <XAxis dataKey="diaLabel" tick={{ fill: "hsla(0 0% 100% / 0.3)", fontSize: 10 }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fill: "hsla(0 0% 100% / 0.3)", fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}`} width={40} />
                   <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsla(0 0% 100% / 0.03)' }} />
-                  <Area type="monotone" dataKey="receita" name="Receita" stroke="hsl(40 40% 55%)" fill="url(#gradReceita)" strokeWidth={2} />
+                  <Area type="monotone" dataKey="receita" name="Receita" stroke="hsl(var(--brand))" fill="url(#gradReceita)" strokeWidth={2} />
                   <Area type="monotone" dataKey="recebido" name="Recebido" stroke="hsl(142 71% 45%)" fill="url(#gradRecebido)" strokeWidth={2} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
             <div className="flex items-center justify-center gap-4 mt-2">
-              <span className="flex items-center gap-1.5 font-body text-[10px] text-primary-foreground/75"><span className="w-2.5 h-2.5 rounded-full bg-gold" /> Receita</span>
-              <span className="flex items-center gap-1.5 font-body text-[10px] text-primary-foreground/75"><span className="w-2.5 h-2.5 rounded-full bg-green-500" /> Recebido</span>
+              <span className="flex items-center gap-1.5 font-body text-[11px] text-primary-foreground/75"><span className="w-2.5 h-2.5 rounded-full bg-brand" /> Receita</span>
+              <span className="flex items-center gap-1.5 font-body text-[11px] text-primary-foreground/75"><span className="w-2.5 h-2.5 rounded-full bg-green-500" /> Recebido</span>
             </div>
           </>
         ) : (
@@ -1013,8 +1013,8 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
 
 
       {/* Pie Chart - Status pagamento */}
-      <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-purple-500/[0.05] via-primary-foreground/[0.02] to-transparent border border-purple-500/15">
-        <div className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-purple-500/10 blur-3xl" />
+      <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-brand/[0.05] via-primary-foreground/[0.02] to-transparent border border-brand/15">
+        <div className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-brand/10 blur-3xl" />
         <p className="relative font-body text-[12px] font-medium text-primary-foreground/65 uppercase tracking-[0.2em] mb-3">Status de pagamento</p>
         {paymentStatus.length > 0 ? (
           <>
@@ -1038,7 +1038,7 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
             </div>
             <div className="flex items-center justify-center gap-4">
               {paymentStatus.map(d => (
-                <span key={d.name} className="flex items-center gap-1.5 font-body text-[10px] text-primary-foreground/75">
+                <span key={d.name} className="flex items-center gap-1.5 font-body text-[11px] text-primary-foreground/75">
                   <span className="w-2.5 h-2.5 rounded-full" style={{ background: d.color }} /> {d.name} ({d.value})
                 </span>
               ))}

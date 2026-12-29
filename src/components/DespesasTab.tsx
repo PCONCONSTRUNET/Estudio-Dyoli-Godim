@@ -61,8 +61,8 @@ const CustomBarTooltip = ({ active, payload, label }: any) => {
           <span className="font-semibold text-green-400">{formatCurrency(data.pago)}</span>
         </p>
         <p className="font-body text-[12px] flex items-center justify-between gap-4">
-          <span className="text-primary-foreground/70 flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-yellow-400"/> Pendente:</span>
-          <span className="font-semibold text-yellow-400">{formatCurrency(data.pendente)}</span>
+          <span className="text-primary-foreground/70 flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-amber-400"/> Pendente:</span>
+          <span className="font-semibold text-amber-400">{formatCurrency(data.pendente)}</span>
         </p>
         <div className="h-px w-full bg-primary-foreground/[0.06] my-1" />
         <p className="font-body text-[12px] flex items-center justify-between gap-4">
@@ -90,7 +90,7 @@ const CustomPieTooltip = ({ active, payload }: any) => {
       <p className="font-heading text-[14px] font-bold" style={{ color: d.payload.fill }}>
         {formatCurrency(d.value)}
       </p>
-      <p className="font-body text-[10px] text-primary-foreground/70">{d.payload.pct}%</p>
+      <p className="font-body text-[11px] text-primary-foreground/70">{d.payload.pct}%</p>
     </div>
   );
 };
@@ -164,9 +164,9 @@ const DespesasTab = () => {
  icon: AlertTriangle,
  },
  hoje: {
- bg: "bg-yellow-500/10 border-yellow-500/30",
- text: "text-yellow-400",
- badge: "bg-yellow-500/15 text-yellow-400 border-yellow-500/20",
+ bg: "bg-amber-500/10 border-amber-500/30",
+ text: "text-amber-400",
+ badge: "bg-amber-500/15 text-amber-400 border-amber-500/20",
  label: "Vence hoje",
  icon: Clock,
  },
@@ -446,21 +446,21 @@ const DespesasTab = () => {
  return (
  <div className="space-y-5 animate-fade-in">
  {/* ── Editorial Hero ── */}
- <div className="relative overflow-hidden rounded-3xl border border-rose/20 bg-gradient-to-br from-rose/[0.08] via-gold/[0.04] to-transparent p-5">
+ <div className="relative overflow-hidden rounded-3xl border border-rose/20 bg-gradient-to-br from-rose/[0.08] via-brand/[0.04] to-transparent p-5">
  <div className="pointer-events-none absolute -top-24 -right-20 w-64 h-64 rounded-full bg-rose/15 blur-3xl animate-[hero-glow_6s_ease-in-out_infinite]" />
- <div className="pointer-events-none absolute -bottom-24 -left-16 w-56 h-56 rounded-full bg-gold/10 blur-3xl animate-[hero-glow-alt_7s_ease-in-out_infinite]" />
+ <div className="pointer-events-none absolute -bottom-24 -left-16 w-56 h-56 rounded-full bg-brand/10 blur-3xl animate-[hero-glow-alt_7s_ease-in-out_infinite]" />
 
  <div className="relative">
  <div className="flex items-start justify-between gap-3 mb-5">
  <div>
  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose/10 border border-rose/20 mb-2">
- <Sparkles className="w-2.5 h-2.5 text-rose animate-pulse" />
- <span className="font-body text-[9px] text-rose/80 uppercase tracking-[0.2em] font-medium">
+ <Sparkles className="w-2.5 h-2.5 text-brand-soft animate-pulse" />
+ <span className="font-body text-[10px] text-brand-soft/80 uppercase tracking-[0.2em] font-medium">
  Controle financeiro
  </span>
  </div>
  <h2 className="font-heading text-xl font-semibold text-primary-foreground tracking-tight flex items-center gap-2">
- <Receipt className="w-5 h-5 text-rose" />
+ <Receipt className="w-5 h-5 text-brand-soft" />
  Despesas
  </h2>
  <p className="font-body text-[12px] text-primary-foreground/75 mt-0.5">
@@ -475,9 +475,9 @@ const DespesasTab = () => {
  <Sheet>
  <SheetTrigger asChild>
  <button className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.08] transition-all hover:bg-primary-foreground/[0.1] hover:border-primary-foreground/[0.15]">
- <Bell className={`h-4 w-4 ${activeNotifications.length > 0 ? "text-yellow-400 animate-[wiggle_2s_ease-in-out_infinite]" : "text-primary-foreground/75"}`} />
+ <Bell className={`h-4 w-4 ${activeNotifications.length > 0 ? "text-amber-400 animate-[wiggle_2s_ease-in-out_infinite]" : "text-primary-foreground/75"}`} />
  {activeNotifications.length > 0 && (
- <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white animate-pulse shadow-[0_0_8px_hsl(0_70%_55%/0.6)]">
+ <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white animate-pulse shadow-[0_0_8px_hsl(0_70%_55%/0.6)]">
  {activeNotifications.length}
  </span>
  )}
@@ -489,7 +489,7 @@ const DespesasTab = () => {
  <Bell className="w-4 h-4 text-gold" />
  Notificações
  {activeNotifications.length > 0 && (
- <span className="ml-auto px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 text-[10px] font-body font-medium border border-red-500/20">
+ <span className="ml-auto px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 text-[11px] font-body font-medium border border-red-500/20">
  {activeNotifications.length}
  </span>
  )}
@@ -500,7 +500,7 @@ const DespesasTab = () => {
  <div className="px-4 pt-3 flex justify-end">
  <button
  onClick={clearAllNotifications}
- className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-body text-[10px] font-medium text-primary-foreground/95 transition-all hover:bg-primary-foreground/[0.06] hover:text-primary-foreground/85"
+ className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-body text-[11px] font-medium text-primary-foreground/95 transition-all hover:bg-primary-foreground/[0.06] hover:text-primary-foreground/85"
  >
  <X className="h-3 w-3" /> Limpar tudo
  </button>
@@ -525,11 +525,11 @@ const DespesasTab = () => {
  titleColor: "text-red-400",
  },
  hoje: {
- bg: "bg-yellow-500/10 border-yellow-500/25",
+ bg: "bg-amber-500/10 border-amber-500/25",
  icon: Clock,
- iconColor: "text-yellow-400",
+ iconColor: "text-amber-400",
  title: "Vence hoje!",
- titleColor: "text-yellow-400",
+ titleColor: "text-amber-400",
  },
  proximo: {
  bg: "bg-blue-500/10 border-blue-500/25",
@@ -557,17 +557,17 @@ const DespesasTab = () => {
  <span className="font-heading text-[13px] font-bold text-primary-foreground">
  {formatCurrency(Number(n.despesa.valor))}
  </span>
- <span className="font-body text-[10px] text-primary-foreground/95">
+ <span className="font-body text-[11px] text-primary-foreground/95">
  {n.despesa.categoria}
  </span>
  </div>
- <p className="font-body text-[10px] text-primary-foreground/85 mt-1">
+ <p className="font-body text-[11px] text-primary-foreground/85 mt-1">
  Vencimento: {formatDate(n.despesa.data_vencimento)}
  </p>
  <div className="flex items-center gap-1.5 mt-2">
  <button
  onClick={() => dismissNotification(n.despesa.id)}
- className="flex items-center gap-1 rounded-lg px-2 py-1 bg-primary-foreground/[0.06] text-primary-foreground/75 text-[10px] font-body font-medium border border-primary-foreground/[0.08] hover:bg-primary-foreground/[0.1] hover:text-primary-foreground/95 transition-all"
+ className="flex items-center gap-1 rounded-lg px-2 py-1 bg-primary-foreground/[0.06] text-primary-foreground/75 text-[11px] font-body font-medium border border-primary-foreground/[0.08] hover:bg-primary-foreground/[0.1] hover:text-primary-foreground/95 transition-all"
  >
  <Eye className="h-3 w-3" /> Lida
  </button>
@@ -596,7 +596,7 @@ const DespesasTab = () => {
                                 <p className="relative font-body text-[15px] sm:text-[17px] font-bold text-red-400 tabular-nums leading-tight truncate tracking-tight">
                                     {formatCurrency(totalAtrasado)}
                                 </p>
-                                <p className="relative font-body text-[10px] font-medium text-primary-foreground/85 uppercase tracking-wider mt-1">
+                                <p className="relative font-body text-[11px] font-medium text-primary-foreground/85 uppercase tracking-wider mt-1">
                                     {countAtrasadas} atrasada{countAtrasadas !== 1 ? "s" : ""}
                                 </p>
                             </div>
@@ -606,7 +606,7 @@ const DespesasTab = () => {
                                 <p className="relative font-body text-[15px] sm:text-[17px] font-bold text-orange-400 tabular-nums leading-tight truncate tracking-tight">
                                     {formatCurrency(totalPendente)}
                                 </p>
-                                <p className="relative font-body text-[10px] font-medium text-primary-foreground/85 uppercase tracking-wider mt-1">
+                                <p className="relative font-body text-[11px] font-medium text-primary-foreground/85 uppercase tracking-wider mt-1">
                                     Pendente
                                 </p>
                             </div>
@@ -616,7 +616,7 @@ const DespesasTab = () => {
                                 <p className="relative font-body text-[15px] sm:text-[17px] font-bold text-green-400 tabular-nums leading-tight truncate tracking-tight">
                                     {formatCurrency(totalPago)}
                                 </p>
-                                <p className="relative font-body text-[10px] font-medium text-primary-foreground/85 uppercase tracking-wider mt-1">
+                                <p className="relative font-body text-[11px] font-medium text-primary-foreground/85 uppercase tracking-wider mt-1">
                                     Pago
                                 </p>
                             </div>
@@ -627,12 +627,12 @@ const DespesasTab = () => {
 
  {/* Alert banner */}
  {activeNotifications.filter(n => n.tipo === "atrasado" || n.tipo === "hoje").length > 0 && (
- <div className="flex items-center gap-2.5 rounded-2xl border border-yellow-500/30 bg-gradient-to-r from-yellow-500/10 via-orange-500/5 to-transparent px-4 py-3">
- <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-yellow-500/15 shrink-0">
- <AlertTriangle className="h-4 w-4 text-yellow-400" />
+ <div className="flex items-center gap-2.5 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-orange-500/5 to-transparent px-4 py-3">
+ <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/15 shrink-0">
+ <AlertTriangle className="h-4 w-4 text-amber-400" />
  </div>
- <p className="font-body text-[12px] text-yellow-300 flex-1">
- Você tem <strong className="text-yellow-200">{activeNotifications.filter(n => n.tipo === "atrasado" || n.tipo === "hoje").length}</strong> despesa(s) que precisa(m) de atenção
+ <p className="font-body text-[12px] text-amber-300 flex-1">
+ Você tem <strong className="text-amber-200">{activeNotifications.filter(n => n.tipo === "atrasado" || n.tipo === "hoje").length}</strong> despesa(s) que precisa(m) de atenção
  </p>
  </div>
  )}
@@ -645,7 +645,7 @@ const DespesasTab = () => {
        value={searchTerm}
        onChange={(e) => setSearchTerm(e.target.value)}
        placeholder="Buscar despesa..."
-       className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white/[0.05] border border-white/10 text-white font-body text-[13px] placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-gold/20"
+       className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white/[0.05] border border-white/10 text-white font-body text-[13px] placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-brand/20"
      />
      {searchTerm && (
        <button onClick={() => setSearchTerm("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white/80">
@@ -674,8 +674,8 @@ const DespesasTab = () => {
          onClick={() => setShowCharts(!showCharts)}
          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[12px] font-semibold transition-all ${
            showCharts 
-             ? "bg-gold text-charcoal border-gold shadow-sm"
-             : "border-gold/30 bg-gold/10 text-gold hover:bg-gold/20"
+             ? "bg-brand text-white border-brand shadow-sm"
+             : "border-brand/30 bg-brand/10 text-brand-soft hover:bg-brand/20"
          }`}
        >
          {showCharts ? <List className="w-3.5 h-3.5" /> : <BarChart3 className="w-3.5 h-3.5" />}
@@ -709,7 +709,7 @@ const DespesasTab = () => {
      {/* Header do Dashboard interno */}
      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.06]">
        <div className="flex items-center gap-3">
-         <div className="p-2.5 rounded-xl bg-gold/10">
+         <div className="p-2.5 rounded-xl bg-brand/10">
            <PieChartIcon className="w-5 h-5 text-gold" />
          </div>
          <div>
@@ -727,7 +727,7 @@ const DespesasTab = () => {
              onClick={() => setChartView(v)}
              className={`px-4 py-2 font-body text-[12px] font-medium transition-all rounded-lg ${
                chartView === v
-                 ? "bg-gold text-charcoal shadow-sm"
+                 ? "bg-brand text-white shadow-sm"
                  : "text-primary-foreground/70 hover:text-primary-foreground"
              }`}
            >
@@ -748,15 +748,15 @@ const DespesasTab = () => {
        {/* Indicadores KPI no topo do Dashboard */}
        <div className="grid grid-cols-3 gap-3 mb-8">
          <div className="bg-primary-foreground/[0.03] border border-primary-foreground/[0.06] rounded-xl p-3 flex flex-col justify-center text-center">
-           <p className="text-[10px] text-primary-foreground/60 uppercase font-semibold mb-1">Pendente</p>
-           <p className="text-[14px] md:text-[16px] font-heading font-bold text-yellow-400">{formatCurrency(totalPendente)}</p>
+           <p className="text-[11px] text-primary-foreground/60 uppercase font-semibold mb-1">Pendente</p>
+           <p className="text-[14px] md:text-[16px] font-heading font-bold text-amber-400">{formatCurrency(totalPendente)}</p>
          </div>
          <div className="bg-primary-foreground/[0.03] border border-primary-foreground/[0.06] rounded-xl p-3 flex flex-col justify-center text-center">
-           <p className="text-[10px] text-primary-foreground/60 uppercase font-semibold mb-1">Atrasado</p>
+           <p className="text-[11px] text-primary-foreground/60 uppercase font-semibold mb-1">Atrasado</p>
            <p className="text-[14px] md:text-[16px] font-heading font-bold text-red-400">{formatCurrency(totalAtrasado)}</p>
          </div>
          <div className="bg-primary-foreground/[0.03] border border-primary-foreground/[0.06] rounded-xl p-3 flex flex-col justify-center text-center">
-           <p className="text-[10px] text-primary-foreground/60 uppercase font-semibold mb-1">Pago</p>
+           <p className="text-[11px] text-primary-foreground/60 uppercase font-semibold mb-1">Pago</p>
            <p className="text-[14px] md:text-[16px] font-heading font-bold text-green-400">{formatCurrency(totalPago)}</p>
          </div>
        </div>
@@ -790,7 +790,7 @@ const DespesasTab = () => {
                    <div key={d.id} className="p-3 rounded-xl bg-charcoal border border-primary-foreground/[0.04]">
                      <p className="text-[12px] text-primary-foreground/90 font-medium truncate">{d.descricao}</p>
                      <div className="flex justify-between items-center mt-1.5">
-                       <p className="text-[10px] text-primary-foreground/50">{formatDateBr(d.data_vencimento)}</p>
+                       <p className="text-[11px] text-primary-foreground/50">{formatDateBr(d.data_vencimento)}</p>
                        <p className="text-[12px] text-green-400 font-bold">{formatCurrency(Number(d.valor))}</p>
                      </div>
                    </div>
@@ -827,7 +827,7 @@ const DespesasTab = () => {
                      <p className="font-body text-[12px] text-primary-foreground/80 flex-1 truncate">{cat.name}</p>
                      <div className="text-right">
                        <p className="font-body text-[13px] font-bold text-primary-foreground/95">{formatCurrency(cat.value)}</p>
-                       <p className="font-body text-[10px] text-primary-foreground/50">{cat.pct}% do total</p>
+                       <p className="font-body text-[11px] text-primary-foreground/50">{cat.pct}% do total</p>
                      </div>
                    </div>
                  ))}
@@ -907,7 +907,7 @@ const DespesasTab = () => {
  Vence {formatDate(d.data_vencimento)} {isAtrasado && !d.pago ? "(Atrasada)" : ""}
  </p>
  )}
- <span className="font-body text-[10px] text-primary-foreground/70 bg-primary-foreground/[0.08] px-1.5 py-0.5 rounded-md hidden sm:inline-block">
+ <span className="font-body text-[11px] text-primary-foreground/70 bg-primary-foreground/[0.08] px-1.5 py-0.5 rounded-md hidden sm:inline-block">
  {d.categoria}
  </span>
  </div>
@@ -924,7 +924,7 @@ const DespesasTab = () => {
  className={`px-3 py-1.5 rounded-lg font-bold text-[11px] transition-all flex items-center gap-1.5 ${
  d.pago
  ? "bg-green-500/15 text-green-400 border border-green-500/30"
- : "bg-gold text-charcoal hover:bg-gold/90"
+ : "bg-brand text-white hover:bg-brand/90"
  }`}
  >
  {d.pago ? (
@@ -967,7 +967,7 @@ const DespesasTab = () => {
  <p className="font-heading text-[15px] font-bold text-primary-foreground truncate">
  {baseNome}
  </p>
- <span className="font-body text-[10px] bg-gold/15 text-gold px-1.5 py-0.5 rounded-md font-semibold shrink-0">
+ <span className="font-body text-[11px] bg-brand/15 text-brand-soft px-1.5 py-0.5 rounded-md font-semibold shrink-0">
  Fixa ({grupo.length}x)
  </span>
  </div>
@@ -1015,7 +1015,7 @@ const DespesasTab = () => {
  value={descricao}
  onChange={(e) => setDescricao(e.target.value)}
  placeholder="Ex: Aluguel do estúdio"
- className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] py-2.5 px-3 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-gold/20"
+ className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] py-2.5 px-3 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-brand/20"
  />
  </div>
  <div className="grid grid-cols-2 gap-3">
@@ -1026,7 +1026,7 @@ const DespesasTab = () => {
  value={valor}
  onChange={(e) => setValor(e.target.value)}
  placeholder="0,00"
- className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] py-2.5 px-3 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-gold/20"
+ className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] py-2.5 px-3 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-brand/20"
  />
  </div>
  <div>
@@ -1035,7 +1035,7 @@ const DespesasTab = () => {
  type="date"
  value={dataVencimento}
  onChange={(e) => setDataVencimento(e.target.value)}
- className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] py-2.5 px-3 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-gold/20"
+ className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] py-2.5 px-3 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/20"
  />
  </div>
  </div>
@@ -1047,7 +1047,7 @@ const DespesasTab = () => {
  value={categoria}
  onChange={(e) => setCategoria(e.target.value)}
  placeholder="Selecione ou digite"
- className="w-full rounded-xl bg-charcoal border border-primary-foreground/[0.06] py-2.5 px-3 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-gold/20"
+ className="w-full rounded-xl bg-charcoal border border-primary-foreground/[0.06] py-2.5 px-3 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/20"
  />
  <datalist id="categorias-list">
  {CATEGORIAS.map((c) => (
@@ -1070,20 +1070,20 @@ const DespesasTab = () => {
  >
  <span className="text-base">🏛</span>
  Estúdio
- <span className="font-normal text-[9px] opacity-70">Entra no DRE</span>
+ <span className="font-normal text-[10px] opacity-70">Entra no DRE</span>
  </button>
  <button
  type="button"
  onClick={() => setTipo("pessoal")}
  className={`rounded-xl border px-3 py-3 font-body text-[12px] font-semibold transition-all flex flex-col items-center gap-1 ${
  tipo === "pessoal"
- ? "bg-purple-500/15 text-purple-300 border-purple-500/40 shadow-[0_0_0_1px_rgb(168_85_247_/_0.2)]"
+ ? "bg-brand/15 text-brand-soft border-brand/40 shadow-[0_0_0_1px_rgb(168_85_247_/_0.2)]"
  : "bg-primary-foreground/[0.04] text-primary-foreground/85 border-primary-foreground/[0.06] hover:text-primary-foreground/80"
  }`}
  >
  <span className="text-base">👤</span>
  Pessoal
- <span className="font-normal text-[9px] opacity-70">Conta da dona</span>
+ <span className="font-normal text-[10px] opacity-70">Conta da dona</span>
  </button>
  </div>
  </div>
@@ -1091,7 +1091,7 @@ const DespesasTab = () => {
 
 
  {/* Despesa fixa (mensal recorrente) */}
- <div className={`rounded-xl border p-3 transition-all ${fixa ? "border-gold/40 bg-gold/[0.06]" : "border-primary-foreground/[0.06] bg-primary-foreground/[0.03]"}`}>
+ <div className={`rounded-xl border p-3 transition-all ${fixa ? "border-brand/40 bg-brand/[0.06]" : "border-primary-foreground/[0.06] bg-primary-foreground/[0.03]"}`}>
  <button
  type="button"
  onClick={() => setFixa((v) => !v)}
@@ -1101,10 +1101,10 @@ const DespesasTab = () => {
  <Repeat className={`h-4 w-4 ${fixa ? "text-gold" : "text-primary-foreground/75"}`} />
  <div>
  <p className={`font-body text-[12px] font-semibold ${fixa ? "text-primary-foreground" : "text-primary-foreground/100"}`}>Despesa fixa (mensal)</p>
- <p className="font-body text-[10px] text-primary-foreground/75">Cria automaticamente uma cópia por mês</p>
+ <p className="font-body text-[11px] text-primary-foreground/75">Cria automaticamente uma cópia por mês</p>
  </div>
  </div>
- <span className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${fixa ? "bg-gold" : "bg-primary-foreground/15"}`}>
+ <span className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${fixa ? "bg-brand" : "bg-primary-foreground/15"}`}>
  <span className={`inline-block h-4 w-4 rounded-full bg-charcoal shadow transition-transform ${fixa ? "translate-x-4" : "translate-x-0.5"}`} />
  </span>
  </button>
@@ -1117,7 +1117,7 @@ const DespesasTab = () => {
  max={60}
  value={meses}
  onChange={(e) => setMeses(e.target.value)}
- className="w-20 rounded-lg bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] py-1.5 px-2 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-gold/20"
+ className="w-20 rounded-lg bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] py-1.5 px-2 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/20"
  />
  <span className="font-body text-[11px] text-primary-foreground/95">meses</span>
  </div>
@@ -1129,13 +1129,13 @@ const DespesasTab = () => {
  value={observacao}
  onChange={(e) => setObservacao(e.target.value)}
  placeholder="Opcional..."
- className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] py-2.5 px-3 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-gold/20"
+ className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] py-2.5 px-3 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-brand/20"
  />
  </div>
  <button
  onClick={handleAdd}
  disabled={saving}
- className="w-full rounded-xl bg-gold py-3 font-body text-[13px] font-semibold text-charcoal transition-all hover:bg-gold/90 disabled:opacity-50"
+ className="w-full rounded-xl bg-brand py-3 font-body text-[13px] font-semibold text-white transition-all hover:bg-brand/90 disabled:opacity-50"
  >
  {saving ? "Salvando..." : "Adicionar Despesa"}
  </button>
@@ -1155,7 +1155,7 @@ const DespesasTab = () => {
  <p className="font-body text-[11px] font-semibold text-red-400 uppercase tracking-wider mb-0.5 flex items-center gap-1.5">
  <TrendingDown className="w-3.5 h-3.5" /> Atrasado
  </p>
- <p className="font-body text-[10px] text-primary-foreground/60">{countAtrasadas} conta(s)</p>
+ <p className="font-body text-[11px] text-primary-foreground/60">{countAtrasadas} conta(s)</p>
  </div>
  <p className="font-heading text-[15px] font-bold text-red-400">{formatCurrency(totalAtrasado)}</p>
  </div>
@@ -1164,7 +1164,7 @@ const DespesasTab = () => {
  <p className="font-body text-[11px] font-semibold text-orange-400 uppercase tracking-wider mb-0.5 flex items-center gap-1.5">
  <Wallet className="w-3.5 h-3.5" /> Pendente
  </p>
- <p className="font-body text-[10px] text-primary-foreground/60">{countPendentes} conta(s)</p>
+ <p className="font-body text-[11px] text-primary-foreground/60">{countPendentes} conta(s)</p>
  </div>
  <p className="font-heading text-[15px] font-bold text-orange-400">{formatCurrency(totalPendente)}</p>
  </div>
@@ -1173,7 +1173,7 @@ const DespesasTab = () => {
  <p className="font-body text-[11px] font-semibold text-green-400 uppercase tracking-wider mb-0.5 flex items-center gap-1.5">
  <TrendingUp className="w-3.5 h-3.5" /> Pago
  </p>
- <p className="font-body text-[10px] text-primary-foreground/60">{countPagas} conta(s)</p>
+ <p className="font-body text-[11px] text-primary-foreground/60">{countPagas} conta(s)</p>
  </div>
  <p className="font-heading text-[15px] font-bold text-green-400">{formatCurrency(totalPago)}</p>
  </div>

@@ -137,28 +137,28 @@ const AdminDashboard = ({
   return (
     <div className="space-y-5 animate-fade-in">
       {/* ── Greeting + Today Summary — Editorial Hero ── */}
-      <div className="relative overflow-hidden rounded-3xl border border-gold/20 bg-gradient-to-br from-gold/[0.08] via-purple-500/[0.04] to-transparent p-5">
+      <div className="relative overflow-hidden rounded-3xl border border-brand/20 bg-gradient-to-br from-brand/[0.08] via-brand/[0.04] to-transparent p-5">
         {/* Animated ambient glows */}
-        <div className="pointer-events-none absolute -top-24 -right-20 w-64 h-64 rounded-full bg-gold/15 blur-3xl animate-[hero-glow_6s_ease-in-out_infinite]" />
-        <div className="pointer-events-none absolute -bottom-24 -left-16 w-56 h-56 rounded-full bg-purple-500/15 blur-3xl animate-[hero-glow-alt_7s_ease-in-out_infinite]" />
+        <div className="pointer-events-none absolute -top-24 -right-20 w-64 h-64 rounded-full bg-brand/15 blur-3xl animate-[hero-glow_6s_ease-in-out_infinite]" />
+        <div className="pointer-events-none absolute -bottom-24 -left-16 w-56 h-56 rounded-full bg-brand/15 blur-3xl animate-[hero-glow-alt_7s_ease-in-out_infinite]" />
         {/* Floating particles */}
-        <div className="pointer-events-none absolute top-6 right-12 w-1 h-1 rounded-full bg-gold/60 animate-[float-particle_4s_ease-in-out_infinite]" />
-        <div className="pointer-events-none absolute top-16 right-24 w-0.5 h-0.5 rounded-full bg-purple-300/60 animate-[float-particle-delayed_5s_ease-in-out_infinite]" />
-        <div className="pointer-events-none absolute bottom-10 right-8 w-1 h-1 rounded-full bg-gold/40 animate-[float-particle-slow_6s_ease-in-out_infinite]" />
+        <div className="pointer-events-none absolute top-6 right-12 w-1 h-1 rounded-full bg-brand/60 animate-[float-particle_4s_ease-in-out_infinite]" />
+        <div className="pointer-events-none absolute top-16 right-24 w-0.5 h-0.5 rounded-full bg-brand/60 animate-[float-particle-delayed_5s_ease-in-out_infinite]" />
+        <div className="pointer-events-none absolute bottom-10 right-8 w-1 h-1 rounded-full bg-brand/40 animate-[float-particle-slow_6s_ease-in-out_infinite]" />
 
         <div className="relative">
           <div className="flex items-center justify-between mb-5">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-gold/10 border border-gold/20 mb-2">
+              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-brand/10 border border-brand/20 mb-2">
                 <Sparkles className="w-2.5 h-2.5 text-gold animate-pulse" />
-                <span className="font-body text-[9px] text-gold/80 uppercase tracking-[0.2em] font-medium">
+                <span className="font-body text-[10px] text-gold/80 uppercase tracking-[0.2em] font-medium">
                   {now.getHours() < 12 ? "Manhã" : now.getHours() < 18 ? "Tarde" : "Noite"}
                 </span>
               </div>
               <h2 className="font-heading text-xl font-semibold text-primary-foreground tracking-tight">
                 {now.getHours() < 12 ? "Bom dia ☀️" : now.getHours() < 18 ? "Boa tarde 🌤️" : "Boa noite 🌙"}
               </h2>
-              <p className="font-body text-[12px] text-primary-foreground/75 mt-0.5 capitalize">
+              <p className="font-body text-[12px] text-primary-foreground/75 mt-0.5 first-letter:uppercase">
                 {now.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}
               </p>
             </div>
@@ -169,7 +169,7 @@ const AdminDashboard = ({
                   :{brasiliaTime.toLocaleTimeString("pt-BR", { second: "2-digit" }).slice(-2)}
                 </span>
               </p>
-              <p className="font-body text-[9px] text-primary-foreground/95 uppercase tracking-[0.2em] mt-0.5 flex items-center justify-end gap-1">
+              <p className="font-body text-[10px] text-primary-foreground/95 uppercase tracking-[0.2em] mt-0.5 flex items-center justify-end gap-1">
                 <span className="w-1 h-1 rounded-full bg-green-400 animate-pulse" /> Brasília
               </p>
             </div>
@@ -181,12 +181,12 @@ const AdminDashboard = ({
             return (
               <div className="mb-4">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="font-body text-[9px] text-primary-foreground/95 uppercase tracking-[0.2em]">Progresso do dia</span>
-                  <span className="font-heading text-[10px] font-bold text-gold tabular-nums">{dayPct}%</span>
+                  <span className="font-body text-[10px] text-primary-foreground/95 uppercase tracking-[0.2em]">Progresso do dia</span>
+                  <span className="font-heading text-[11px] font-bold text-gold tabular-nums">{dayPct}%</span>
                 </div>
                 <div className="relative h-1.5 rounded-full bg-primary-foreground/[0.06] overflow-hidden">
                   <div
-                    className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-gold via-gold/90 to-purple-400 transition-all duration-1000 shadow-[0_0_8px_hsl(40_60%_60%/0.5)]"
+                    className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-brand via-brand/90 to-brand transition-all duration-1000 shadow-[0_0_8px_hsl(40_60%_60%/0.5)]"
                     style={{ width: `${dayPct}%` }}
                   >
                     <div className="absolute inset-0 rounded-full bg-gradient-to-r from-transparent via-white/30 to-transparent" style={{ animation: "shimmer 2.5s ease-in-out infinite" }} />
@@ -197,38 +197,38 @@ const AdminDashboard = ({
           })()}
 
           <div className="grid grid-cols-4 gap-2">
-            <div className="group relative p-2.5 rounded-2xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] hover:border-gold/20 hover:bg-gold/[0.04] transition-all">
+            <div className="group relative p-2.5 rounded-2xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] hover:border-brand/20 hover:bg-brand/[0.04] transition-all">
               <CalendarCheck className="w-3 h-3 text-gold/60 mb-1 group-hover:scale-110 transition-transform" />
               <p className="font-heading text-lg font-bold text-gold tabular-nums leading-none">{totalHoje}</p>
-              <p className="font-body text-[9px] text-primary-foreground/75 uppercase tracking-wider mt-1">Hoje</p>
+              <p className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider mt-1">Hoje</p>
             </div>
             <div className="group relative p-2.5 rounded-2xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] hover:border-primary-foreground/15 transition-all">
               <Clock className="w-3 h-3 text-primary-foreground/75 mb-1 group-hover:scale-110 transition-transform" />
               <p className="font-heading text-lg font-bold text-primary-foreground tabular-nums leading-none">{confirmadosHoje}</p>
-              <p className="font-body text-[9px] text-primary-foreground/75 uppercase tracking-wider mt-1">Pendentes</p>
+              <p className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider mt-1">Pendentes</p>
             </div>
             <div className="group relative p-2.5 rounded-2xl bg-green-500/[0.04] border border-green-500/[0.08] hover:border-green-500/20 transition-all">
               <CheckCircle2 className="w-3 h-3 text-green-400/70 mb-1 group-hover:scale-110 transition-transform" />
               <p className="font-heading text-lg font-bold text-green-400 tabular-nums leading-none">{concluidosHoje}</p>
-              <p className="font-body text-[9px] text-primary-foreground/75 uppercase tracking-wider mt-1">Feitos</p>
+              <p className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider mt-1">Feitos</p>
             </div>
-            <div className="group relative p-2.5 rounded-2xl bg-gold/[0.05] border border-gold/[0.12] hover:border-gold/25 transition-all overflow-hidden">
-              <div className="absolute -top-2 -right-2 w-10 h-10 rounded-full bg-gold/10 blur-xl group-hover:bg-gold/20 transition-all" />
+            <div className="group relative p-2.5 rounded-2xl bg-brand/[0.05] border border-brand/[0.12] hover:border-brand/25 transition-all overflow-hidden">
+              <div className="absolute -top-2 -right-2 w-10 h-10 rounded-full bg-brand/10 blur-xl group-hover:bg-brand/20 transition-all" />
               <DollarSign className="relative w-3 h-3 text-gold/70 mb-1 group-hover:scale-110 transition-transform" />
-              <p className="relative font-heading text-sm font-bold text-gold tabular-nums leading-none truncate">{formatCurrency(recebidoHoje)}</p>
-              <p className="relative font-body text-[9px] text-primary-foreground/75 uppercase tracking-wider mt-1">Recebido</p>
+              <p className="relative font-heading text-sm font-bold text-gold tabular-nums leading-tight tracking-tight">{formatCurrency(recebidoHoje)}</p>
+              <p className="relative font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider mt-1">Recebido</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* ── Próximos Clientes (Cards) ── */}
-      <div className="relative overflow-hidden rounded-3xl border border-gold/15 bg-gradient-to-br from-gold/[0.05] via-primary-foreground/[0.02] to-transparent p-5 backdrop-blur-md">
-        <div className="pointer-events-none absolute -top-24 -right-20 w-56 h-56 rounded-full bg-gold/10 blur-[60px]" />
+      <div className="relative overflow-hidden rounded-3xl border border-brand/15 bg-gradient-to-br from-brand/[0.05] via-primary-foreground/[0.02] to-transparent p-5 backdrop-blur-md">
+        <div className="pointer-events-none absolute -top-24 -right-20 w-56 h-56 rounded-full bg-brand/10 blur-[60px]" />
         
         <div className="relative flex items-center justify-between mb-5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gold/15 border border-gold/25 shadow-[0_0_12px_-3px_hsl(40_60%_60%/0.3)]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 border border-brand/25 shadow-[0_0_12px_-3px_hsl(40_60%_60%/0.3)]">
               <User className="w-4 h-4 text-gold" />
             </div>
             <h3 className="font-body text-[11px] text-primary-foreground/90 uppercase tracking-widest font-bold">
@@ -237,7 +237,7 @@ const AdminDashboard = ({
           </div>
           <button
             onClick={onGoToAgenda}
-            className="group font-body text-[10px] font-bold text-gold flex items-center gap-1.5 hover:text-gold/80 hover:bg-gold/15 transition-all px-3 py-1.5 rounded-full bg-gold/10 border border-gold/20 uppercase tracking-wider"
+            className="group font-body text-[11px] font-bold text-brand-soft flex items-center gap-1.5 hover:text-brand-soft/80 hover:bg-brand/15 transition-all px-3 py-1.5 rounded-full bg-brand/10 border border-brand/20 uppercase tracking-wider"
           >
             Ver agenda <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
           </button>
@@ -261,13 +261,13 @@ const AdminDashboard = ({
                   key={a.id}
                   className={`group relative rounded-2xl border p-4 transition-all duration-300 hover:scale-[1.01] ${
                     isNext
-                      ? "border-gold/30 bg-gradient-to-br from-gold/10 to-gold/[0.02] shadow-[0_8px_30px_-8px_hsl(40_60%_60%/0.25)] backdrop-blur-md"
+                      ? "border-brand/30 bg-gradient-to-br from-brand/10 to-brand/[0.02] shadow-[0_8px_30px_-8px_hsl(40_60%_60%/0.25)] backdrop-blur-md"
                       : "border-primary-foreground/[0.08] bg-primary-foreground/[0.02] hover:bg-primary-foreground/[0.04] hover:border-primary-foreground/20 backdrop-blur-sm"
                   }`}
                 >
                   <div className="flex items-start gap-4">
                     <div className={`mt-0.5 w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border ${
-                      isNext ? "bg-gold/15 text-gold border-gold/25" : "bg-primary-foreground/[0.05] text-primary-foreground/80 border-primary-foreground/10"
+                      isNext ? "bg-brand/15 text-brand-soft border-brand/25" : "bg-primary-foreground/[0.05] text-primary-foreground/80 border-primary-foreground/10"
                     }`}>
                       <User className="w-5 h-5" />
                     </div>
@@ -277,7 +277,7 @@ const AdminDashboard = ({
                           {getClientName(a.user_id)}
                         </p>
                         {isNext && (
-                          <span className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-body font-bold bg-gold text-charcoal uppercase tracking-widest shadow-[0_0_12px_hsl(40_60%_60%/0.4)] animate-pulse">
+                          <span className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-body font-bold bg-brand text-white uppercase tracking-widest shadow-[0_0_12px_hsl(40_60%_60%/0.4)] animate-pulse">
                             <Sparkles className="w-2.5 h-2.5" /> Próximo
                           </span>
                         )}
@@ -306,12 +306,12 @@ const AdminDashboard = ({
       </div>
 
       {/* ── Timeline do Dia ── */}
-      <div className="relative overflow-hidden rounded-3xl border border-purple-500/15 bg-gradient-to-br from-purple-500/[0.03] via-primary-foreground/[0.01] to-transparent p-5 backdrop-blur-md mt-5">
-        <div className="pointer-events-none absolute -bottom-24 -left-20 w-64 h-64 rounded-full bg-purple-500/10 blur-[60px]" />
+      <div className="relative overflow-hidden rounded-3xl border border-brand/15 bg-gradient-to-br from-brand/[0.03] via-primary-foreground/[0.01] to-transparent p-5 backdrop-blur-md mt-5">
+        <div className="pointer-events-none absolute -bottom-24 -left-20 w-64 h-64 rounded-full bg-brand/10 blur-[60px]" />
         
         <div className="relative flex items-center gap-2.5 mb-6">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-500/15 border border-purple-500/25 shadow-[0_0_12px_-3px_hsl(280_70%_60%/0.3)]">
-            <Clock className="w-4 h-4 text-purple-400" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/15 border border-brand/25 shadow-[0_0_12px_-3px_hsl(280_70%_60%/0.3)]">
+            <Clock className="w-4 h-4 text-brand-soft" />
           </div>
           <h3 className="font-body text-[11px] text-primary-foreground/90 uppercase tracking-widest font-bold">
             Timeline de Hoje
@@ -338,14 +338,14 @@ const AdminDashboard = ({
                     {/* Dot */}
                     <div className={`absolute -left-[29px] top-3 w-3 h-3 rounded-full border-2 transition-all duration-300 group-hover:scale-125 ${
                       isCurrent
-                        ? "bg-gold border-gold shadow-[0_0_12px_3px_hsl(40_40%_55%/0.4)] animate-pulse"
+                        ? "bg-brand border-brand shadow-[0_0_12px_3px_hsl(var(--brand)/0.4)] animate-pulse"
                         : isPast
                         ? "bg-green-500 border-green-400/50 shadow-[0_0_8px_hsl(142_70%_50%/0.2)]"
                         : "bg-background border-primary-foreground/30"
                     }`} />
                     <div className={`rounded-2xl p-4 transition-all duration-300 backdrop-blur-md ${
                       isCurrent 
-                        ? "bg-gradient-to-r from-gold/[0.08] to-gold/[0.02] border border-gold/25 shadow-[0_4px_24px_-6px_hsl(40_60%_60%/0.15)]" 
+                        ? "bg-gradient-to-r from-brand/[0.08] to-brand/[0.02] border border-brand/25 shadow-[0_4px_24px_-6px_hsl(40_60%_60%/0.15)]" 
                         : "bg-primary-foreground/[0.02] border border-primary-foreground/[0.06] hover:bg-primary-foreground/[0.04] hover:border-primary-foreground/15 hover:shadow-lg"
                     }`}>
                       <div className="flex items-center justify-between gap-3">
@@ -363,7 +363,7 @@ const AdminDashboard = ({
                           {(a as any).foi_estendido && (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 shrink-0">
                               <Timer className="w-2.5 h-2.5 text-amber-400" />
-                              <span className="font-body text-[9px] font-bold text-amber-400 uppercase tracking-wider">Estendido</span>
+                              <span className="font-body text-[10px] font-bold text-amber-400 uppercase tracking-wider">Estendido</span>
                             </span>
                           )}
                         </div>
@@ -399,28 +399,28 @@ const AdminDashboard = ({
           const isEmpty = totalSemana === 0;
 
           return (
-            <div className="group relative overflow-hidden rounded-2xl border border-gold/20 bg-gradient-to-br from-gold/[0.06] via-primary-foreground/[0.02] to-transparent p-5 transition-all hover:border-gold/30">
-              <div className="pointer-events-none absolute -top-20 -right-16 w-48 h-48 rounded-full bg-gold/10 blur-3xl group-hover:bg-gold/15 transition-all" />
-              <div className="pointer-events-none absolute -bottom-16 -left-12 w-40 h-40 rounded-full bg-purple-500/[0.06] blur-3xl" />
+            <div className="group relative overflow-hidden rounded-2xl border border-brand/20 bg-gradient-to-br from-brand/[0.06] via-primary-foreground/[0.02] to-transparent p-5 transition-all hover:border-brand/30">
+              <div className="pointer-events-none absolute -top-20 -right-16 w-48 h-48 rounded-full bg-brand/10 blur-3xl group-hover:bg-brand/15 transition-all" />
+              <div className="pointer-events-none absolute -bottom-16 -left-12 w-40 h-40 rounded-full bg-brand/[0.06] blur-3xl" />
 
               <div className="relative flex items-start justify-between gap-3 mb-4">
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-gold/15 border border-gold/25">
+                    <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-brand/15 border border-brand/25">
                       <TrendingUp className="w-3 h-3 text-gold" />
                     </div>
-                    <h3 className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-[0.18em] font-medium">
+                    <h3 className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-[0.18em] font-medium">
                       Receita — 7 dias
                     </h3>
                   </div>
                   <p className="font-heading text-[22px] font-bold text-primary-foreground tabular-nums leading-none mt-1">
                     {formatCurrency(totalSemana)}
                   </p>
-                  <p className="font-body text-[10px] text-primary-foreground/95 mt-1">
+                  <p className="font-body text-[11px] text-primary-foreground/95 mt-1">
                     Média {formatCurrency(mediaSemana)} / dia
                   </p>
                 </div>
-                <div className={`shrink-0 flex items-center gap-1 px-2 py-1 rounded-full border text-[10px] font-body font-semibold tabular-nums ${
+                <div className={`shrink-0 flex items-center gap-1 px-2 py-1 rounded-full border text-[11px] font-body font-semibold tabular-nums ${
                   trendUp
                     ? "bg-green-500/10 text-green-400 border-green-500/25"
                     : "bg-red-500/10 text-red-400 border-red-500/25"
@@ -471,13 +471,13 @@ const AdminDashboard = ({
                   </div>
                   <div className="relative flex items-center justify-between gap-2 mt-3 pt-3 border-t border-primary-foreground/[0.05]">
                     <div className="min-w-0">
-                      <p className="font-body text-[9px] text-primary-foreground/95 uppercase tracking-wider">Melhor dia</p>
+                      <p className="font-body text-[10px] text-primary-foreground/95 uppercase tracking-wider">Melhor dia</p>
                       <p className="font-body text-[12px] font-semibold text-gold capitalize mt-0.5 truncate">
                         {melhorDia?.label} · {formatCurrency(melhorDia?.receita || 0)}
                       </p>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="font-body text-[9px] text-primary-foreground/95 uppercase tracking-wider">Últimos 3d</p>
+                      <p className="font-body text-[10px] text-primary-foreground/95 uppercase tracking-wider">Últimos 3d</p>
                       <p className="font-body text-[12px] font-semibold text-primary-foreground/80 tabular-nums mt-0.5">
                         {formatCurrency(ult3)}
                       </p>
@@ -504,7 +504,7 @@ const AdminDashboard = ({
           <div className="flex items-center justify-between lg:flex-col lg:items-start lg:gap-2">
             <div>
               <p className="font-body text-[13px] text-primary-foreground">Pop-up de pedidos</p>
-              <p className="font-body text-[10px] text-primary-foreground/95">Alerta ao chegar agendamento</p>
+              <p className="font-body text-[11px] text-primary-foreground/95">Alerta ao chegar agendamento</p>
             </div>
             <Switch checked={notificationsEnabled} onCheckedChange={toggleNotifications} />
           </div>
@@ -513,7 +513,7 @@ const AdminDashboard = ({
         {/* Push nativo (PWA + desktop) */}
         <div className="mt-3 pt-3 border-t border-primary-foreground/[0.06]">
           <PushToggle role="admin" variant="default" showTestButton />
-          <p className="font-body text-[10px] text-primary-foreground/95 mt-2">
+          <p className="font-body text-[11px] text-primary-foreground/95 mt-2">
             Funciona no Chrome desktop e no celular (Android sempre, iPhone só com o app instalado na tela inicial).
           </p>
         </div>

@@ -127,7 +127,7 @@ const ReviewsSection = () => {
     <section className="relative w-full">
       <div className="mb-3 flex items-end justify-between gap-3">
         <div>
-          <p className="font-body text-[10px] text-gold/70 tracking-[0.25em] uppercase">Avaliações</p>
+          <p className="font-body text-[11px] text-gold/70 tracking-[0.25em] uppercase">Avaliações</p>
           <p className="font-heading text-lg font-semibold text-primary-foreground tracking-wide mt-0.5">
             {avgRating} · {totalCount} {totalCount === 1 ? "cliente" : "clientes"}
           </p>
@@ -172,12 +172,12 @@ const ReviewsSection = () => {
             >
               <div className="mb-2 flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-gold to-gold/60">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand/60">
                     <span className="font-body text-[11px] font-bold text-charcoal">{review.name.charAt(0)}</span>
                   </div>
                   <div className="min-w-0">
                     <p className="truncate font-body text-[12px] font-semibold text-primary-foreground leading-tight">{review.name}</p>
-                    <p className="truncate font-body text-[9px] text-primary-foreground/85 leading-tight">
+                    <p className="truncate font-body text-[10px] text-primary-foreground/85 leading-tight">
                       {review.isReal ? "✨ Cliente Dyoli" : review.city}
                     </p>
                   </div>

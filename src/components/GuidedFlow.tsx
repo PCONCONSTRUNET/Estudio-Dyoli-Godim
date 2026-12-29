@@ -81,16 +81,16 @@ const GuidedFlow = ({ onSelectService, onBack, onProfile }: GuidedFlowProps) => 
   }) => (
     <button
       onClick={onClick}
-      className="ios-press relative w-full flex items-center justify-between gap-4 p-5 rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.12)] hover:shadow-[0_2px_4px_rgba(0,0,0,0.05),0_12px_32px_-10px_rgba(0,0,0,0.18)] hover:border-gold/40 hover:bg-card transition-all duration-300 group overflow-hidden"
+      className="ios-press relative w-full flex items-center justify-between gap-4 p-5 rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.12)] hover:shadow-[0_2px_4px_rgba(0,0,0,0.05),0_12px_32px_-10px_rgba(0,0,0,0.18)] hover:border-brand/40 hover:bg-card transition-all duration-300 group overflow-hidden"
     >
-      <span className="absolute inset-y-0 left-0 w-[2px] bg-gradient-to-b from-transparent via-gold/0 to-transparent group-hover:via-gold/60 transition-all duration-300" />
+      <span className="absolute inset-y-0 left-0 w-[2px] bg-gradient-to-b from-transparent via-brand/0 to-transparent group-hover:via-brand/60 transition-all duration-300" />
       <div className="text-left min-w-0">
-        <h3 className="font-heading text-xl font-semibold tracking-tight text-foreground group-hover:text-rose transition-colors duration-200">
+        <h3 className="font-heading text-xl font-semibold tracking-tight text-foreground group-hover:text-brand-soft transition-colors duration-200">
           {title}
         </h3>
         <p className="font-body text-[13px] leading-relaxed text-muted-foreground mt-1">{description}</p>
       </div>
-      <ChevronRight className="w-5 h-5 text-muted-foreground/40 group-hover:text-gold group-hover:translate-x-1 transition-all duration-300 flex-shrink-0" />
+      <ChevronRight className="w-5 h-5 text-muted-foreground/40 group-hover:text-brand-soft group-hover:translate-x-1 transition-all duration-300 flex-shrink-0" />
     </button>
   );
 
@@ -99,7 +99,7 @@ const GuidedFlow = ({ onSelectService, onBack, onProfile }: GuidedFlowProps) => 
       {onProfile && (
         <button
           onClick={onProfile}
-          className="ios-press absolute top-6 right-6 z-20 w-10 h-10 rounded-full bg-secondary border border-border shadow-[0_2px_12px_-3px_rgba(0,0,0,0.1)] flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-gold/40 transition-all"
+          className="ios-press absolute top-6 right-6 z-20 w-10 h-10 rounded-full bg-secondary border border-border shadow-[0_2px_12px_-3px_rgba(0,0,0,0.1)] flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-brand/40 transition-all"
         >
           <User className="w-5 h-5" />
         </button>
@@ -164,7 +164,7 @@ const GuidedFlow = ({ onSelectService, onBack, onProfile }: GuidedFlowProps) => 
               </div>
 
               <div className="relative group">
-                <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-gold/20 via-rose/10 to-gold/20 blur-md opacity-70 group-focus-within:opacity-100 transition-opacity pointer-events-none" />
+                <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-brand/20 via-rose/10 to-brand/20 blur-md opacity-70 group-focus-within:opacity-100 transition-opacity pointer-events-none" />
                 <div className="relative">
                   <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-gold pointer-events-none" strokeWidth={2.5} />
                   <input
@@ -173,7 +173,7 @@ const GuidedFlow = ({ onSelectService, onBack, onProfile }: GuidedFlowProps) => 
                     value={busca}
                     onChange={(e) => setBusca(e.target.value)}
                     placeholder="Buscar serviço pelo nome..."
-                    className="w-full h-14 pl-12 pr-11 rounded-2xl border-2 border-gold/50 bg-card font-body text-[15px] font-medium text-foreground placeholder:text-muted-foreground/70 shadow-[0_4px_20px_-6px_hsl(var(--gold)/0.35)] focus:outline-none focus:border-gold focus:ring-4 focus:ring-gold/25 focus:shadow-[0_6px_28px_-6px_hsl(var(--gold)/0.5)] transition-all"
+                    className="w-full h-14 pl-12 pr-11 rounded-2xl border-2 border-gold/50 bg-card font-body text-[15px] font-medium text-foreground placeholder:text-muted-foreground/70 shadow-[0_4px_20px_-6px_hsl(var(--brand)/0.35)] focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/25 focus:shadow-[0_6px_28px_-6px_hsl(var(--brand)/0.5)] transition-all"
                   />
                   {busca && (
                     <button
@@ -202,11 +202,11 @@ const GuidedFlow = ({ onSelectService, onBack, onProfile }: GuidedFlowProps) => 
                   <button
                     key={s.id}
                     onClick={() => onSelectService(s.nome)}
-                    className="ios-press relative w-full flex items-center justify-between gap-4 p-5 rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.12)] hover:shadow-[0_2px_4px_rgba(0,0,0,0.05),0_12px_32px_-10px_rgba(0,0,0,0.18)] hover:border-gold/40 hover:bg-card transition-all duration-300 group overflow-hidden"
+                    className="ios-press relative w-full flex items-center justify-between gap-4 p-5 rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.12)] hover:shadow-[0_2px_4px_rgba(0,0,0,0.05),0_12px_32px_-10px_rgba(0,0,0,0.18)] hover:border-brand/40 hover:bg-card transition-all duration-300 group overflow-hidden"
                   >
-                    <span className="absolute inset-y-0 left-0 w-[2px] bg-gradient-to-b from-transparent via-gold/0 to-transparent group-hover:via-gold/60 transition-all duration-300" />
+                    <span className="absolute inset-y-0 left-0 w-[2px] bg-gradient-to-b from-transparent via-brand/0 to-transparent group-hover:via-brand/60 transition-all duration-300" />
                     <div className="text-left min-w-0 flex-1">
-                      <h3 className="font-heading text-xl font-semibold tracking-tight text-foreground group-hover:text-rose transition-colors duration-200">
+                      <h3 className="font-heading text-xl font-semibold tracking-tight text-foreground group-hover:text-brand-soft transition-colors duration-200">
                         {s.nome}
                       </h3>
                       <div className="flex items-center gap-3 mt-1.5">
@@ -218,7 +218,7 @@ const GuidedFlow = ({ onSelectService, onBack, onProfile }: GuidedFlowProps) => 
                         </span>
                       </div>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-muted-foreground/40 group-hover:text-gold group-hover:translate-x-1 transition-all duration-300 flex-shrink-0" />
+                    <ChevronRight className="w-5 h-5 text-muted-foreground/40 group-hover:text-brand-soft group-hover:translate-x-1 transition-all duration-300 flex-shrink-0" />
                   </button>
                   ))
                 )}

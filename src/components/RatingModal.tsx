@@ -93,7 +93,7 @@ const RatingModal = ({
 
         <div className="flex items-center gap-2 mb-1">
           <Sparkles className="w-4 h-4 text-gold" />
-          <span className="font-body text-[10px] uppercase tracking-widest text-gold/80 font-medium">
+          <span className="font-body text-[11px] uppercase tracking-widest text-gold/80 font-medium">
             {isEditing ? "Editar avaliação" : "Como foi seu atendimento?"}
           </span>
         </div>
@@ -118,7 +118,7 @@ const RatingModal = ({
               <Star
                 className={`w-9 h-9 transition-all ${
                   n <= displayNota
-                    ? "fill-gold text-gold drop-shadow-[0_0_8px_hsl(40_40%_55%/0.5)]"
+                    ? "fill-gold text-gold drop-shadow-[0_0_8px_hsl(var(--brand)/0.5)]"
                     : "text-primary-foreground/85"
                 }`}
                 strokeWidth={1.5}
@@ -139,14 +139,14 @@ const RatingModal = ({
           onChange={(e) => setComentario(e.target.value.slice(0, 500))}
           placeholder="Conte como foi (opcional)..."
           rows={3}
-          className="w-full px-4 py-3 rounded-2xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.08] text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/95 outline-none focus:border-gold/40 resize-none"
+          className="w-full px-4 py-3 rounded-2xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.08] text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/95 outline-none focus:border-brand/40 resize-none"
         />
-        <p className="text-right font-body text-[10px] text-primary-foreground/95 mt-1">
+        <p className="text-right font-body text-[11px] text-primary-foreground/95 mt-1">
           {comentario.length}/500
         </p>
 
         {error && (
-          <p className="text-center font-body text-[12px] text-rose mt-2">{error}</p>
+          <p className="text-center font-body text-[12px] text-brand-soft mt-2">{error}</p>
         )}
 
         <div className="flex gap-2 mt-4">
@@ -159,7 +159,7 @@ const RatingModal = ({
           <button
             onClick={handleSubmit}
             disabled={saving || nota < 1}
-            className="ios-press flex-1 py-3 rounded-full bg-gradient-to-r from-gold to-nude text-charcoal font-body text-[14px] font-semibold transition-all hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="ios-press flex-1 py-3 rounded-full bg-gradient-to-r from-brand to-brand text-white font-body text-[14px] font-semibold transition-all hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {saving ? "Enviando..." : isEditing ? "Atualizar" : "Enviar"}
           </button>

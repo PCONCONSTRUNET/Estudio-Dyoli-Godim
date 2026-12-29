@@ -148,7 +148,7 @@ const LembretesHub = () => {
     setTimeout(() => setSaved(false), 2000);
   };
 
-  if (loading) return <p className="font-body text-[13px] text-primary-foreground/30 text-center py-12">Carregando...</p>;
+  if (loading) return <p className="font-body text-[13px] text-primary-foreground/55 text-center py-12">Carregando...</p>;
 
   return (
     <div className="flex flex-col h-full">
@@ -157,7 +157,7 @@ const LembretesHub = () => {
           <Bell className="w-4 h-4 text-gold" />
           Configurações de Lembretes
         </SheetTitle>
-        <SheetDescription className="font-body text-[11px] text-primary-foreground/35">
+        <SheetDescription className="font-body text-[11px] text-primary-foreground/55">
           Configure mensagens automáticas para cada etapa do agendamento
         </SheetDescription>
       </SheetHeader>
@@ -175,12 +175,12 @@ const LembretesHub = () => {
                   </div>
                   <button
                     onClick={() => toggleAtivo(c.id)}
-                    className={`w-10 h-6 rounded-full relative transition-all duration-200 ${c.ativo ? "bg-gold" : "bg-primary-foreground/10"}`}
+                    className={`w-10 h-6 rounded-full relative transition-all duration-200 ${c.ativo ? "bg-brand" : "bg-primary-foreground/10"}`}
                   >
                     <div className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all duration-200 ${c.ativo ? "left-4" : "left-0.5"}`} />
                   </button>
                 </div>
-                <p className="font-body text-[10px] text-primary-foreground/30 mb-2">{info.desc}</p>
+                <p className="font-body text-[11px] text-primary-foreground/55 mb-2">{info.desc}</p>
 
                 {editingId === c.id ? (
                   <div className="space-y-2 mt-2">
@@ -188,29 +188,29 @@ const LembretesHub = () => {
                       value={editMsg}
                       onChange={e => setEditMsg(e.target.value)}
                       rows={3}
-                      className="w-full px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.08] text-primary-foreground font-body text-[12px] placeholder:text-primary-foreground/20 focus:outline-none focus:ring-2 focus:ring-gold/20 resize-none"
+                      className="w-full px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.08] text-primary-foreground font-body text-[12px] placeholder:text-primary-foreground/45 focus:outline-none focus:ring-2 focus:ring-brand/20 resize-none"
                     />
                     {c.tipo === "pagamento_confirmado" && (
-                      <p className="font-body text-[10px] text-primary-foreground/45 leading-snug">
+                      <p className="font-body text-[11px] text-primary-foreground/45 leading-snug">
                         Variáveis: <code>{"{nome}"}</code>, <code>{"{valor}"}</code>, <code>{"{descricao}"}</code>, <code>{"{forma}"}</code>, <code>{"{detalhe}"}</code>
                       </p>
                     )}
                     <div className="flex items-center gap-2">
                       <div className="flex-1">
-                        <label className="font-body text-[10px] text-primary-foreground/30 mb-1 block">Horas antes</label>
+                        <label className="font-body text-[11px] text-primary-foreground/55 mb-1 block">Horas antes</label>
                         <input
                           type="number"
                           value={editHoras}
                           onChange={e => setEditHoras(e.target.value)}
                           min="0"
-                          className="w-full px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.08] text-primary-foreground font-body text-[12px] focus:outline-none focus:ring-2 focus:ring-gold/20"
+                          className="w-full px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.08] text-primary-foreground font-body text-[12px] focus:outline-none focus:ring-2 focus:ring-brand/20"
                         />
                       </div>
                       <div className="flex gap-1 pt-4">
-                        <button onClick={saveEdit} disabled={saving} className="p-2 rounded-xl bg-gold/10 text-gold hover:bg-gold/20 transition-all">
+                        <button onClick={saveEdit} disabled={saving} className="p-2 rounded-xl bg-brand/10 text-brand-soft hover:bg-brand/20 transition-all">
                           <Save className="w-3.5 h-3.5" />
                         </button>
-                        <button onClick={() => setEditingId(null)} className="p-2 rounded-xl bg-primary-foreground/[0.05] text-primary-foreground/30 hover:text-primary-foreground/50 transition-all">
+                        <button onClick={() => setEditingId(null)} className="p-2 rounded-xl bg-primary-foreground/[0.05] text-primary-foreground/55 hover:text-primary-foreground/50 transition-all">
                           <X className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -219,16 +219,16 @@ const LembretesHub = () => {
                 ) : (
                   <div className="mt-2">
                     <div className="flex items-start gap-2 p-2.5 rounded-xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.04]">
-                      <MessageSquare className="w-3 h-3 text-primary-foreground/20 mt-0.5 shrink-0" />
+                      <MessageSquare className="w-3 h-3 text-primary-foreground/55 mt-0.5 shrink-0" />
                       <p className="font-body text-[11px] text-primary-foreground/50 leading-relaxed">{c.mensagem}</p>
                     </div>
                     <div className="flex items-center justify-between mt-2">
                       {c.horas_antes > 0 ? (
-                        <span className="font-body text-[10px] text-gold/60">{c.horas_antes}h antes</span>
+                        <span className="font-body text-[11px] text-gold/60">{c.horas_antes}h antes</span>
                       ) : (
-                        <span className="font-body text-[10px] text-primary-foreground/25">Imediato</span>
+                        <span className="font-body text-[11px] text-primary-foreground/55">Imediato</span>
                       )}
-                      <button onClick={() => startEdit(c)} className="p-1.5 rounded-lg hover:bg-primary-foreground/[0.06] text-primary-foreground/25 hover:text-primary-foreground/50 transition-all">
+                      <button onClick={() => startEdit(c)} className="p-1.5 rounded-lg hover:bg-primary-foreground/[0.06] text-primary-foreground/55 hover:text-primary-foreground/50 transition-all">
                         <Edit2 className="w-3 h-3" />
                       </button>
                     </div>
@@ -247,7 +247,7 @@ const LembretesHub = () => {
       )}
 
       <div className="px-4 py-3 border-t border-primary-foreground/[0.06]">
-        <p className="font-body text-[10px] text-primary-foreground/25 leading-relaxed text-center">
+        <p className="font-body text-[11px] text-primary-foreground/55 leading-relaxed text-center">
           💡 Os lembretes serão enviados via WhatsApp automaticamente conforme a configuração.
         </p>
       </div>
@@ -315,7 +315,7 @@ const SwipeableTimelineCard = ({
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2 mb-1 min-w-0 flex-1">
                 <span className="font-heading text-[12px] font-bold text-primary-foreground/90">{a.horario} - {endTimeString}</span>
-                <span className="px-1.5 py-0.5 rounded text-[9px] bg-primary-foreground/[0.05] text-primary-foreground/50 border border-primary-foreground/10">{duracao}min</span>
+                <span className="px-1.5 py-0.5 rounded text-[10px] bg-primary-foreground/[0.05] text-primary-foreground/50 border border-primary-foreground/10">{duracao}min</span>
                 {a.origem === "whatsapp_bot" && (
                   <span className="text-green-400" title="Origem: WhatsApp"><WhatsAppIcon className="h-3 w-3" /></span>
                 )}
@@ -339,7 +339,7 @@ const SwipeableTimelineCard = ({
                 <span className="font-heading text-[12px] font-bold text-red-400">R$ {Number(a.valor).toFixed(2).replace(".", ",")}</span>
               )}
               {(Number(a.valor_pago || 0) + Number(a.valor_desconto_credito || 0)) < Number(a.valor) && !isCancelado && (
-                <span className="font-body text-[10px] font-semibold text-orange-400/80">(Falta R$ {(Number(a.valor) - Number(a.valor_pago || 0) - Number(a.valor_desconto_credito || 0)).toFixed(2).replace(".", ",")})</span>
+                <span className="font-body text-[11px] font-semibold text-orange-400/80">(Falta R$ {(Number(a.valor) - Number(a.valor_pago || 0) - Number(a.valor_desconto_credito || 0)).toFixed(2).replace(".", ",")})</span>
               )}
             </div>
           </div>
@@ -423,7 +423,7 @@ const Admin = () => {
     return (
       <div className="admin-mobile-shell relative min-h-dvh w-screen max-w-full overflow-hidden bg-charcoal px-4">
         {/* Glow decorativo */}
-        <div className="pointer-events-none absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-gold/10 blur-3xl" />
+        <div className="pointer-events-none absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-brand/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-rose/10 blur-3xl" />
 
         <div className="relative mx-auto flex min-h-dvh w-full max-w-sm items-center justify-center py-6">
@@ -435,13 +435,13 @@ const Admin = () => {
               </div>
 
               <div className="space-y-1">
-                <p className="font-body text-[10px] tracking-[0.25em] uppercase text-gold/80 font-medium">
+                <p className="font-body text-[11px] tracking-[0.25em] uppercase text-gold/80 font-medium">
                   Estúdio Dyoli Godim
                 </p>
                 <h1 className="font-heading text-2xl font-semibold text-primary-foreground">
                   Painel Admin
                 </h1>
-                <p className="font-body text-[12px] text-primary-foreground/40">
+                <p className="font-body text-[12px] text-primary-foreground/55">
                   Acesso restrito · Área administrativa
                 </p>
               </div>
@@ -456,7 +456,7 @@ const Admin = () => {
               className="space-y-3"
             >
               <div>
-                <label className="font-body text-[10px] uppercase tracking-widest text-primary-foreground/40 font-medium block mb-2">
+                <label className="font-body text-[11px] uppercase tracking-widest text-primary-foreground/55 font-medium block mb-2">
                   Senha
                 </label>
                 <input
@@ -465,13 +465,13 @@ const Admin = () => {
                   onChange={(e) => { setPassword(e.target.value); if (error) setError(""); }}
                   placeholder="Digite sua senha"
                   autoFocus
-                  className="w-full rounded-2xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.08] px-4 py-3.5 text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/25 focus:outline-none focus:border-gold/40 focus:ring-2 focus:ring-gold/20 transition-all"
+                  className="w-full rounded-2xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.08] px-4 py-3.5 text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/45 focus:outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/20 transition-all"
                 />
               </div>
 
               {error && (
                 <div className="rounded-xl border border-rose/25 bg-rose/10 px-3 py-2">
-                  <p className="font-body text-[12px] text-rose text-center">{error}</p>
+                  <p className="font-body text-[12px] text-brand-soft text-center">{error}</p>
                 </div>
               )}
 
@@ -483,7 +483,7 @@ const Admin = () => {
               </button>
             </form>
 
-            <p className="text-center font-body text-[10px] text-primary-foreground/25">
+            <p className="text-center font-body text-[11px] text-primary-foreground/55">
               🔒 Conexão segura · v1.0
             </p>
           </div>
@@ -1067,26 +1067,26 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
     setAgendamentos((prev) => prev.filter((a) => a.id !== id));
   };
 
-  const tabs: { id: Tab; label: string; icon: React.ComponentType<any>; anim: string; color: string }[] = [
-    { id: "dashboard", label: "Início", icon: BarChart3, anim: "tab-icon-dashboard", color: "#22d3ee" },
-    { id: "agendamentos", label: "Agenda", icon: Calendar, anim: "tab-icon-calendar", color: "#f59e0b" },
-    { id: "pagamentos", label: "Pagamentos", icon: CreditCard, anim: "tab-icon-swipe", color: "#3b82f6" },
-    { id: "despesas", label: "Despesas", icon: Receipt, anim: "tab-icon-shake", color: "#ef4444" },
-    { id: "gastos", label: "Gastos", icon: ShoppingBag, anim: "tab-icon-bounce", color: "#f97316" },
-    { id: "pedidos", label: "Pedidos", icon: ClipboardList, anim: "tab-icon-bounce", color: "#facc15" },
-    { id: "financeiro", label: "Financeiro", icon: DollarSign, anim: "tab-icon-spin", color: "#10b981" },
-    { id: "caixa", label: "Caixa", icon: Wallet, anim: "tab-icon-spin", color: "#14b8a6" },
-    { id: "dividas", label: "Dívidas", icon: CreditCard, anim: "tab-icon-bounce", color: "#f43f5e" },
-    { id: "relatorios", label: "Relatórios", icon: FileText, anim: "tab-icon-bounce", color: "#6366f1" },
-    { id: "clientes", label: "Clientes", icon: Users, anim: "tab-icon-wave", color: "#a855f7" },
-    { id: "anamnese", label: "Anamnese", icon: FileText, anim: "tab-icon-bounce", color: "#ec4899" },
-    { id: "avaliacoes", label: "Avaliações", icon: Star, anim: "tab-icon-bounce", color: "#fbbf24" },
-    { id: "produtos", label: "Produtos", icon: ShoppingBag, anim: "tab-icon-bob", color: "#fb923c" },
-    { id: "gateway", label: "Gateway", icon: Wallet, anim: "tab-icon-spin", color: "#84cc16" },
-    { id: "chatbot", label: "Chatbot", icon: WhatsAppIcon, anim: "tab-icon-bounce", color: "#25d366" },
-    { id: "horarios", label: "Horários", icon: Clock, anim: "tab-icon-tick", color: "#60a5fa" },
-    { id: "servicos", label: "Serviços (WhatsApp)", icon: Settings, anim: "tab-icon-cog", color: "#25d366" },
-    { id: "servicos_app", label: "Serviços (App)", icon: Sparkles, anim: "tab-icon-cog", color: "#eab308" },
+  const tabs: { id: Tab; label: string; icon: React.ComponentType<any>; anim: string }[] = [
+    { id: "dashboard", label: "Início", icon: BarChart3, anim: "tab-icon-dashboard" },
+    { id: "agendamentos", label: "Agenda", icon: Calendar, anim: "tab-icon-calendar" },
+    { id: "pagamentos", label: "Pagamentos", icon: CreditCard, anim: "tab-icon-swipe" },
+    { id: "despesas", label: "Despesas", icon: Receipt, anim: "tab-icon-shake" },
+    { id: "gastos", label: "Gastos", icon: ShoppingBag, anim: "tab-icon-bounce" },
+    { id: "pedidos", label: "Pedidos", icon: ClipboardList, anim: "tab-icon-bounce" },
+    { id: "financeiro", label: "Financeiro", icon: DollarSign, anim: "tab-icon-spin" },
+    { id: "caixa", label: "Caixa", icon: Wallet, anim: "tab-icon-spin" },
+    { id: "dividas", label: "Dívidas", icon: CreditCard, anim: "tab-icon-bounce" },
+    { id: "relatorios", label: "Relatórios", icon: FileText, anim: "tab-icon-bounce" },
+    { id: "clientes", label: "Clientes", icon: Users, anim: "tab-icon-wave" },
+    { id: "anamnese", label: "Anamnese", icon: FileText, anim: "tab-icon-bounce" },
+    { id: "avaliacoes", label: "Avaliações", icon: Star, anim: "tab-icon-bounce" },
+    { id: "produtos", label: "Produtos", icon: ShoppingBag, anim: "tab-icon-bob" },
+    { id: "gateway", label: "Gateway", icon: Wallet, anim: "tab-icon-spin" },
+    { id: "chatbot", label: "Chatbot", icon: WhatsAppIcon, anim: "tab-icon-bounce" },
+    { id: "horarios", label: "Horários", icon: Clock, anim: "tab-icon-tick" },
+    { id: "servicos", label: "Serviços (WhatsApp)", icon: Settings, anim: "tab-icon-cog" },
+    { id: "servicos_app", label: "Serviços (App)", icon: Sparkles, anim: "tab-icon-cog" },
   ];
 
   const total = agendamentos.length;
@@ -1139,13 +1139,13 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
 
   const statusBadge = (s: string) => {
     const map: Record<string, string> = {
-      confirmado: "bg-gold/10 text-gold border-gold/20",
-      cancelado: "bg-rose/10 text-rose border-rose/20",
+      confirmado: "bg-brand/10 text-brand-soft border-brand/20",
+      cancelado: "bg-rose/10 text-brand-soft border-rose/20",
       concluido: "bg-green-500/10 text-green-500 border-green-500/20",
       falta: "bg-orange-500/10 text-orange-500 border-orange-500/20",
     };
     const labels: Record<string, string> = { confirmado: "Confirmado", cancelado: "Cancelado", concluido: "Concluído", falta: "Não veio" };
-    return <span className={`px-2 py-0.5 rounded-full text-[10px] font-body font-medium border ${map[s] || "bg-secondary text-muted-foreground border-border"}`}>{labels[s] || s}</span>;
+    return <span className={`px-2 py-0.5 rounded-full text-[11px] font-body font-medium border ${map[s] || "bg-secondary text-muted-foreground border-border"}`}>{labels[s] || s}</span>;
   };
 
   const formatFormaPagamento = (f: string | null | undefined) => {
@@ -1166,9 +1166,9 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
 
     const pago = Number(a.valor_pago || 0);
     const totalValor = Number(a.valor);
-    if (pago >= totalValor) return <span className="px-2 py-0.5 rounded-full text-[10px] font-body font-medium border bg-green-500/10 text-green-500 border-green-500/20">Pago</span>;
-    if (pago > 0) return <span className="px-2 py-0.5 rounded-full text-[10px] font-body font-medium border bg-gold/10 text-gold border-gold/20">Sinal pago</span>;
-    return <span className="px-2 py-0.5 rounded-full text-[10px] font-body font-medium border bg-amber-500/10 text-amber-400 border-amber-500/30">Não pago</span>;
+    if (pago >= totalValor) return <span className="px-2 py-0.5 rounded-full text-[11px] font-body font-medium border bg-green-500/10 text-green-500 border-green-500/20">Pago</span>;
+    if (pago > 0) return <span className="px-2 py-0.5 rounded-full text-[11px] font-body font-medium border bg-brand/10 text-brand-soft border-brand/20">Sinal pago</span>;
+    return <span className="px-2 py-0.5 rounded-full text-[11px] font-body font-medium border bg-amber-500/10 text-amber-400 border-amber-500/30">Não pago</span>;
   };
 
 
@@ -1650,7 +1650,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
   };
 
   const agendaNotifConfig: Record<string, { bg: string; iconColor: string; titleColor: string }> = {
-    hoje: { bg: "bg-gold/10 border-gold/25", iconColor: "text-gold", titleColor: "text-gold" },
+    hoje: { bg: "bg-brand/10 border-brand/25", iconColor: "text-gold", titleColor: "text-gold" },
     proximo: { bg: "bg-blue-500/10 border-blue-500/25", iconColor: "text-blue-400", titleColor: "text-blue-400" },
     pendente: { bg: "bg-red-500/10 border-red-500/25", iconColor: "text-red-400", titleColor: "text-red-400" },
     falta: { bg: "bg-orange-500/10 border-orange-500/25", iconColor: "text-orange-400", titleColor: "text-orange-400" },
@@ -1662,7 +1662,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
       <aside className="hidden lg:flex lg:flex-col lg:w-56 lg:shrink-0 lg:border-r lg:border-primary-foreground/[0.06] lg:bg-charcoal lg:fixed lg:inset-y-0 lg:left-0 lg:z-30">
         <div className="px-5 pt-6 pb-4 border-b border-primary-foreground/[0.06]">
           <h1 className="font-heading text-lg font-semibold text-primary-foreground">Admin</h1>
-          <p className="font-body text-[11px] text-primary-foreground/30">Estúdio Dyoli Godim</p>
+          <p className="font-body text-[11px] text-primary-foreground/55">Estúdio Dyoli Godim</p>
         </div>
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
           {tabs.map((t) => (
@@ -1671,13 +1671,12 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
               onClick={() => setTab(t.id)}
               className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 font-body text-[13px] font-medium transition-all ${
                 tab === t.id
-                  ? "tab-active bg-gold/10 text-gold"
-                  : "text-primary-foreground/40 hover:bg-primary-foreground/[0.04] hover:text-primary-foreground/60"
+                  ? "tab-active bg-brand/10 text-brand-soft"
+                  : "text-primary-foreground/55 hover:bg-primary-foreground/[0.04] hover:text-primary-foreground/60"
               }`}
             >
               <t.icon
                 className={`h-4 w-4 shrink-0 tab-icon ${t.anim}`}
-                style={{ color: tab === t.id ? undefined : t.color }}
               />
               {t.label}
             </button>
@@ -1686,7 +1685,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
         <div className="px-3 py-3 border-t border-primary-foreground/[0.06] space-y-1">
           <Sheet>
             <SheetTrigger asChild>
-              <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 font-body text-[13px] text-primary-foreground/40 hover:bg-gold/10 hover:text-gold transition-all">
+              <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 font-body text-[13px] text-primary-foreground/55 hover:bg-brand/10 hover:text-brand-soft transition-all">
                 <Bell className="h-4 w-4 shrink-0" />
                 Lembretes
               </button>
@@ -1695,7 +1694,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
               <LembretesHub />
             </SheetContent>
           </Sheet>
-          <button onClick={onLogout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 font-body text-[13px] text-rose/60 hover:bg-rose/10 hover:text-rose transition-all">
+          <button onClick={onLogout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 font-body text-[13px] text-brand-soft/60 hover:bg-rose/10 hover:text-brand-soft transition-all">
             <LogOut className="h-4 w-4 shrink-0" />
             Sair
           </button>
@@ -1727,42 +1726,42 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
 
                   <div className="flex justify-between items-end border-b border-primary-foreground/[0.06] pb-2.5">
                     <div>
-                      <p className="font-body text-[9px] text-primary-foreground/60 uppercase tracking-wider mb-0.5">Total</p>
+                      <p className="font-body text-[10px] text-primary-foreground/60 uppercase tracking-wider mb-0.5">Total</p>
                       <p className="font-heading text-[14px] font-bold text-primary-foreground/90">R$ {valorTotal.toFixed(2).replace(".", ",")}</p>
                     </div>
                     {jaPago > 0 && (
                       <div className="text-right">
-                        <p className="font-body text-[9px] text-green-400/70 uppercase tracking-wider mb-0.5">Já pago</p>
+                        <p className="font-body text-[10px] text-green-400/70 uppercase tracking-wider mb-0.5">Já pago</p>
                         <p className="font-heading text-[14px] font-bold text-green-400">R$ {jaPago.toFixed(2).replace(".", ",")}</p>
                       </div>
                     )}
                   </div>
 
                   <div className="space-y-1.5 pt-1">
-                    <label className="font-body text-[10px] font-bold text-gold uppercase tracking-[0.05em] flex items-center gap-1.5">
+                    <label className="font-body text-[11px] font-bold text-gold uppercase tracking-[0.05em] flex items-center gap-1.5">
                       Valor recebido agora
                     </label>
                     <div className="relative group">
-                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-heading text-lg text-primary-foreground/50 group-focus-within:text-gold transition-colors">R$</span>
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-heading text-lg text-primary-foreground/50 group-focus-within:text-brand-soft transition-colors">R$</span>
                       <input
                         type="text"
                         autoFocus
                         placeholder="0,00"
                         value={pagamentoInput}
                         onChange={(e) => setPagamentoInput(e.target.value.replace(/[^0-9.,]/g, ''))}
-                        className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.08] text-primary-foreground font-heading text-xl font-bold focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/30 transition-all"
+                        className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.08] text-primary-foreground font-heading text-xl font-bold focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 transition-all"
                       />
                     </div>
                   </div>
 
                   <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-2.5 flex justify-between items-center mt-1">
-                    <p className="font-body text-[10px] text-amber-200/80">Restante a pagar:</p>
+                    <p className="font-body text-[11px] text-amber-200/80">Restante a pagar:</p>
                     <p className="font-heading text-[13px] font-bold text-amber-400">R$ {novoRestante.toFixed(2).replace(".", ",")}</p>
                   </div>
 
                   <div className="pt-2 flex gap-2">
                     <button onClick={() => { setPagamentoAg(null); setPagamentoInput(""); }} className="flex-1 py-2.5 rounded-xl bg-primary-foreground/[0.04] text-primary-foreground/80 hover:bg-primary-foreground/[0.08] hover:text-primary-foreground font-heading text-[11px] font-bold uppercase tracking-wider transition-all">Cancelar</button>
-                    <button onClick={confirmarRegistroPagamento} className="flex-1 py-2.5 rounded-xl bg-gold text-charcoal font-heading text-[11px] font-bold uppercase tracking-wider hover:bg-gold/90 transition-all shadow-[0_0_10px_hsl(var(--gold)/0.2)]">Confirmar</button>
+                    <button onClick={confirmarRegistroPagamento} className="flex-1 py-2.5 rounded-xl bg-brand text-white font-heading text-[11px] font-bold uppercase tracking-wider hover:bg-brand/90 transition-all shadow-[0_0_10px_hsl(var(--brand)/0.2)]">Confirmar</button>
                   </div>
                 </div>
               );
@@ -1778,7 +1777,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                 <SheetTrigger asChild>
                   <button
                     aria-label="Abrir menu"
-                    className="flex h-11 w-11 items-center justify-center rounded-2xl text-primary-foreground/60 transition-all hover:bg-gold/10 hover:text-gold"
+                    className="flex h-11 w-11 items-center justify-center rounded-2xl text-primary-foreground/60 transition-all hover:bg-brand/10 hover:text-brand-soft"
                   >
                     <Menu className="h-5 w-5" />
                   </button>
@@ -1789,7 +1788,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                 >
                   <div className="px-5 pt-5 pb-4 border-b border-primary-foreground/[0.06]">
                     <h2 className="font-heading text-[16px] font-semibold text-primary-foreground">Admin</h2>
-                    <p className="font-body text-[11px] text-primary-foreground/30">Estúdio Dyoli Godim</p>
+                    <p className="font-body text-[11px] text-primary-foreground/55">Estúdio Dyoli Godim</p>
                   </div>
                   <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
                     {tabs.map((t) => (
@@ -1798,13 +1797,12 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                         onClick={() => { setTab(t.id); setMobileNavOpen(false); }}
                         className={`group flex w-full items-center gap-3 rounded-xl px-3 py-3 font-body text-[14px] font-medium transition-all ${
                           tab === t.id
-                            ? "tab-active bg-gold/10 text-gold"
+                            ? "tab-active bg-brand/10 text-brand-soft"
                             : "text-primary-foreground/50 hover:bg-primary-foreground/[0.04] hover:text-primary-foreground/80"
                         }`}
                       >
                         <t.icon
                           className={`h-[18px] w-[18px] shrink-0 tab-icon ${t.anim}`}
-                          style={{ color: tab === t.id ? undefined : t.color }}
                         />
                         {t.label}
                       </button>
@@ -1813,7 +1811,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                   <div className="px-3 py-3 border-t border-primary-foreground/[0.06]">
                     <button
                       onClick={() => { setMobileNavOpen(false); onLogout(); }}
-                      className="flex w-full items-center gap-3 rounded-xl px-3 py-3 font-body text-[14px] text-rose/70 hover:bg-rose/10 hover:text-rose transition-all"
+                      className="flex w-full items-center gap-3 rounded-xl px-3 py-3 font-body text-[14px] text-brand-soft/70 hover:bg-rose/10 hover:text-brand-soft transition-all"
                     >
                       <LogOut className="h-[18px] w-[18px] shrink-0" />
                       Sair
@@ -1825,13 +1823,13 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                 <h1 className="font-heading text-[15px] font-semibold text-primary-foreground truncate">
                   {tabs.find(t => t.id === tab)?.label || "Admin"}
                 </h1>
-                <p className="font-body text-[10px] text-primary-foreground/30 truncate">Estúdio Dyoli Godim</p>
+                <p className="font-body text-[11px] text-primary-foreground/55 truncate">Estúdio Dyoli Godim</p>
               </div>
             </div>
             <div className="flex items-center gap-1 shrink-0">
               <Sheet>
                 <SheetTrigger asChild>
-                  <button className="flex h-11 w-11 items-center justify-center rounded-2xl text-primary-foreground/40 transition-all hover:bg-gold/10 hover:text-gold">
+                  <button className="flex h-11 w-11 items-center justify-center rounded-2xl text-primary-foreground/55 transition-all hover:bg-brand/10 hover:text-brand-soft">
                     <Bell className="h-4 w-4" />
                   </button>
                 </SheetTrigger>
@@ -1839,7 +1837,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                   <LembretesHub />
                 </SheetContent>
               </Sheet>
-              <button onClick={onLogout} className="flex h-11 w-11 items-center justify-center rounded-2xl text-rose/60 transition-all hover:bg-rose/10 hover:text-rose">
+              <button onClick={onLogout} className="flex h-11 w-11 items-center justify-center rounded-2xl text-brand-soft/60 transition-all hover:bg-rose/10 hover:text-brand-soft">
                 <LogOut className="h-4 w-4" />
               </button>
             </div>
@@ -1849,7 +1847,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
         {/* Desktop top bar */}
         <div className="hidden lg:flex sticky top-0 z-20 border-b border-primary-foreground/[0.06] bg-charcoal/90 backdrop-blur-xl items-center justify-between px-8 py-4">
           <h2 className="font-heading text-xl font-semibold text-primary-foreground">{tabs.find(t => t.id === tab)?.label}</h2>
-          <p className="font-body text-[12px] text-primary-foreground/30">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
+          <p className="font-body text-[12px] text-primary-foreground/55">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
         </div>
 
         {/* Content */}
@@ -1897,9 +1895,9 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                 <Sheet>
                   <SheetTrigger asChild>
                     <button className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] transition-all hover:bg-primary-foreground/[0.1]">
-                      <Bell className={`h-4 w-4 ${activeAgendaNotifs.length > 0 ? "text-gold" : "text-primary-foreground/30"}`} />
+                      <Bell className={`h-4 w-4 ${activeAgendaNotifs.length > 0 ? "text-gold" : "text-primary-foreground/55"}`} />
                       {activeAgendaNotifs.length > 0 && (
-                        <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white animate-pulse">
+                        <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white animate-pulse">
                           {activeAgendaNotifs.length}
                         </span>
                       )}
@@ -1911,7 +1909,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                         <Bell className="w-4 h-4 text-gold" />
                         Notificações da Agenda
                         {activeAgendaNotifs.length > 0 && (
-                          <span className="ml-auto px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 text-[10px] font-body font-medium border border-red-500/20">
+                          <span className="ml-auto px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 text-[11px] font-body font-medium border border-red-500/20">
                             {activeAgendaNotifs.length}
                           </span>
                         )}
@@ -1921,7 +1919,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                     {activeAgendaNotifs.length > 0 && (
                       <div className="px-4 pt-3 flex justify-end">
                         <button onClick={clearAgendaNotifs}
-                          className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-body text-[10px] font-medium text-primary-foreground/30 transition-all hover:bg-primary-foreground/[0.06] hover:text-primary-foreground/50">
+                          className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-body text-[11px] font-medium text-primary-foreground/55 transition-all hover:bg-primary-foreground/[0.06] hover:text-primary-foreground/50">
                           <X className="h-3 w-3" /> Limpar tudo
                         </button>
                       </div>
@@ -1931,8 +1929,8 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                       {activeAgendaNotifs.length === 0 ? (
                         <div className="py-16 text-center">
                           <CheckCircle className="h-8 w-8 text-green-400/40 mx-auto mb-3" />
-                          <p className="font-body text-[13px] text-primary-foreground/30">Tudo em dia! 🎉</p>
-                          <p className="font-body text-[11px] text-primary-foreground/20 mt-1">Nenhuma notificação pendente</p>
+                          <p className="font-body text-[13px] text-primary-foreground/55">Tudo em dia! 🎉</p>
+                          <p className="font-body text-[11px] text-primary-foreground/55 mt-1">Nenhuma notificação pendente</p>
                         </div>
                       ) : (
                         activeAgendaNotifs.map((n, i) => {
@@ -1950,21 +1948,21 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                   <p className="font-body text-[13px] font-medium text-primary-foreground truncate mt-0.5">
                                     {getClientName(n.ag.user_id, (n.ag as any).cliente_nome)}
                                   </p>
-                                  <p className="font-body text-[11px] text-primary-foreground/40 truncate">
+                                  <p className="font-body text-[11px] text-primary-foreground/55 truncate">
                                     {n.ag.servico}{n.ag.variacao ? ` · ${n.ag.variacao}` : ""}
                                   </p>
                                   <div className="flex items-center gap-2 mt-1">
                                     <span className="font-heading text-[13px] font-bold text-primary-foreground">
                                       R$ {Number(n.ag.valor).toFixed(2).replace(".", ",")}
                                     </span>
-                                    <span className="font-body text-[10px] text-primary-foreground/30">
+                                    <span className="font-body text-[11px] text-primary-foreground/55">
                                       {new Date(n.ag.data_agendamento + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })} · {n.ag.horario}
                                     </span>
                                   </div>
                                   <div className="flex items-center gap-1.5 mt-2">
                                     <button
                                       onClick={() => dismissAgendaNotif(n.ag.id, n.tipo)}
-                                      className="flex items-center gap-1 rounded-lg px-2 py-1 bg-primary-foreground/[0.06] text-primary-foreground/40 text-[10px] font-body font-medium border border-primary-foreground/[0.08] hover:bg-primary-foreground/[0.1] hover:text-primary-foreground/60 transition-all"
+                                      className="flex items-center gap-1 rounded-lg px-2 py-1 bg-primary-foreground/[0.06] text-primary-foreground/55 text-[11px] font-body font-medium border border-primary-foreground/[0.08] hover:bg-primary-foreground/[0.1] hover:text-primary-foreground/60 transition-all"
                                     >
                                       <CheckCircle className="h-3 w-3" /> Lida
                                     </button>
@@ -1984,7 +1982,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
 
               {/* Alert banner */}
               {activeAgendaNotifs.filter(n => n.tipo === "hoje" || n.tipo === "falta").length > 0 && (
-                <div className="flex items-center gap-2 rounded-xl border border-gold/30 bg-gold/10 px-3 py-2.5">
+                <div className="flex items-center gap-2 rounded-xl border border-brand/30 bg-brand/10 px-3 py-2.5">
                   <Bell className="h-4 w-4 text-gold shrink-0" />
                   <p className="font-body text-[12px] text-gold flex-1">
                     <strong>{activeAgendaNotifs.filter(n => n.tipo === "hoje").length}</strong> atendimento(s) hoje
@@ -2010,7 +2008,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                     <Button
                       type="button"
                       variant="secondary"
-                      className="h-11 flex-[2] rounded-2xl bg-gold/10 px-4 text-gold hover:bg-gold/20 justify-center"
+                      className="h-11 flex-[2] rounded-2xl bg-brand/10 px-4 text-brand-soft hover:bg-brand/20 justify-center"
                     >
                       <Calendar className="h-4 w-4 mr-2" />
                       {selectedAgendaDateObj.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}
@@ -2019,7 +2017,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                     <PopoverContent align="end" className="w-auto rounded-3xl border border-primary-foreground/[0.06] bg-background p-0">
                       <div className="border-b border-primary-foreground/[0.06] px-4 py-3">
                         <p className="font-heading text-[15px] font-semibold text-primary-foreground">Selecionar data</p>
-                        <p className="font-body text-[11px] text-primary-foreground/35">Os dias marcados têm pedido</p>
+                        <p className="font-body text-[11px] text-primary-foreground/55">Os dias marcados têm pedido</p>
                       </div>
                       <DatePickerCalendar
                         mode="single"
@@ -2029,7 +2027,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                           hasAppointments: agendaDatesWithAppointments.map((dateKey) => parseDateKey(dateKey)),
                         }}
                         modifiersClassNames={{
-                          hasAppointments: "relative after:absolute after:bottom-1 after:left-1/2 after:h-1.5 after:w-1.5 after:-translate-x-1/2 after:rounded-full after:bg-gold",
+                          hasAppointments: "relative after:absolute after:bottom-1 after:left-1/2 after:h-1.5 after:w-1.5 after:-translate-x-1/2 after:rounded-full after:bg-brand",
                         }}
                         initialFocus
                       />
@@ -2038,20 +2036,20 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                 </div>
 
               <section className="overflow-hidden rounded-[28px] border border-gold/15 bg-gradient-to-br from-primary-foreground/[0.08] to-primary-foreground/[0.04] shadow-[0_8px_32px_-12px_rgba(0,0,0,0.5)]">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gold/10 bg-gradient-to-r from-gold/[0.06] to-transparent px-4 py-4 lg:px-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-brand/10 bg-gradient-to-r from-brand/[0.06] to-transparent px-4 py-4 lg:px-5">
                   <div className="min-w-0">
                     <p className="font-body text-[11px] uppercase tracking-[0.22em] text-gold/60">Agenda do dia</p>
                     <div className="mt-1 flex items-center gap-2">
                       <button
                         onClick={() => setSelectedAgendaDate(shiftDate(selectedAgendaDate, -1))}
-                        className="flex h-8 w-8 items-center justify-center rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.08] text-primary-foreground/70 transition-all hover:border-gold/30 hover:bg-gold/10 hover:text-gold"
+                        className="flex h-8 w-8 items-center justify-center rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.08] text-primary-foreground/70 transition-all hover:border-brand/30 hover:bg-brand/10 hover:text-brand-soft"
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </button>
                       <h3 className="font-heading text-[22px] font-semibold capitalize text-primary-foreground">{selectedAgendaLabel}</h3>
                       <button
                         onClick={() => setSelectedAgendaDate(shiftDate(selectedAgendaDate, 1))}
-                        className="flex h-8 w-8 items-center justify-center rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.08] text-primary-foreground/70 transition-all hover:border-gold/30 hover:bg-gold/10 hover:text-gold"
+                        className="flex h-8 w-8 items-center justify-center rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.08] text-primary-foreground/70 transition-all hover:border-brand/30 hover:bg-brand/10 hover:text-brand-soft"
                       >
                         <ChevronRight className="h-4 w-4" />
                       </button>
@@ -2063,15 +2061,15 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
 
                   <div className="grid w-full grid-cols-3 gap-2 lg:w-auto lg:min-w-[360px]">
                     <div className="rounded-2xl border border-primary-foreground/10 bg-primary-foreground/[0.06] px-3 py-2">
-                      <p className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/50">Pedidos</p>
+                      <p className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/50">Pedidos</p>
                       <p className="font-body text-[15px] font-semibold text-primary-foreground">{selectedAgendaItems.length}</p>
                     </div>
                     <div className="rounded-2xl border border-primary-foreground/10 bg-primary-foreground/[0.06] px-3 py-2">
-                      <p className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/50">Previsto</p>
+                      <p className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/50">Previsto</p>
                       <p className="font-body text-[13px] font-semibold text-primary-foreground">R$ {selectedAgendaTotal.toFixed(0)}</p>
                     </div>
-                    <div className="rounded-2xl border border-gold/30 bg-gold/15 px-3 py-2 shadow-[0_2px_12px_-2px_hsl(var(--gold)/0.25)]">
-                      <p className="font-body text-[10px] uppercase tracking-wider text-gold/80">Recebido</p>
+                    <div className="rounded-2xl border border-brand/30 bg-brand/15 px-3 py-2 shadow-[0_2px_12px_-2px_hsl(var(--brand)/0.25)]">
+                      <p className="font-body text-[11px] uppercase tracking-wider text-gold/80">Recebido</p>
                       <p className="font-body text-[13px] font-semibold text-gold">R$ {selectedAgendaPago.toFixed(0)}</p>
                     </div>
                   </div>
@@ -2110,11 +2108,11 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                             return (
                               <div key={`empty-${slotMins}`} className="flex group min-h-[50px] transition-all">
                                 <div className="w-14 shrink-0 flex justify-end pr-3 pt-1 border-r border-primary-foreground/10 mr-3 relative">
-                                  <span className="font-body text-[11px] font-medium text-primary-foreground/40 group-hover:text-gold transition-colors">{timeString}</span>
+                                  <span className="font-body text-[11px] font-medium text-primary-foreground/55 group-hover:text-brand-soft transition-colors">{timeString}</span>
                                   <div className="absolute right-[-4px] top-2.5 w-2 h-2 rounded-full bg-primary-foreground/10" />
                                 </div>
                                 <div className="flex-1 pb-1">
-                                  <button onClick={() => openManualRegister(timeString)} className="w-full h-full min-h-[46px] rounded-xl border border-dashed border-primary-foreground/15 bg-primary-foreground/[0.01] flex items-center px-4 text-primary-foreground/30 hover:bg-gold/[0.03] hover:text-gold/80 hover:border-gold/30 transition-all group-hover:border-primary-foreground/30">
+                                  <button onClick={() => openManualRegister(timeString)} className="w-full h-full min-h-[46px] rounded-xl border border-dashed border-primary-foreground/15 bg-primary-foreground/[0.01] flex items-center px-4 text-primary-foreground/55 hover:bg-brand/[0.03] hover:text-brand-soft/80 hover:border-brand/30 transition-all group-hover:border-primary-foreground/30">
                                     <Plus className="w-3.5 h-3.5 mr-2" />
                                     <span className="font-body text-[12px] font-medium">Agendar</span>
                                   </button>
@@ -2130,8 +2128,8 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                           return (
                             <div key={`slot-${slotMins}`} className="flex group relative">
                               <div className="w-14 shrink-0 flex justify-end pr-3 pt-1 border-r border-primary-foreground/10 mr-3 relative">
-                                <span className="font-body text-[11px] font-medium text-primary-foreground/40">{timeString}</span>
-                                <div className="absolute right-[-4px] top-2.5 w-2 h-2 rounded-full bg-gold shadow-[0_0_8px_hsl(var(--gold)/0.6)]" />
+                                <span className="font-body text-[11px] font-medium text-primary-foreground/55">{timeString}</span>
+                                <div className="absolute right-[-4px] top-2.5 w-2 h-2 rounded-full bg-brand shadow-[0_0_8px_hsl(var(--brand)/0.6)]" />
                               </div>
                               <div className="flex-1 relative pb-1 min-h-[50px]">
                                 {startingAppts.map((a, idx) => {
@@ -2200,8 +2198,8 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                     return (
                       <div className="space-y-3">
                         {/* Cliente */}
-                        <div className="rounded-2xl border border-gold/20 bg-gold/5 p-3">
-                          <p className="font-body text-[10px] uppercase tracking-wider text-gold/70 mb-1">Cliente</p>
+                        <div className="rounded-2xl border border-brand/20 bg-brand/5 p-3">
+                          <p className="font-body text-[11px] uppercase tracking-wider text-gold/70 mb-1">Cliente</p>
                           <p className="font-heading text-[16px] font-semibold text-primary-foreground">{getClientName(a.user_id, a.cliente_nome)}</p>
                           {cliente?.whatsapp && (
                             <a
@@ -2219,16 +2217,16 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                         {/* Serviço + data/hora */}
                         <div className="grid grid-cols-2 gap-2">
                           <div className="col-span-2 rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.04] p-3">
-                            <p className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/40 mb-1">Serviço</p>
+                            <p className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/55 mb-1">Serviço</p>
                             <p className="font-body text-[14px] font-medium text-primary-foreground">{a.servico}{a.variacao ? ` · ${a.variacao}` : ""}</p>
                             <p className="font-body text-[11px] text-primary-foreground/50 mt-0.5">Duração: {a.duracao_minutos || 60} min{(a as any).foi_estendido ? " (estendido)" : ""}</p>
                           </div>
                           <div className="rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.04] p-3">
-                            <p className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/40 mb-1">Data</p>
+                            <p className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/55 mb-1">Data</p>
                             <p className="font-body text-[13px] font-medium text-primary-foreground">{formatDate(a.data_agendamento)}</p>
                           </div>
                           <div className="rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.04] p-3">
-                            <p className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/40 mb-1">Horário</p>
+                            <p className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/55 mb-1">Horário</p>
                             <p className="font-body text-[13px] font-medium text-primary-foreground">{a.horario}</p>
                           </div>
                         </div>
@@ -2236,14 +2234,14 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                         {/* Observações */}
                         {a.observacao && (
                           <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
-                            <p className="font-body text-[10px] uppercase tracking-wider text-amber-400/80 mb-1">📝 Observações do cliente</p>
+                            <p className="font-body text-[11px] uppercase tracking-wider text-amber-400/80 mb-1">📝 Observações do cliente</p>
                             <p className="font-body text-[13px] text-amber-100/95 leading-relaxed whitespace-pre-wrap break-words">{a.observacao}</p>
                           </div>
                         )}
 
                         {/* Pagamento */}
-                        <div className="rounded-xl border border-gold/15 bg-gradient-to-br from-gold/[0.08] to-gold/[0.02] p-3 space-y-1.5">
-                          <p className="font-body text-[10px] uppercase tracking-wider text-gold/70">Pagamento</p>
+                        <div className="rounded-xl border border-brand/15 bg-gradient-to-br from-brand/[0.08] to-brand/[0.02] p-3 space-y-1.5">
+                          <p className="font-body text-[11px] uppercase tracking-wider text-gold/70">Pagamento</p>
                           <div className="flex items-center justify-between">
                             <p className="font-body text-[12px] text-primary-foreground/60">Valor total</p>
                             <p className="font-heading text-[15px] font-semibold text-gold">R$ {valorTotal.toFixed(2).replace(".", ",")}</p>
@@ -2272,7 +2270,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                               {Number(a.valor_gorjeta) > 0 && (
                                 <div className="flex items-center justify-between">
                                   <p className="font-body text-[12px] text-primary-foreground/60">Gorjeta (extra)</p>
-                                  <p className="font-body text-[12px] font-medium text-purple-300">R$ {Number(a.valor_gorjeta).toFixed(2).replace(".", ",")}</p>
+                                  <p className="font-body text-[12px] font-medium text-brand-soft">R$ {Number(a.valor_gorjeta).toFixed(2).replace(".", ",")}</p>
                                 </div>
                               )}
                               {Number(a.valor_troco) > 0 && (
@@ -2308,27 +2306,27 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                           {statusBadge(a.status)}
                           {pagamentoBadge(a)}
                           {a.origem === "whatsapp_bot" && (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-green-500/30 bg-green-500/10 px-2 py-0.5 font-body text-[10px] font-semibold uppercase tracking-wide text-green-400">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-green-500/30 bg-green-500/10 px-2 py-0.5 font-body text-[11px] font-semibold uppercase tracking-wide text-green-400">
                               <WhatsAppIcon className="h-3 w-3" /> WhatsApp
                             </span>
                           )}
                           {a.origem === "admin_manual" && (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-gold/30 bg-gold/10 px-2 py-0.5 font-body text-[10px] font-semibold uppercase tracking-wide text-gold">Presencial</span>
+                            <span className="inline-flex items-center gap-1 rounded-full border border-brand/30 bg-brand/10 px-2 py-0.5 font-body text-[11px] font-semibold uppercase tracking-wide text-brand-soft">Presencial</span>
                           )}
                           {a.origem === "app" && (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-blue-400/30 bg-blue-400/10 px-2 py-0.5 font-body text-[10px] font-semibold uppercase tracking-wide text-blue-400">App</span>
+                            <span className="inline-flex items-center gap-1 rounded-full border border-blue-400/30 bg-blue-400/10 px-2 py-0.5 font-body text-[11px] font-semibold uppercase tracking-wide text-blue-400">App</span>
                           )}
                         </div>
 
                         {/* Metadados */}
                         <div className="rounded-xl border border-primary-foreground/[0.06] bg-primary-foreground/[0.02] p-3 space-y-1">
                           <div className="flex items-center justify-between">
-                            <p className="font-body text-[11px] text-primary-foreground/40">Criado em</p>
+                            <p className="font-body text-[11px] text-primary-foreground/55">Criado em</p>
                             <p className="font-body text-[11px] text-primary-foreground/70">{new Date(a.created_at).toLocaleString("pt-BR")}</p>
                           </div>
                           <div className="flex items-center justify-between">
-                            <p className="font-body text-[11px] text-primary-foreground/40">ID</p>
-                            <p className="font-body text-[10px] text-primary-foreground/40 font-mono">{a.id.slice(0, 8)}</p>
+                            <p className="font-body text-[11px] text-primary-foreground/55">ID</p>
+                            <p className="font-body text-[11px] text-primary-foreground/55 font-mono">{a.id.slice(0, 8)}</p>
                           </div>
                         </div>
 
@@ -2382,7 +2380,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                 });
                                 setAgendaLinkOpen(true);
                               }}
-                              className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-gold/30 bg-gold/10 px-4 py-2.5 font-body text-[12px] font-medium text-gold hover:bg-gold/20 transition-all"
+                              className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-brand/30 bg-brand/10 px-4 py-2.5 font-body text-[12px] font-medium text-brand-soft hover:bg-brand/20 transition-all"
                             >
                               <Link2 className="h-3.5 w-3.5" /> Gerar Link
                             </button>
@@ -2392,7 +2390,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                         {cliente && (
                           <button
                             onClick={() => { setDetalheAgendamento(null); setTab("clientes"); setSelectedClient(cliente.id); }}
-                            className="w-full flex items-center justify-center gap-2 rounded-xl border border-gold/30 bg-gold/10 px-4 py-2.5 font-body text-[12px] font-medium text-gold hover:bg-gold/20 transition-all"
+                            className="w-full flex items-center justify-center gap-2 rounded-xl border border-brand/30 bg-brand/10 px-4 py-2.5 font-body text-[12px] font-medium text-brand-soft hover:bg-brand/20 transition-all"
                           >
                             <Users className="h-3.5 w-3.5" /> Ver perfil completo do cliente
                           </button>
@@ -2416,7 +2414,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                   </DialogHeader>
                   <div className="space-y-4 mt-4">
                     <div className="space-y-1.5 relative z-20">
-                      <label className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/50">Buscar Serviço p/ Adicionar</label>
+                      <label className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/50">Buscar Serviço p/ Adicionar</label>
                       <div className="relative group">
                         <div className="absolute left-3 top-1/2 -translate-y-1/2">
                           <Search className="h-4 w-4 text-primary-foreground/50" />
@@ -2427,7 +2425,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                           value={editAgServicoSearch}
                           onFocus={() => setEditAgServicoOpen(true)}
                           onChange={(e) => { setEditAgServicoSearch(e.target.value); setEditAgServicoOpen(true); }}
-                          className="w-full pl-9 px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] focus:outline-none focus:border-gold/60 focus:ring-1 focus:ring-gold/40"
+                          className="w-full pl-9 px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] focus:outline-none focus:border-brand/60 focus:ring-1 focus:ring-brand/40"
                         />
                       </div>
                       
@@ -2437,7 +2435,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                             {manualServicos
                               .filter(s => s.nome.toLowerCase().includes(editAgServicoSearch.toLowerCase()))
                               .length === 0 ? (
-                              <p className="px-4 py-3 font-body text-[12px] text-primary-foreground/30 text-center">Nenhum serviço encontrado</p>
+                              <p className="px-4 py-3 font-body text-[12px] text-primary-foreground/55 text-center">Nenhum serviço encontrado</p>
                             ) : (
                               manualServicos
                                 .filter(s => s.nome.toLowerCase().includes(editAgServicoSearch.toLowerCase()))
@@ -2456,7 +2454,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                       setEditAgServicoSearch("");
                                       setEditAgServicoOpen(false);
                                     }}
-                                    className="w-full text-left px-4 py-3 font-body text-[13px] transition-all hover:bg-gold/10 text-primary-foreground flex items-center justify-between gap-3"
+                                    className="w-full text-left px-4 py-3 font-body text-[13px] transition-all hover:bg-brand/10 text-primary-foreground flex items-center justify-between gap-3"
                                   >
                                     <span className="font-medium truncate">{s.nome}</span>
                                     <span className="text-[11px] text-gold/70 tabular-nums flex-shrink-0">R$ {s.preco.toFixed(2).replace(".", ",")}</span>
@@ -2472,76 +2470,76 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                     </div>
 
                     <div className="space-y-1.5 relative z-10">
-                      <label className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/50">Serviço(s) Atual(is) / Editável</label>
+                      <label className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/50">Serviço(s) Atual(is) / Editável</label>
                       <input
                         type="text"
                         value={editAgServico}
                         onChange={(e) => setEditAgServico(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] focus:outline-none focus:border-gold/60 focus:ring-1 focus:ring-gold/40"
+                        className="w-full px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] focus:outline-none focus:border-brand/60 focus:ring-1 focus:ring-brand/40"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1.5">
-                        <label className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/50">Data</label>
+                        <label className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/50">Data</label>
                         <input
                           type="date"
                           value={editAgData}
                           onChange={(e) => setEditAgData(e.target.value)}
-                          className="w-full px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] focus:outline-none focus:border-gold/60 focus:ring-1 focus:ring-gold/40"
+                          className="w-full px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] focus:outline-none focus:border-brand/60 focus:ring-1 focus:ring-brand/40"
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/50">Horário</label>
+                        <label className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/50">Horário</label>
                         <input
                           type="time"
                           value={editAgHorario}
                           onChange={(e) => setEditAgHorario(e.target.value)}
-                          className="w-full px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] focus:outline-none focus:border-gold/60 focus:ring-1 focus:ring-gold/40"
+                          className="w-full px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] focus:outline-none focus:border-brand/60 focus:ring-1 focus:ring-brand/40"
                         />
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1.5">
-                        <label className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/50">Valor Total (R$)</label>
+                        <label className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/50">Valor Total (R$)</label>
                         <input
                           type="number"
                           step="0.01"
                           min="0"
                           value={editAgValor}
                           onChange={(e) => setEditAgValor(e.target.value)}
-                          className="w-full px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] focus:outline-none focus:border-gold/60 focus:ring-1 focus:ring-gold/40"
+                          className="w-full px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] focus:outline-none focus:border-brand/60 focus:ring-1 focus:ring-brand/40"
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/50">Valor Pago (R$)</label>
+                        <label className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/50">Valor Pago (R$)</label>
                         <input
                           type="number"
                           step="0.01"
                           min="0"
                           value={editAgValorPago}
                           onChange={(e) => setEditAgValorPago(e.target.value)}
-                          className="w-full px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] focus:outline-none focus:border-gold/60 focus:ring-1 focus:ring-gold/40"
+                          className="w-full px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] focus:outline-none focus:border-brand/60 focus:ring-1 focus:ring-brand/40"
                         />
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1.5">
-                        <label className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/50">Duração (min)</label>
+                        <label className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/50">Duração (min)</label>
                         <input
                           type="number"
                           step="5"
                           min="5"
                           value={editAgDuracao}
                           onChange={(e) => setEditAgDuracao(Number(e.target.value))}
-                          className="w-full px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] focus:outline-none focus:border-gold/60 focus:ring-1 focus:ring-gold/40"
+                          className="w-full px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] focus:outline-none focus:border-brand/60 focus:ring-1 focus:ring-brand/40"
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/50">Forma de Pagamento</label>
+                        <label className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/50">Forma de Pagamento</label>
                         <select
                           value={editAgFormaPagamento}
                           onChange={(e) => setEditAgFormaPagamento(e.target.value)}
-                          className="w-full px-3 py-2.5 rounded-xl bg-[#1a1a1a] border border-white/[0.08] text-primary-foreground font-body text-[13px] focus:outline-none focus:border-gold/60 focus:ring-1 focus:ring-gold/40"
+                          className="w-full px-3 py-2.5 rounded-xl bg-[#1a1a1a] border border-white/[0.08] text-primary-foreground font-body text-[13px] focus:outline-none focus:border-brand/60 focus:ring-1 focus:ring-brand/40"
                         >
                           <option value="">Nenhuma (Pendente)</option>
                           <option value="PIX">PIX</option>
@@ -2585,7 +2583,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                     <button
                       onClick={handleSaveEditAgendamento}
                       disabled={editAgSaving}
-                      className="flex-1 px-4 py-2.5 rounded-xl bg-gold text-charcoal font-body font-semibold text-[13px] hover:bg-gold/90 transition-all disabled:opacity-50"
+                      className="flex-1 px-4 py-2.5 rounded-xl bg-brand text-white font-body font-semibold text-[13px] hover:bg-brand/90 transition-all disabled:opacity-50"
                     >
                       {editAgSaving ? "Salvando..." : "Salvar Alterações"}
                     </button>
@@ -2597,14 +2595,14 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
               <Dialog open={showManualRegister} onOpenChange={setShowManualRegister}>
                 <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] sm:max-w-md max-h-[88dvh] overflow-y-auto overflow-x-hidden bg-charcoal/95 backdrop-blur-xl border border-gold/25 rounded-[1.75rem] p-0 shadow-2xl">
                   {/* Gold halos */}
-                  <div aria-hidden className="pointer-events-none absolute -top-20 -left-20 w-44 h-44 bg-gold/15 blur-[80px] rounded-full" />
-                  <div aria-hidden className="pointer-events-none absolute -bottom-24 -right-20 w-52 h-52 bg-gold/[0.06] blur-[100px] rounded-full" />
+                  <div aria-hidden className="pointer-events-none absolute -top-20 -left-20 w-44 h-44 bg-brand/15 blur-[80px] rounded-full" />
+                  <div aria-hidden className="pointer-events-none absolute -bottom-24 -right-20 w-52 h-52 bg-brand/[0.06] blur-[100px] rounded-full" />
 
                   {/* Header */}
                   <div className="relative px-5 sm:px-6 pt-5 sm:pt-6 pb-4 border-b border-white/[0.06]">
                     <DialogHeader>
                       <DialogTitle className="font-heading text-[17px] sm:text-[18px] font-semibold text-primary-foreground flex items-center gap-3 tracking-wide">
-                        <span className="w-10 h-10 rounded-xl bg-gold/10 border border-gold/30 flex items-center justify-center shadow-[0_0_20px_-8px_hsl(var(--gold)/0.6)]">
+                        <span className="w-10 h-10 rounded-xl bg-brand/10 border border-brand/30 flex items-center justify-center shadow-[0_0_20px_-8px_hsl(var(--brand)/0.6)]">
                           <PlusCircle className="w-5 h-5 text-gold" />
                         </span>
                         Registro Manual
@@ -2618,10 +2616,10 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                     <div className="relative space-y-2.5">
                       <div className="flex items-center justify-between px-1">
                         <label className="font-body text-[11px] uppercase tracking-[0.2em] text-gold font-bold drop-shadow-[0_0_8px_rgba(255,215,0,0.5)] flex items-center gap-1.5">
-                          Serviços da comanda <span className="text-primary-foreground/40 normal-case tracking-normal font-normal">(opcional)</span>
+                          Serviços da comanda <span className="text-primary-foreground/55 normal-case tracking-normal font-normal">(opcional)</span>
                         </label>
                         {manualItens.length > 0 && (
-                          <span className="font-body text-[10px] text-gold/70 tabular-nums">{manualItens.length} {manualItens.length === 1 ? "item" : "itens"}</span>
+                          <span className="font-body text-[11px] text-gold/70 tabular-nums">{manualItens.length} {manualItens.length === 1 ? "item" : "itens"}</span>
                         )}
                       </div>
 
@@ -2631,7 +2629,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                           <span className="text-[14px] shrink-0 mt-0.5">📅</span>
                           <div>
                             <p className="font-body text-[11px] font-semibold text-blue-300">Reserva sem serviço definido</p>
-                            <p className="font-body text-[10px] text-blue-400/70 mt-0.5 leading-snug">Você pode salvar assim para reservar o horário (R$ 0,00). Edite depois para adicionar os serviços e valores.</p>
+                            <p className="font-body text-[11px] text-blue-400/70 mt-0.5 leading-snug">Você pode salvar assim para reservar o horário (R$ 0,00). Edite depois para adicionar os serviços e valores.</p>
                           </div>
                         </div>
                       )}
@@ -2640,19 +2638,19 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                       {(manualItens.length > 0 || manualCredito > 0) && (
                         <div className="space-y-2">
                           {manualItens.map((it, idx) => (
-                            <div key={it.id} className="rounded-2xl border border-gold/20 bg-gold/[0.05] backdrop-blur-sm p-3">
+                            <div key={it.id} className="rounded-2xl border border-brand/20 bg-brand/[0.05] backdrop-blur-sm p-3">
                               <div className="flex items-start justify-between gap-2 mb-2">
                                 <p className="font-body text-[13px] font-medium text-primary-foreground flex-1 min-w-0 break-words flex items-center gap-1.5">
                                   <span className="text-gold/60 tabular-nums">{idx + 1}.</span>
                                   {it.nome}
                                   {it.isProduct && (
-                                    <span className="text-[9px] bg-blue-500/20 text-blue-300 px-1.5 py-0.5 rounded uppercase tracking-wider font-bold">Produto</span>
+                                    <span className="text-[10px] bg-blue-500/20 text-blue-300 px-1.5 py-0.5 rounded uppercase tracking-wider font-bold">Produto</span>
                                   )}
                                 </p>
                                 <button
                                   type="button"
                                   onClick={() => removeManualItem(it.id)}
-                                  className="flex-shrink-0 w-8 h-8 rounded-xl bg-rose/10 hover:bg-rose/20 text-rose flex items-center justify-center transition-colors"
+                                  className="flex-shrink-0 w-8 h-8 rounded-xl bg-rose/10 hover:bg-rose/20 text-brand-soft flex items-center justify-center transition-colors"
                                   aria-label="Remover item"
                                 >
                                   <X className="h-4 w-4" />
@@ -2660,7 +2658,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                               </div>
                               <div className="grid grid-cols-2 gap-2">
                                 <div>
-                                  <label className="font-body text-[9px] uppercase tracking-wider text-primary-foreground/40 mb-1 block">
+                                  <label className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/55 mb-1 block">
                                     {it.isProduct ? "Valor Unitário (R$)" : "Valor (R$)"}
                                   </label>
                                   <input
@@ -2671,13 +2669,13 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                     value={it.valor || ""}
                                     onChange={(e) => updateManualItem(it.id, { valor: Number(e.target.value) || 0 })}
                                     placeholder="0,00"
-                                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] tabular-nums focus:outline-none focus:border-gold/60 focus:ring-1 focus:ring-gold/40 transition-all"
+                                    className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] tabular-nums focus:outline-none focus:border-brand/60 focus:ring-1 focus:ring-brand/40 transition-all"
                                   />
                                 </div>
                                 <div>
                                   {it.isProduct ? (
                                     <>
-                                      <label className="font-body text-[9px] uppercase tracking-wider text-primary-foreground/40 mb-1 block flex justify-between">
+                                      <label className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/55 mb-1 block flex justify-between">
                                         <span>Quantidade</span>
                                         <span className="text-blue-400/70">Estoque: {it.estoque}</span>
                                       </label>
@@ -2703,7 +2701,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                     </>
                                   ) : (
                                     <>
-                                      <label className="font-body text-[9px] uppercase tracking-wider text-primary-foreground/40 mb-1 block">Duração (min)</label>
+                                      <label className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/55 mb-1 block">Duração (min)</label>
                                       <input
                                         type="number"
                                         inputMode="numeric"
@@ -2711,7 +2709,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                         step={5}
                                         value={it.duracao || ""}
                                         onChange={(e) => updateManualItem(it.id, { duracao: Number(e.target.value) || 0 })}
-                                        className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] tabular-nums focus:outline-none focus:border-gold/60 focus:ring-1 focus:ring-gold/40 transition-all"
+                                        className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[13px] tabular-nums focus:outline-none focus:border-brand/60 focus:ring-1 focus:ring-brand/40 transition-all"
                                       />
                                     </>
                                   )}
@@ -2732,17 +2730,17 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                             return (
                               <>
                                 {manualItens.length > 0 && (
-                                  <div className={`flex items-center justify-between rounded-2xl border px-4 py-3 shadow-[0_0_24px_-12px_hsl(var(--gold)/0.6)] ${
+                                  <div className={`flex items-center justify-between rounded-2xl border px-4 py-3 shadow-[0_0_24px_-12px_hsl(var(--brand)/0.6)] ${
                                     descontoCredito > 0 || manualCredito > 0
-                                      ? "border-gold/20 bg-gold/5"
-                                      : "border-gold/30 bg-gold/10"
+                                      ? "border-brand/20 bg-brand/5"
+                                      : "border-brand/30 bg-brand/10"
                                   }`}>
-                                    <span className="font-body text-[10px] uppercase tracking-[0.2em] text-primary-foreground/70 font-semibold">Total dos serviços</span>
+                                    <span className="font-body text-[11px] uppercase tracking-[0.2em] text-primary-foreground/70 font-semibold">Total dos serviços</span>
                                     <div className="text-right">
                                       <p className={`font-heading text-[16px] font-semibold tabular-nums leading-none ${
-                                        descontoCredito > 0 ? "line-through text-primary-foreground/40" : "text-gold"
+                                        descontoCredito > 0 ? "line-through text-primary-foreground/55" : "text-gold"
                                       }`}>R$ {manualValorTotal.toFixed(2).replace(".", ",")}</p>
-                                      <p className="font-body text-[10px] text-primary-foreground/50 mt-1 tabular-nums">{manualDuracaoTotal} min</p>
+                                      <p className="font-body text-[11px] text-primary-foreground/50 mt-1 tabular-nums">{manualDuracaoTotal} min</p>
                                     </div>
                                   </div>
                                 )}
@@ -2761,12 +2759,12 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                       <span className="font-heading text-[16px] font-bold text-blue-300 tabular-nums">R$ {totalComDesconto.toFixed(2).replace(".", ",")}</span>
                                     </div>
                                     {clienteCredito > descontoCredito && (
-                                      <p className="font-body text-[10px] text-blue-400/70">
+                                      <p className="font-body text-[11px] text-blue-400/70">
                                         Saldo restante após desconto: R$ {(clienteCredito - descontoCredito).toFixed(2).replace(".", ",")}
                                       </p>
                                     )}
                                     {clienteCredito <= manualValorTotal && clienteCredito > 0 && (
-                                      <p className="font-body text-[10px] text-amber-400/80">
+                                      <p className="font-body text-[11px] text-amber-400/80">
                                         ⚠️ Crédito esgotado após este atendimento
                                       </p>
                                     )}
@@ -2777,7 +2775,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                   <div className="flex items-center justify-between rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 shadow-[0_0_24px_-12px_rgba(16,185,129,0.4)]">
                                     <div className="flex items-center gap-2">
                                       <span className="text-[14px]">💰</span>
-                                      <span className="font-body text-[10px] uppercase tracking-[0.2em] text-emerald-400 font-semibold">Crédito Adicionado</span>
+                                      <span className="font-body text-[11px] uppercase tracking-[0.2em] text-emerald-400 font-semibold">Crédito Adicionado</span>
                                     </div>
                                     <div className="text-right">
                                       <p className="font-heading text-[16px] font-semibold tabular-nums leading-none text-emerald-400">
@@ -2812,7 +2810,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                           value={manualServicoSearch}
                           onFocus={() => setManualServicoOpen(true)}
                           onChange={(e) => { setManualServicoSearch(e.target.value); setManualServicoOpen(true); }}
-                          className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[14px] focus:outline-none focus:border-gold/60 focus:ring-2 focus:ring-gold/30 placeholder:text-primary-foreground/30 backdrop-blur-sm transition-all shadow-[0_4px_20px_-8px_rgba(0,0,0,0.5)] hover:bg-white/[0.06]"
+                          className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-primary-foreground font-body text-[14px] focus:outline-none focus:border-brand/60 focus:ring-2 focus:ring-brand/30 placeholder:text-primary-foreground/45 backdrop-blur-sm transition-all shadow-[0_4px_20px_-8px_rgba(0,0,0,0.5)] hover:bg-white/[0.06]"
                         />
                       </div>
 
@@ -2826,7 +2824,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                               ].filter(item => item.nome.toLowerCase().includes(manualServicoSearch.toLowerCase()));
 
                               if (results.length === 0) {
-                                return <p className="px-4 py-3 font-body text-[12px] text-primary-foreground/30 text-center">Nenhum resultado encontrado</p>;
+                                return <p className="px-4 py-3 font-body text-[12px] text-primary-foreground/55 text-center">Nenhum resultado encontrado</p>;
                               }
 
                               return results.map(s => (
@@ -2838,12 +2836,12 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                     setManualServicoSearch("");
                                     setManualServicoOpen(false);
                                   }}
-                                  className="w-full text-left px-4 py-3 font-body text-[13px] transition-all hover:bg-gold/10 text-primary-foreground flex items-center justify-between gap-3"
+                                  className="w-full text-left px-4 py-3 font-body text-[13px] transition-all hover:bg-brand/10 text-primary-foreground flex items-center justify-between gap-3"
                                 >
                                   <span className="font-medium truncate flex items-center gap-2">
                                     {s.nome}
                                     {s.isProduct && (
-                                      <span className="text-[9px] bg-blue-500/20 text-blue-300 px-1.5 py-0.5 rounded uppercase tracking-wider font-bold">Produto</span>
+                                      <span className="text-[10px] bg-blue-500/20 text-blue-300 px-1.5 py-0.5 rounded uppercase tracking-wider font-bold">Produto</span>
                                     )}
                                   </span>
                                   <span className="text-[11px] text-gold/70 tabular-nums flex-shrink-0">R$ {s.preco.toFixed(2).replace(".", ",")}</span>
@@ -2873,14 +2871,14 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                           value={manualClienteSearch}
                           onFocus={() => setManualClienteOpen(true)}
                           onChange={(e) => { setManualClienteSearch(e.target.value); setManualClienteOpen(true); }}
-                          className={`w-full pl-12 pr-10 py-3.5 rounded-2xl border font-body text-[14px] focus:outline-none focus:border-gold/60 focus:ring-2 focus:ring-gold/30 placeholder:text-primary-foreground/30 backdrop-blur-sm transition-all shadow-[0_4px_20px_-8px_rgba(0,0,0,0.5)] hover:bg-white/[0.06] ${
-                            manualCliente ? "border-gold/60 text-gold font-medium bg-gold/[0.08]" : "border-gold/40 text-primary-foreground bg-white/[0.08]"
+                          className={`w-full pl-12 pr-10 py-3.5 rounded-2xl border font-body text-[14px] focus:outline-none focus:border-brand/60 focus:ring-2 focus:ring-brand/30 placeholder:text-primary-foreground/45 backdrop-blur-sm transition-all shadow-[0_4px_20px_-8px_rgba(0,0,0,0.5)] hover:bg-white/[0.06] ${
+                            manualCliente ? "border-brand/60 text-brand-soft font-medium bg-brand/[0.08]" : "border-gold/40 text-primary-foreground bg-white/[0.08]"
                           }`}
                         />
                         {manualCliente && (
                           <button
                             onClick={() => { setManualCliente(""); setManualClienteSearch(""); setManualClienteNome(""); setManualClienteTelefone(""); }}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-rose/10 hover:bg-rose/20 text-rose flex items-center justify-center transition-colors z-10"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-rose/10 hover:bg-rose/20 text-brand-soft flex items-center justify-center transition-colors z-10"
                           >
                             <X className="h-3.5 w-3.5" />
                           </button>
@@ -2897,7 +2895,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                               Crédito a haver:
                               <span className="font-heading font-bold ml-1.5 tabular-nums">R$ {creditoSaldo.toFixed(2).replace(".", ",")}</span>
                             </p>
-                            <span className="font-body text-[10px] text-blue-400/60 italic">será descontado</span>
+                            <span className="font-body text-[11px] text-blue-400/60 italic">será descontado</span>
                           </div>
                         );
                       })()}
@@ -2908,7 +2906,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                               onMouseDown={(e) => e.preventDefault()}
                               onClick={() => { setManualCliente(""); setManualClienteNome(""); setManualClienteTelefone(""); setManualClienteSearch(""); setManualClienteOpen(false); }}
                               className={`w-full text-left px-4 py-3 font-body text-[13px] transition-all hover:bg-white/[0.04] ${
-                                !manualCliente ? "bg-white/[0.04] text-primary-foreground/70" : "text-primary-foreground/40"
+                                !manualCliente ? "bg-white/[0.04] text-primary-foreground/70" : "text-primary-foreground/55"
                               }`}
                             >
                               Sem cliente (presencial)
@@ -2956,7 +2954,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
 
                               if (matchedClientes.length === 0 && matchedAgAliases.length === 0 && manualClienteSearch) {
                                 return (
-                                  <p className="px-4 py-3 font-body text-[12px] text-primary-foreground/30 text-center">
+                                  <p className="px-4 py-3 font-body text-[12px] text-primary-foreground/55 text-center">
                                     Nenhum cliente encontrado
                                   </p>
                                 );
@@ -2974,18 +2972,18 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                         setManualClienteSearch("");
                                         setManualClienteOpen(false);
                                       }}
-                                      className={`w-full text-left px-4 py-3 font-body text-[13px] transition-all hover:bg-gold/10 flex items-center justify-between gap-3 ${
-                                        manualCliente === c.id ? "bg-gold/10 text-gold" : "text-primary-foreground"
+                                      className={`w-full text-left px-4 py-3 font-body text-[13px] transition-all hover:bg-brand/10 flex items-center justify-between gap-3 ${
+                                        manualCliente === c.id ? "bg-brand/10 text-brand-soft" : "text-primary-foreground"
                                       }`}
                                     >
                                       <span className="font-medium truncate">{c.nome}</span>
                                       <span className="flex items-center gap-2 shrink-0">
                                         {Number(c.credito_saldo || 0) > 0 && (
-                                          <span className="inline-flex items-center gap-1 rounded-full border border-blue-400/30 bg-blue-500/15 px-1.5 py-0.5 text-[9px] font-bold text-blue-300">
+                                          <span className="inline-flex items-center gap-1 rounded-full border border-blue-400/30 bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-bold text-blue-300">
                                             💳 R$ {Number(c.credito_saldo).toFixed(2).replace(".", ",")}
                                           </span>
                                         )}
-                                        <span className="text-[11px] text-primary-foreground/40 tabular-nums">{c.whatsapp}</span>
+                                        <span className="text-[11px] text-primary-foreground/55 tabular-nums">{c.whatsapp}</span>
                                       </span>
                                     </button>
                                   ))}
@@ -3000,16 +2998,16 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                         setManualClienteSearch("");
                                         setManualClienteOpen(false);
                                       }}
-                                      className="w-full text-left px-4 py-3 font-body text-[13px] transition-all hover:bg-gold/10 flex items-center justify-between gap-3 text-primary-foreground border-t border-white/[0.04]"
+                                      className="w-full text-left px-4 py-3 font-body text-[13px] transition-all hover:bg-brand/10 flex items-center justify-between gap-3 text-primary-foreground border-t border-white/[0.04]"
                                     >
                                       <div className="min-w-0">
                                         <span className="font-medium truncate block">{alias.nome}</span>
-                                        <span className="text-[10px] text-amber-300/80 block truncate">
+                                        <span className="text-[11px] text-amber-300/80 block truncate">
                                           Do agendamento{alias.viaNome ? ` · via ${alias.viaNome}` : ""} (cria cadastro ao salvar)
                                         </span>
                                       </div>
                                       {alias.whatsapp && (
-                                        <span className="text-[11px] text-primary-foreground/40 tabular-nums shrink-0">
+                                        <span className="text-[11px] text-primary-foreground/55 tabular-nums shrink-0">
                                           {alias.whatsapp}
                                         </span>
                                       )}
@@ -3027,7 +3025,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                     </div>
 
                     {!manualCliente && (
-                      <div className="space-y-4 mt-4 p-4 rounded-2xl border border-gold/30 bg-gold/[0.03] shadow-[inset_0_0_20px_rgba(212,175,55,0.05)] relative overflow-hidden">
+                      <div className="space-y-4 mt-4 p-4 rounded-2xl border border-brand/30 bg-brand/[0.03] shadow-[inset_0_0_20px_rgba(212,175,55,0.05)] relative overflow-hidden">
                         <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-white/40 via-white to-white/40 shadow-[0_0_12px_rgba(255,255,255,0.8)]"></div>
                         <div className="space-y-2.5 z-10 relative">
                           <label className="font-body text-[11px] uppercase tracking-[0.2em] text-gold font-bold px-1 block flex items-center gap-1.5">
@@ -3038,7 +3036,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                             placeholder="Ex: Maria Silva"
                             value={manualClienteNome}
                             onChange={(e) => setManualClienteNome(e.target.value)}
-                            className="w-full px-4 py-3.5 rounded-xl bg-white/[0.08] border border-gold/40 text-primary-foreground font-body text-[14px] focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/40 placeholder:text-primary-foreground/50 backdrop-blur-sm transition-all shadow-[0_2px_12px_-4px_rgba(0,0,0,0.5)]"
+                            className="w-full px-4 py-3.5 rounded-xl bg-white/[0.08] border border-gold/40 text-primary-foreground font-body text-[14px] focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/40 placeholder:text-primary-foreground/50 backdrop-blur-sm transition-all shadow-[0_2px_12px_-4px_rgba(0,0,0,0.5)]"
                           />
                         </div>
                         <div className="space-y-2.5 z-10 relative">
@@ -3050,7 +3048,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                             placeholder="Ex: (48) 99999-9999 ou +45 176 23141791"
                             value={manualClienteTelefone}
                             onChange={(e) => setManualClienteTelefone(formatWhatsappInput(e.target.value))}
-                            className="w-full px-4 py-3.5 rounded-xl bg-white/[0.08] border border-gold/40 text-primary-foreground font-body text-[14px] focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/40 placeholder:text-primary-foreground/50 backdrop-blur-sm transition-all shadow-[0_2px_12px_-4px_rgba(0,0,0,0.5)]"
+                            className="w-full px-4 py-3.5 rounded-xl bg-white/[0.08] border border-gold/40 text-primary-foreground font-body text-[14px] focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/40 placeholder:text-primary-foreground/50 backdrop-blur-sm transition-all shadow-[0_2px_12px_-4px_rgba(0,0,0,0.5)]"
                           />
                         </div>
                       </div>
@@ -3058,7 +3056,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
 
                     {/* ── Data ── */}
                     <div className="space-y-2.5">
-                      <label className="font-body text-[10px] uppercase tracking-[0.2em] text-gold/90 font-semibold px-1 block flex items-center gap-1.5">
+                      <label className="font-body text-[11px] uppercase tracking-[0.2em] text-gold/90 font-semibold px-1 block flex items-center gap-1.5">
                         Data <span className="text-red-400">*</span>
                       </label>
                       <input
@@ -3066,48 +3064,48 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                         value={manualData}
                         onChange={(e) => setManualData(e.target.value)}
                         style={{ textAlign: "left", justifyContent: "flex-start" }}
-                        className="w-full block px-4 py-3.5 rounded-2xl bg-white/[0.04] border border-gold/30 text-primary-foreground font-body text-[13px] text-left tabular-nums focus:outline-none focus:border-gold/60 focus:ring-1 focus:ring-gold/40 backdrop-blur-sm transition-all appearance-none shadow-[0_2px_10px_-4px_rgba(212,175,55,0.1)] hover:border-gold/50"
+                        className="w-full block px-4 py-3.5 rounded-2xl bg-white/[0.04] border border-gold/30 text-primary-foreground font-body text-[13px] text-left tabular-nums focus:outline-none focus:border-brand/60 focus:ring-1 focus:ring-brand/40 backdrop-blur-sm transition-all appearance-none shadow-[0_2px_10px_-4px_rgba(212,175,55,0.1)] hover:border-brand/50"
                       />
                     </div>
 
                     {/* ── Horário ── */}
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between px-1">
-                        <label className="font-body text-[10px] uppercase tracking-[0.2em] text-gold/90 font-semibold block flex items-center gap-1.5">
+                        <label className="font-body text-[11px] uppercase tracking-[0.2em] text-gold/90 font-semibold block flex items-center gap-1.5">
                           Horário do atendimento <span className="text-red-400">*</span>
                         </label>
-                        <span className="font-body text-[10px] text-gold bg-gold/10 px-2 py-0.5 rounded-md font-medium tabular-nums">{manualDuracaoTotal} min</span>
+                        <span className="font-body text-[11px] text-brand-soft bg-brand/10 px-2 py-0.5 rounded-md font-medium tabular-nums">{manualDuracaoTotal} min</span>
                       </div>
                       <div className="grid grid-cols-2 gap-2.5">
                         <div className="space-y-1.5 min-w-0">
-                          <span className="font-body text-[9px] uppercase tracking-wider text-primary-foreground/35 px-1 block truncate">Início</span>
+                          <span className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/55 px-1 block truncate">Início</span>
                           <input
                             type="time"
                             value={manualHorario}
                             onChange={(e) => handleManualHorarioChange(e.target.value)}
-                            className="w-full min-w-0 px-2 sm:px-4 py-3 rounded-2xl bg-white/[0.04] border border-gold/30 text-primary-foreground font-body text-[13px] tabular-nums text-center focus:outline-none focus:border-gold/60 focus:ring-1 focus:ring-gold/40 backdrop-blur-sm transition-all appearance-none shadow-[0_2px_10px_-4px_rgba(212,175,55,0.1)] hover:border-gold/50"
+                            className="w-full min-w-0 px-2 sm:px-4 py-3 rounded-2xl bg-white/[0.04] border border-gold/30 text-primary-foreground font-body text-[13px] tabular-nums text-center focus:outline-none focus:border-brand/60 focus:ring-1 focus:ring-brand/40 backdrop-blur-sm transition-all appearance-none shadow-[0_2px_10px_-4px_rgba(212,175,55,0.1)] hover:border-brand/50"
                           />
                         </div>
                         <div className="space-y-1.5 min-w-0">
-                          <span className="font-body text-[9px] uppercase tracking-wider text-primary-foreground/35 px-1 block truncate">Fim</span>
+                          <span className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/55 px-1 block truncate">Fim</span>
                           <input
                             type="time"
                             value={manualHorarioFim}
                             onChange={(e) => handleManualHorarioFimChange(e.target.value)}
-                            className="w-full min-w-0 px-2 sm:px-4 py-3 rounded-2xl bg-white/[0.04] border border-gold/30 text-primary-foreground font-body text-[13px] tabular-nums text-center focus:outline-none focus:border-gold/60 focus:ring-1 focus:ring-gold/40 backdrop-blur-sm transition-all appearance-none shadow-[0_2px_10px_-4px_rgba(212,175,55,0.1)] hover:border-gold/50"
+                            className="w-full min-w-0 px-2 sm:px-4 py-3 rounded-2xl bg-white/[0.04] border border-gold/30 text-primary-foreground font-body text-[13px] tabular-nums text-center focus:outline-none focus:border-brand/60 focus:ring-1 focus:ring-brand/40 backdrop-blur-sm transition-all appearance-none shadow-[0_2px_10px_-4px_rgba(212,175,55,0.1)] hover:border-brand/50"
                           />
                         </div>
                       </div>
-                      <p className="px-1 font-body text-[10px] text-primary-foreground/40 italic">Duração calculada a partir dos serviços adicionados.</p>
+                      <p className="px-1 font-body text-[11px] text-primary-foreground/55 italic">Duração calculada a partir dos serviços adicionados.</p>
                     </div>
 
                     {/* ── Forma de pagamento ── */}
                     <div className="space-y-2.5">
-                      <label className="font-body text-[10px] uppercase tracking-[0.2em] text-primary-foreground/45 font-semibold px-1 block">Forma de pagamento</label>
+                      <label className="font-body text-[11px] uppercase tracking-[0.2em] text-primary-foreground/45 font-semibold px-1 block">Forma de pagamento</label>
                       <select
                         value={manualFormaPagamento}
                         onChange={(e) => setManualFormaPagamento(e.target.value)}
-                        className="w-full px-4 py-3.5 rounded-2xl bg-white/[0.04] border border-gold/30 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-gold/60 focus:ring-1 focus:ring-gold/40 backdrop-blur-sm transition-all appearance-none shadow-[0_2px_10px_-4px_rgba(212,175,55,0.1)] hover:border-gold/50"
+                        className="w-full px-4 py-3.5 rounded-2xl bg-white/[0.04] border border-gold/30 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-brand/60 focus:ring-1 focus:ring-brand/40 backdrop-blur-sm transition-all appearance-none shadow-[0_2px_10px_-4px_rgba(212,175,55,0.1)] hover:border-brand/50"
                       >
                         <option value="pix" className="bg-charcoal">PIX</option>
                         <option value="cartao" className="bg-cartao">Cartão</option>
@@ -3118,21 +3116,21 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
 
                     {/* ── Troco / Gorjeta / Crédito ── */}
                     <div className="space-y-2.5">
-                      <label className="font-body text-[10px] uppercase tracking-[0.2em] text-primary-foreground/60 font-semibold px-1 block flex items-center gap-2">
+                      <label className="font-body text-[11px] uppercase tracking-[0.2em] text-primary-foreground/60 font-semibold px-1 block flex items-center gap-2">
                         Valores Extras (Opcional)
                       </label>
                       
-                      <div className="rounded-2xl border border-gold/30 bg-gradient-to-b from-white/[0.03] to-white/[0.01] p-4 space-y-4 relative overflow-hidden shadow-[0_4px_24px_-8px_rgba(212,175,55,0.15)] hover:border-gold/50 transition-colors">
+                      <div className="rounded-2xl border border-gold/30 bg-gradient-to-b from-white/[0.03] to-white/[0.01] p-4 space-y-4 relative overflow-hidden shadow-[0_4px_24px_-8px_rgba(212,175,55,0.15)] hover:border-brand/50 transition-colors">
                         {/* Decorative background glows */}
                         <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-20">
                           <div className="absolute top-0 left-1/4 w-1/4 h-full bg-blue-500/20 blur-2xl"></div>
-                          <div className="absolute top-0 left-2/4 w-1/4 h-full bg-purple-500/20 blur-2xl"></div>
+                          <div className="absolute top-0 left-2/4 w-1/4 h-full bg-brand/20 blur-2xl"></div>
                           <div className="absolute top-0 right-0 w-1/4 h-full bg-green-500/20 blur-2xl"></div>
                         </div>
 
                         <div className="grid grid-cols-3 gap-3 relative z-10">
                           <div className="space-y-1.5">
-                            <span className="font-body text-[9px] uppercase tracking-wider text-blue-400/90 px-1 block truncate font-semibold">Troco</span>
+                            <span className="font-body text-[10px] uppercase tracking-wider text-blue-400/90 px-1 block truncate font-semibold">Troco</span>
                             <div className="relative group">
                               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-blue-400/50 font-medium group-focus-within:text-blue-400 transition-colors">R$</span>
                               <input
@@ -3148,9 +3146,9 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                             </div>
                           </div>
                           <div className="space-y-1.5">
-                            <span className="font-body text-[9px] uppercase tracking-wider text-purple-400/90 px-1 block truncate font-semibold">Gorjeta</span>
+                            <span className="font-body text-[10px] uppercase tracking-wider text-brand-soft/90 px-1 block truncate font-semibold">Gorjeta</span>
                             <div className="relative group">
-                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-purple-400/50 font-medium group-focus-within:text-purple-400 transition-colors">R$</span>
+                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-brand-soft/50 font-medium group-focus-within:text-brand-soft transition-colors">R$</span>
                               <input
                                 type="number"
                                 inputMode="decimal"
@@ -3159,12 +3157,12 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                 value={manualGorjeta || ""}
                                 onChange={(e) => setManualGorjeta(Number(e.target.value) || 0)}
                                 placeholder="0,00"
-                                className="w-full pl-8 pr-2 py-2.5 rounded-xl bg-purple-500/[0.06] border border-purple-500/20 text-purple-300 font-body text-[13px] tabular-nums focus:outline-none focus:border-purple-400/60 focus:ring-1 focus:ring-purple-400/40 transition-all placeholder:text-purple-400/30"
+                                className="w-full pl-8 pr-2 py-2.5 rounded-xl bg-brand/[0.06] border border-brand/20 text-brand-soft font-body text-[13px] tabular-nums focus:outline-none focus:border-brand/60 focus:ring-1 focus:ring-brand/40 transition-all placeholder:text-brand-soft/30"
                               />
                             </div>
                           </div>
                           <div className="space-y-1.5">
-                            <span className="font-body text-[9px] uppercase tracking-wider text-green-400/90 px-1 block truncate font-semibold">Crédito</span>
+                            <span className="font-body text-[10px] uppercase tracking-wider text-green-400/90 px-1 block truncate font-semibold">Crédito</span>
                             <div className="relative group">
                               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-green-400/50 font-medium group-focus-within:text-green-400 transition-colors">R$</span>
                               <input
@@ -3182,8 +3180,8 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                         </div>
                         
                         <div className="relative z-10 pt-1 border-t border-white/[0.04]">
-                          <p className="px-1 font-body text-[10px] text-primary-foreground/40 italic leading-relaxed">
-                            <span className="text-purple-300/80 font-medium">Gorjeta</span> soma à comissão · <span className="text-blue-400/80 font-medium">Troco</span> e <span className="text-green-400/80 font-medium">crédito</span> descontam da base
+                          <p className="px-1 font-body text-[11px] text-primary-foreground/55 italic leading-relaxed">
+                            <span className="text-brand-soft/80 font-medium">Gorjeta</span> soma à comissão · <span className="text-blue-400/80 font-medium">Troco</span> e <span className="text-green-400/80 font-medium">crédito</span> descontam da base
                           </p>
                         </div>
                       </div>
@@ -3193,24 +3191,24 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                     <div className="space-y-2.5">
                       <div className={`flex flex-col p-4 rounded-2xl border backdrop-blur-sm transition-all ${
                         manualPago
-                          ? "bg-gold/[0.06] border-gold/40 shadow-[0_0_24px_-12px_hsl(var(--gold)/0.6)]"
-                          : "bg-white/[0.03] border-gold/30 hover:border-gold/50 shadow-[0_4px_24px_-8px_rgba(212,175,55,0.1)]"
+                          ? "bg-brand/[0.06] border-brand/40 shadow-[0_0_24px_-12px_hsl(var(--brand)/0.6)]"
+                          : "bg-white/[0.03] border-gold/30 hover:border-brand/50 shadow-[0_4px_24px_-8px_rgba(212,175,55,0.1)]"
                       }`}>
                         <div className="flex items-center justify-between">
                           <div className="min-w-0 pr-3">
                             <p className={`font-body text-[13px] font-medium ${manualPago ? "text-gold" : "text-primary-foreground"}`}>Já foi pago?</p>
-                            <p className="font-body text-[10px] text-primary-foreground/40 mt-0.5">Marcar como pagamento recebido</p>
+                            <p className="font-body text-[11px] text-primary-foreground/55 mt-0.5">Marcar como pagamento recebido</p>
                           </div>
                           <Switch checked={manualPago} onCheckedChange={setManualPago} />
                         </div>
                         {manualPago && (
                           <div className="mt-4 pt-4 border-t border-gold/20 animate-fade-in">
-                            <div className="rounded-xl border border-gold/30 bg-gold/[0.04] p-3 space-y-2.5 shadow-[inset_0_0_12px_rgba(212,175,55,0.05)]">
+                            <div className="rounded-xl border border-brand/30 bg-brand/[0.04] p-3 space-y-2.5 shadow-[inset_0_0_12px_rgba(212,175,55,0.05)]">
                               <div className="flex items-center justify-between">
-                                <label className="font-body text-[10px] text-gold/80 uppercase tracking-wider font-bold">
+                                <label className="font-body text-[11px] text-gold/80 uppercase tracking-wider font-bold">
                                   Valor pago parcial (opcional)
                                 </label>
-                                <span className="font-body text-[10px] font-bold text-green-400 bg-green-500/10 border border-green-500/20 px-2 py-0.5 rounded-md">
+                                <span className="font-body text-[11px] font-bold text-green-400 bg-green-500/10 border border-green-500/20 px-2 py-0.5 rounded-md">
                                   Total: R$ {Math.max(0, manualValorTotal - (manualCliente ? Math.min(Number(clientes.find(c => c.id === manualCliente)?.credito_saldo || 0), manualValorTotal) : 0) + manualCredito).toFixed(2).replace(".", ",")}
                                 </span>
                               </div>
@@ -3224,7 +3222,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                   value={manualValorPago}
                                   onChange={(e) => setManualValorPago(e.target.value)}
                                   placeholder="Deixe em branco p/ valor total"
-                                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-black/20 border border-gold/30 text-gold font-body text-[14px] tabular-nums focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/50 transition-all placeholder:text-primary-foreground/30 shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)]"
+                                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-black/20 border border-gold/30 text-gold font-body text-[14px] tabular-nums focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/50 transition-all placeholder:text-primary-foreground/45 shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)]"
                                 />
                               </div>
                             </div>
@@ -3235,14 +3233,14 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                       <div className={`flex items-center justify-between p-4 rounded-2xl border backdrop-blur-sm transition-all ${
                         manualConcluido
                           ? "bg-green-500/[0.08] border-green-500/40 shadow-[0_0_24px_-12px_rgba(34,197,94,0.6)]"
-                          : "bg-white/[0.03] border-gold/30 hover:border-gold/50 shadow-[0_4px_24px_-8px_rgba(212,175,55,0.1)]"
+                          : "bg-white/[0.03] border-gold/30 hover:border-brand/50 shadow-[0_4px_24px_-8px_rgba(212,175,55,0.1)]"
                       }`}>
                         <div className="min-w-0 pr-3">
                           <p className={`font-body text-[13px] font-medium flex items-center gap-1.5 ${manualConcluido ? "text-green-400" : "text-primary-foreground"}`}>
                             Já foi atendida?
                             {manualConcluido && <span className="text-green-400">✓</span>}
                           </p>
-                          <p className="font-body text-[10px] text-primary-foreground/40 mt-0.5">Marcar agendamento como concluído</p>
+                          <p className="font-body text-[11px] text-primary-foreground/55 mt-0.5">Marcar agendamento como concluído</p>
                         </div>
                         <Switch checked={manualConcluido} onCheckedChange={setManualConcluido} />
                       </div>
@@ -3254,7 +3252,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                     <button
                       onClick={saveManualRegistration}
                       disabled={manualSaving}
-                      className="w-full py-3.5 rounded-2xl bg-gold text-charcoal font-body text-[13px] font-bold uppercase tracking-[0.15em] shadow-[0_10px_30px_-10px_hsl(var(--gold)/0.5)] hover:shadow-[0_15px_35px_-5px_hsl(var(--gold)/0.6)] active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="w-full py-3.5 rounded-2xl bg-brand text-white font-body text-[13px] font-bold uppercase tracking-[0.15em] shadow-[0_10px_30px_-10px_hsl(var(--brand)/0.5)] hover:shadow-[0_15px_35px_-5px_hsl(var(--brand)/0.6)] active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       {manualSaving ? "Salvando..." : "Registrar Atendimento"}
                     </button>
@@ -3293,13 +3291,13 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                       <div className="space-y-3 w-full">
                         <div className="p-3 rounded-xl bg-primary-foreground/[0.03] border border-primary-foreground/[0.06]">
                           <p className="font-body text-[13px] font-medium text-primary-foreground">{ag.servico}</p>
-                          <p className="font-body text-[11px] text-primary-foreground/40 mt-0.5">
+                          <p className="font-body text-[11px] text-primary-foreground/55 mt-0.5">
                             {ag.horario} · Duração atual: {ag.duracao_minutos || 60} min
                           </p>
                         </div>
 
                         <div>
-                          <label className="font-body text-[10px] text-primary-foreground/30 mb-1 block">Adicionar minutos</label>
+                          <label className="font-body text-[11px] text-primary-foreground/55 mb-1 block">Adicionar minutos</label>
                           <div className="grid grid-cols-4 gap-1.5">
                             {["30", "60", "90", "120"].map(m => (
                               <button
@@ -3308,7 +3306,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                 className={`py-2 rounded-xl font-body text-[12px] font-medium transition-all border ${
                                   extendMinutes === m
                                     ? "bg-blue-500/10 text-blue-400 border-blue-500/20"
-                                    : "bg-primary-foreground/[0.03] text-primary-foreground/40 border-primary-foreground/[0.06] hover:text-primary-foreground/60"
+                                    : "bg-primary-foreground/[0.03] text-primary-foreground/55 border-primary-foreground/[0.06] hover:text-primary-foreground/60"
                                 }`}
                               >
                                 +{m}min
@@ -3344,7 +3342,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                           </button>
                           <button
                             onClick={() => setShowExtendDialog(false)}
-                            className="w-full py-2.5 rounded-xl bg-primary-foreground/[0.05] text-primary-foreground/40 font-body text-[13px] hover:text-primary-foreground/60 transition-all"
+                            className="w-full py-2.5 rounded-xl bg-primary-foreground/[0.05] text-primary-foreground/55 font-body text-[13px] hover:text-primary-foreground/60 transition-all"
                           >
                             Cancelar
                           </button>
@@ -3414,7 +3412,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                 <div className="space-y-4 animate-fade-in">
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="font-heading text-lg font-semibold text-primary-foreground lg:hidden">Clientes</h2>
-                    <p className="hidden lg:block font-body text-[12px] text-primary-foreground/30">{totalClientes} clientes</p>
+                    <p className="hidden lg:block font-body text-[12px] text-primary-foreground/55">{totalClientes} clientes</p>
                     <button
                       onClick={() => {
                         const header = "Nome,WhatsApp,Agendamentos,Total Pago (R$),Cliente Desde\n";
@@ -3431,7 +3429,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                         a.click();
                         URL.revokeObjectURL(url);
                       }}
-                      className="flex shrink-0 items-center gap-1.5 px-3 py-2 rounded-xl bg-gold/10 text-gold font-body text-[12px] font-medium hover:bg-gold/20 transition-all"
+                      className="flex shrink-0 items-center gap-1.5 px-3 py-2 rounded-xl bg-brand/10 text-brand-soft font-body text-[12px] font-medium hover:bg-brand/20 transition-all"
                     >
                       <Download className="w-3.5 h-3.5" />
                       Exportar CSV
@@ -3442,15 +3440,15 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                   <div className="grid grid-cols-3 gap-2 sm:gap-3">
                     <div className="rounded-[20px] border border-white/[0.08] bg-[#1c1c1e] p-3 sm:p-4 text-center">
                       <p className="font-heading text-[22px] sm:text-[24px] font-semibold text-white">{totalClientes}</p>
-                      <p className="font-body text-[10px] text-white/40 uppercase tracking-wider mt-0.5">Total</p>
+                      <p className="font-body text-[11px] text-white/55 uppercase tracking-wider mt-0.5">Total</p>
                     </div>
                     <div className="rounded-[20px] border border-emerald-500/20 bg-[#1c1c1e] p-3 sm:p-4 text-center">
                       <p className="font-heading text-[22px] sm:text-[24px] font-semibold text-emerald-400">{clientesAtivos}</p>
-                      <p className="font-body text-[10px] text-emerald-400/60 uppercase tracking-wider mt-0.5">Ativos</p>
+                      <p className="font-body text-[11px] text-emerald-400/60 uppercase tracking-wider mt-0.5">Ativos</p>
                     </div>
                     <div className="rounded-[20px] border border-white/[0.08] bg-[#1c1c1e] p-3 sm:p-4 text-center">
-                      <p className="font-heading text-[18px] sm:text-[20px] font-semibold text-white">R$ {receitaTotal.toFixed(0)}</p>
-                      <p className="font-body text-[10px] text-white/40 uppercase tracking-wider mt-0.5">Receita</p>
+                      <p className="font-heading text-[18px] sm:text-[20px] font-semibold text-white">{receitaTotal.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 })}</p>
+                      <p className="font-body text-[11px] text-white/55 uppercase tracking-wider mt-0.5">Receita</p>
                     </div>
                   </div>
 
@@ -3461,7 +3459,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       placeholder="Buscar por nome ou WhatsApp..."
-                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white/[0.05] border border-white/10 text-white font-body text-[13px] placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-gold/20"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white/[0.05] border border-white/10 text-white font-body text-[13px] placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                     {searchTerm && (
                       <button onClick={() => setSearchTerm("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white/80">
@@ -3492,20 +3490,20 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                     </p>
                                   )}
                                 <div className="flex items-center gap-2 mt-0.5">
-                                  <p className="font-body text-[13px] text-white/40">{formatWhatsapp(c.whatsapp)}</p>
+                                  <p className="font-body text-[13px] text-white/55">{formatWhatsapp(c.whatsapp)}</p>
                                 </div>
-                                {lastVisit && <p className="font-body text-[11px] text-white/30 mt-1">Última visita: {formatDate(lastVisit.data_agendamento)}</p>}
+                                {lastVisit && <p className="font-body text-[11px] text-white/55 mt-1">Última visita: {formatDate(lastVisit.data_agendamento)}</p>}
                               </div>
                             </div>
                             <div className="text-right shrink-0">
                               <p className="font-heading text-[16px] font-medium text-white/90">R$ {gasto.toFixed(2).replace(".", ",")}</p>
-                              <p className="font-body text-[11px] text-white/40 mt-1 uppercase tracking-wider">{count} agendamento{count !== 1 ? "s" : ""}</p>
+                              <p className="font-body text-[11px] text-white/55 mt-1 uppercase tracking-wider">{count} agendamento{count !== 1 ? "s" : ""}</p>
                             </div>
                           </div>
                         </div>
                       );
                     })}
-                    {filteredClientes.length === 0 && <p className="py-6 text-center font-body text-[13px] text-primary-foreground/30 lg:col-span-2">{searchTerm ? "Nenhum cliente encontrado" : "Nenhum cliente cadastrado"}</p>}
+                    {filteredClientes.length === 0 && <p className="py-6 text-center font-body text-[13px] text-primary-foreground/55 lg:col-span-2">{searchTerm ? "Nenhum cliente encontrado" : "Nenhum cliente cadastrado"}</p>}
                   </div>
 
                   <Dialog open={!!selectedClient} onOpenChange={(open) => {
@@ -3523,7 +3521,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                               setEditProfileNome(selProfile.nome);
                               setEditProfileWhatsapp(formatWhatsappDisplay(selProfile.whatsapp));
                               setEditProfileEditing(true);
-                            }} className="p-1 text-white/40 hover:text-white transition-colors">
+                            }} className="p-1 text-white/55 hover:text-white transition-colors">
                               <Edit2 className="w-4 h-4" />
                             </button>
                           )}
@@ -3576,11 +3574,11 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                           <div className="grid grid-cols-2 gap-2">
                             <div className="rounded-[20px] bg-[#2c2c2e] p-3 text-center">
                               <p className="font-heading text-[18px] font-semibold text-emerald-400">R$ {totalGasto.toFixed(2).replace(".", ",")}</p>
-                              <p className="font-body text-[10px] text-emerald-400/80 mt-0.5 uppercase tracking-wider">Total pago</p>
+                              <p className="font-body text-[11px] text-emerald-400/80 mt-0.5 uppercase tracking-wider">Total pago</p>
                             </div>
                             <div className="rounded-[20px] bg-[#2c2c2e] p-3 text-center">
                               <p className="font-heading text-[18px] font-semibold text-amber-400">R$ {saldoDevedor.toFixed(2).replace(".", ",")}</p>
-                              <p className="font-body text-[10px] text-amber-400/80 mt-0.5 uppercase tracking-wider">Valor pendente</p>
+                              <p className="font-body text-[11px] text-amber-400/80 mt-0.5 uppercase tracking-wider">Valor pendente</p>
                             </div>
                           </div>
 
@@ -3614,15 +3612,15 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                     <span>💳</span> Crédito a Haver
                                   </p>
                                   {!editingCredito ? (
-                                    <button onClick={() => { setTempCredito(creditoSaldo.toFixed(2)); setEditingCredito(true); }} className="px-2 py-0.5 rounded-lg bg-white/10 border border-white/20 text-white/90 hover:text-white hover:bg-white/20 font-body text-[10px] transition-all">
+                                    <button onClick={() => { setTempCredito(creditoSaldo.toFixed(2)); setEditingCredito(true); }} className="px-2 py-0.5 rounded-lg bg-white/10 border border-white/20 text-white/90 hover:text-white hover:bg-white/20 font-body text-[11px] transition-all">
                                       Ajustar
                                     </button>
                                   ) : (
                                     <div className="flex gap-1.5">
-                                      <button onClick={saveCredito} disabled={savingCredito} className="px-2.5 py-0.5 rounded-lg bg-blue-500/30 text-white font-body text-[10px] font-medium hover:bg-blue-500/50 transition-all disabled:opacity-50">
+                                      <button onClick={saveCredito} disabled={savingCredito} className="px-2.5 py-0.5 rounded-lg bg-blue-500/30 text-white font-body text-[11px] font-medium hover:bg-blue-500/50 transition-all disabled:opacity-50">
                                         {savingCredito ? "..." : "Salvar"}
                                       </button>
-                                      <button onClick={() => setEditingCredito(false)} className="px-2.5 py-0.5 rounded-lg bg-white/10 border border-white/20 text-white/90 font-body text-[10px] hover:bg-white/20 transition-all">
+                                      <button onClick={() => setEditingCredito(false)} className="px-2.5 py-0.5 rounded-lg bg-white/10 border border-white/20 text-white/90 font-body text-[11px] hover:bg-white/20 transition-all">
                                         Cancelar
                                       </button>
                                     </div>
@@ -3646,7 +3644,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                             <div className="rounded-[20px] bg-amber-500/10 p-3">
                               <div className="flex items-center justify-between gap-3">
                                 <div className="min-w-0">
-                                  <p className="font-body text-[10px] uppercase tracking-wider text-amber-400/80 font-semibold">Saldo devedor</p>
+                                  <p className="font-body text-[11px] uppercase tracking-wider text-amber-400/80 font-semibold">Saldo devedor</p>
                                   <p className="font-heading text-[20px] font-semibold text-amber-400 leading-tight">
                                     R$ {saldoDevedor.toFixed(2).replace(".", ",")}
                                   </p>
@@ -3670,22 +3668,22 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                           <div className="grid grid-cols-3 gap-2">
                             <div className="rounded-[16px] bg-[#2c2c2e] p-2 text-center">
                               <p className="font-heading text-[16px] font-semibold text-emerald-400">{confirmedCount}</p>
-                              <p className="font-body text-[9px] text-emerald-400/70 uppercase tracking-widest mt-0.5">Realizadas</p>
+                              <p className="font-body text-[10px] text-emerald-400/70 uppercase tracking-widest mt-0.5">Realizadas</p>
                             </div>
                             <div className="rounded-[16px] bg-[#2c2c2e] p-2 text-center">
                               <p className="font-heading text-[16px] font-semibold text-red-400">{faltaCount}</p>
-                              <p className="font-body text-[9px] text-red-400/70 uppercase tracking-widest mt-0.5">Faltas</p>
+                              <p className="font-body text-[10px] text-red-400/70 uppercase tracking-widest mt-0.5">Faltas</p>
                             </div>
                             <div className="rounded-[16px] bg-[#2c2c2e] p-2 text-center">
                               <p className="font-heading text-[16px] font-semibold text-white/50">{cancelCount}</p>
-                              <p className="font-body text-[9px] text-white/30 uppercase tracking-widest mt-0.5">Canceladas</p>
+                              <p className="font-body text-[10px] text-white/55 uppercase tracking-widest mt-0.5">Canceladas</p>
                             </div>
                           </div>
 
                           <div className="space-y-2">
                             <p className="font-body text-[11px] font-medium text-white/50 uppercase tracking-wider pl-1">Histórico</p>
                             <div className="max-h-[180px] space-y-1.5 overflow-y-auto pr-1 custom-scrollbar">
-                              {selAgendamentos.length === 0 && <p className="py-4 text-center font-body text-[12px] text-white/30 italic">Nenhum procedimento registrado.</p>}
+                              {selAgendamentos.length === 0 && <p className="py-4 text-center font-body text-[12px] text-white/55 italic">Nenhum procedimento registrado.</p>}
                               {selAgendamentos
                                 .sort((a, b) => b.data_agendamento.localeCompare(a.data_agendamento))
                                 .map((a) => (
@@ -3693,7 +3691,7 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                     <div className="flex items-start justify-between gap-2">
                                       <div className="flex-1 min-w-0">
                                         <p className="font-heading text-[13px] font-medium text-white truncate">{a.servico}{a.variacao ? ` - ${a.variacao}` : ""}</p>
-                                        <p className="font-body text-[11px] text-white/40 mt-0.5 flex items-center gap-1.5">
+                                        <p className="font-body text-[11px] text-white/55 mt-0.5 flex items-center gap-1.5">
                                           <span>{formatDate(a.data_agendamento)}</span>
                                           <span className="w-1 h-1 rounded-full bg-white/20"></span>
                                           <span>{a.horario}</span>
@@ -3707,20 +3705,20 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                     </div>
                                     <div className="flex items-center justify-between">
                                       <span
-                                          className={`font-body text-[10px] font-medium ${
+                                          className={`font-body text-[11px] font-medium ${
                                             a.status === "confirmado" || a.status === "concluido"
                                               ? "text-emerald-400"
                                               : a.status === "falta"
                                                 ? "text-red-400"
                                                 : a.status === "cancelado"
-                                                  ? "text-white/40"
+                                                  ? "text-white/55"
                                                   : "text-amber-400"
                                           }`}
                                         >
                                           {a.status}
                                       </span>
                                       {a.status !== "cancelado" && a.status !== "falta" && (Number(a.valor_pago || 0) + Number(a.valor_desconto_credito || 0)) < Number(a.valor) && (
-                                        <p className="font-body text-[10px] text-orange-400 mt-1 uppercase tracking-widest font-bold">
+                                        <p className="font-body text-[11px] text-orange-400 mt-1 uppercase tracking-widest font-bold">
                                           Devendo R$ {(Number(a.valor) - Number(a.valor_pago || 0) - Number(a.valor_desconto_credito || 0)).toFixed(2).replace(".", ",")}
                                         </p>
                                       )}
@@ -3819,14 +3817,13 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                   key={t.id}
                   onClick={() => setTab(t.id)}
                   className={`group flex flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 transition-all ${
-                    active ? "tab-active text-gold" : "text-primary-foreground/45 hover:text-primary-foreground/70"
+                    active ? "tab-active text-brand-soft" : "text-primary-foreground/45 hover:text-primary-foreground/70"
                   }`}
                 >
                   <t.icon
                     className={`h-5 w-5 tab-icon ${t.anim} ${active ? "scale-110" : ""}`}
-                    style={{ color: active ? undefined : t.color }}
                   />
-                  <span className="font-body text-[10px] font-medium leading-none">{t.label}</span>
+                  <span className="font-body text-[11px] font-medium leading-none">{t.label}</span>
                 </button>
               );
             })}
@@ -3957,13 +3954,13 @@ const HorariosTab = () => {
   const slots = getBlockDateSlots();
   const allBlocked = slots.length > 0 && slots.every(s => blockedSlots.find(b => b.horario === s));
 
-  if (loading) return <p className="font-body text-[13px] text-primary-foreground/30 text-center py-8">Carregando...</p>;
+  if (loading) return <p className="font-body text-[13px] text-primary-foreground/55 text-center py-8">Carregando...</p>;
 
   return (
     <div className="space-y-4 animate-fade-in">
       <div className="flex items-center justify-between">
         <h2 className="font-heading text-lg font-semibold text-primary-foreground">Horários</h2>
-        <button onClick={handleSave} disabled={saving} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gold/10 text-gold font-body text-[12px] font-medium hover:bg-gold/20 transition-all disabled:opacity-40">
+        <button onClick={handleSave} disabled={saving} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand/10 text-brand-soft font-body text-[12px] font-medium hover:bg-brand/20 transition-all disabled:opacity-40">
           <Save className="w-3.5 h-3.5" />
           {saving ? "Salvando..." : saved ? "Salvo!" : "Salvar"}
         </button>
@@ -3975,17 +3972,17 @@ const HorariosTab = () => {
           <div key={h.day} className="p-3 rounded-2xl bg-primary-foreground/[0.03] border border-primary-foreground/[0.06] overflow-x-hidden">
             <div className="flex items-center justify-between gap-3 mb-2">
               <span className="font-body text-[13px] text-primary-foreground">{dayNames[h.day]}</span>
-              <button onClick={() => toggle(h.day)} className={`shrink-0 w-10 h-6 rounded-full relative transition-all duration-200 ${h.open ? "bg-gold" : "bg-primary-foreground/10"}`}>
+              <button onClick={() => toggle(h.day)} className={`shrink-0 w-10 h-6 rounded-full relative transition-all duration-200 ${h.open ? "bg-brand" : "bg-primary-foreground/10"}`}>
                 <div className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all duration-200 ${h.open ? "left-4" : "left-0.5"}`} />
               </button>
             </div>
             {h.open ? (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto_1fr] items-center min-w-0">
-                <input type="time" value={h.start} onChange={e => updateTime(h.day, "start", e.target.value)} className="w-full min-w-0 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-gold/20" />
-                <span className="text-primary-foreground/30 text-[12px] text-center">até</span>
-                <input type="time" value={h.end} onChange={e => updateTime(h.day, "end", e.target.value)} className="w-full min-w-0 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-gold/20" />
+                <input type="time" value={h.start} onChange={e => updateTime(h.day, "start", e.target.value)} className="w-full min-w-0 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/20" />
+                <span className="text-primary-foreground/55 text-[12px] text-center">até</span>
+                <input type="time" value={h.end} onChange={e => updateTime(h.day, "end", e.target.value)} className="w-full min-w-0 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/20" />
               </div>
-            ) : <p className="font-body text-[12px] text-primary-foreground/25">Fechado</p>}
+            ) : <p className="font-body text-[12px] text-primary-foreground/55">Fechado</p>}
           </div>
         ))}
       </div>
@@ -3995,21 +3992,21 @@ const HorariosTab = () => {
         <h3 className="font-body text-[13px] font-medium text-primary-foreground flex items-center gap-2 mb-3">
           🔒 Bloqueio manual de horários
         </h3>
-        <p className="font-body text-[10px] text-primary-foreground/30 mb-3">Selecione uma data e bloqueie/desbloqueie horários individualmente</p>
+        <p className="font-body text-[11px] text-primary-foreground/55 mb-3">Selecione uma data e bloqueie/desbloqueie horários individualmente</p>
 
         <div className="grid grid-cols-1 gap-2 mb-3 sm:grid-cols-[1fr_auto] min-w-0">
           <input type="date" value={blockDate} onChange={e => setBlockDate(e.target.value)}
-            className="w-full min-w-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-gold/20" />
+            className="w-full min-w-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/20" />
           <button onClick={blockAllDay}
-            className={`w-full sm:w-auto px-3 py-2.5 rounded-xl font-body text-[11px] font-medium transition-all whitespace-nowrap ${allBlocked ? "bg-green-500/10 text-green-500 hover:bg-green-500/20" : "bg-rose/10 text-rose hover:bg-rose/20"}`}>
+            className={`w-full sm:w-auto px-3 py-2.5 rounded-xl font-body text-[11px] font-medium transition-all whitespace-nowrap ${allBlocked ? "bg-green-500/10 text-green-500 hover:bg-green-500/20" : "bg-rose/10 text-brand-soft hover:bg-rose/20"}`}>
             {allBlocked ? "Liberar dia" : "Bloquear dia"}
           </button>
         </div>
 
         {loadingBlocks ? (
-          <p className="font-body text-[12px] text-primary-foreground/20 text-center py-4">Carregando...</p>
+          <p className="font-body text-[12px] text-primary-foreground/55 text-center py-4">Carregando...</p>
         ) : slots.length === 0 ? (
-          <p className="font-body text-[12px] text-primary-foreground/20 text-center py-4">Dia fechado — sem horários disponíveis</p>
+          <p className="font-body text-[12px] text-primary-foreground/55 text-center py-4">Dia fechado — sem horários disponíveis</p>
         ) : (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
             {slots.map(slot => {
@@ -4031,12 +4028,12 @@ const HorariosTab = () => {
                   }}
                   className={`w-full min-h-[46px] touch-manipulation select-none px-2 py-3 rounded-xl font-body text-[13px] font-medium transition-all border overflow-hidden ${
                     isBlocked
-                      ? "bg-rose/10 text-rose border-rose/20 line-through"
-                      : "bg-primary-foreground/[0.03] text-primary-foreground/60 border-primary-foreground/[0.06] hover:bg-gold/10 hover:text-gold hover:border-gold/20"
+                      ? "bg-rose/10 text-brand-soft border-rose/20 line-through"
+                      : "bg-primary-foreground/[0.03] text-primary-foreground/60 border-primary-foreground/[0.06] hover:bg-brand/10 hover:text-brand-soft hover:border-brand/20"
                   }`}
                 >
                   <span className="block truncate">{slot}</span>
-                  {isBlocked && <span className="block text-[8px] mt-0.5 no-underline truncate">🔒 Bloqueado</span>}
+                  {isBlocked && <span className="block text-[10px] mt-0.5 no-underline truncate">🔒 Bloqueado</span>}
                 </button>
               );
             })}
@@ -4044,13 +4041,13 @@ const HorariosTab = () => {
         )}
 
         {blockedSlots.length > 0 && (
-          <p className="font-body text-[10px] text-rose/60 mt-3 text-center">
+          <p className="font-body text-[11px] text-brand-soft/60 mt-3 text-center">
             {blockedSlots.length} horário{blockedSlots.length > 1 ? "s" : ""} bloqueado{blockedSlots.length > 1 ? "s" : ""} neste dia
           </p>
         )}
       </div>
 
-      <div className="p-3 rounded-2xl bg-gold/5 border border-gold/10">
+      <div className="p-3 rounded-2xl bg-brand/5 border border-brand/10">
         <p className="font-body text-[11px] text-gold/70 leading-relaxed">⚠ Alterações nos horários afetam apenas novos agendamentos. Bloqueios manuais impedem clientes de agendar nesses horários.</p>
       </div>
     </div>
@@ -4388,7 +4385,7 @@ const ServicosTab = ({
     };
   }, [services, categorias]);
 
-  if (loading) return <p className="font-body text-[13px] text-primary-foreground/30 text-center py-8">Carregando...</p>;
+  if (loading) return <p className="font-body text-[13px] text-primary-foreground/55 text-center py-8">Carregando...</p>;
 
   // Componente reutilizável: select de categoria com opção "+ Nova"
   const CategoriaSelect = ({ value, onChange, idPrefix }: { value: string; onChange: (v: string) => void; idPrefix: string }) => {
@@ -4402,7 +4399,7 @@ const ServicosTab = ({
             value={valorInline}
             onChange={e => setValorInline(e.target.value)}
             placeholder="Nova categoria"
-            className="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.05] border border-gold/30 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/20 focus:outline-none focus:ring-2 focus:ring-gold/20"
+            className="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.05] border border-gold/30 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/45 focus:outline-none focus:ring-2 focus:ring-brand/20"
           />
           <button
             type="button"
@@ -4417,12 +4414,12 @@ const ServicosTab = ({
               setCriandoInline(false);
               setValorInline("");
             }}
-            className="px-3 py-2.5 rounded-xl bg-gold/10 text-gold font-body text-[12px] hover:bg-gold/20"
+            className="px-3 py-2.5 rounded-xl bg-brand/10 text-brand-soft font-body text-[12px] hover:bg-brand/20"
           >OK</button>
           <button
             type="button"
             onClick={() => { setCriandoInline(false); setValorInline(""); }}
-            className="px-2.5 py-2.5 rounded-xl bg-primary-foreground/[0.05] text-primary-foreground/40 hover:text-primary-foreground/60"
+            className="px-2.5 py-2.5 rounded-xl bg-primary-foreground/[0.05] text-primary-foreground/55 hover:text-primary-foreground/60"
           ><X className="w-3.5 h-3.5" /></button>
         </div>
       );
@@ -4435,7 +4432,7 @@ const ServicosTab = ({
           if (e.target.value === "__new__") { setCriandoInline(true); return; }
           onChange(e.target.value);
         }}
-        className="w-full min-w-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-gold/20 [&>option]:bg-charcoal [&>option]:text-primary-foreground"
+        className="w-full min-w-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/20 [&>option]:bg-charcoal [&>option]:text-primary-foreground"
       >
         <option value="">Selecione a categoria</option>
         {categorias.map(c => (
@@ -4450,11 +4447,11 @@ const ServicosTab = ({
   // Cor sutil por categoria (determinístico via hash) — só tokens do design system
   const corCategoria = (cat: string) => {
     const palette = [
-      "from-gold/15 to-gold/5 border-gold/20 text-gold",
-      "from-rose/15 to-rose/5 border-rose/20 text-rose",
-      "from-gold/10 to-rose/5 border-gold/15 text-gold/90",
-      "from-rose/10 to-gold/5 border-rose/15 text-rose/90",
-      "from-primary-foreground/10 to-gold/5 border-primary-foreground/15 text-primary-foreground/80",
+      "from-brand/15 to-brand/5 border-brand/20 text-brand-soft",
+      "from-rose/15 to-rose/5 border-rose/20 text-brand-soft",
+      "from-brand/10 to-rose/5 border-brand/15 text-brand-soft/90",
+      "from-rose/10 to-brand/5 border-rose/15 text-brand-soft/90",
+      "from-primary-foreground/10 to-brand/5 border-primary-foreground/15 text-primary-foreground/80",
       "from-primary-foreground/10 to-rose/5 border-primary-foreground/15 text-primary-foreground/80",
     ];
     let hash = 0;
@@ -4465,18 +4462,18 @@ const ServicosTab = ({
   return (
     <div className="space-y-6 animate-fade-in overflow-x-hidden">
       {/* ─── Hero Header com gradiente ─── */}
-      <div className="relative overflow-hidden rounded-3xl border border-gold/15 bg-gradient-to-br from-gold/[0.08] via-primary-foreground/[0.02] to-transparent p-5">
-        <div className="absolute -top-20 -right-20 w-48 h-48 rounded-full bg-gold/10 blur-3xl pointer-events-none" />
+      <div className="relative overflow-hidden rounded-3xl border border-brand/15 bg-gradient-to-br from-brand/[0.08] via-primary-foreground/[0.02] to-transparent p-5">
+        <div className="absolute -top-20 -right-20 w-48 h-48 rounded-full bg-brand/10 blur-3xl pointer-events-none" />
         <div className="relative flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 rounded-xl bg-gold/15 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-brand/15 flex items-center justify-center">
                 <Sparkles className="w-4 h-4 text-gold" />
               </div>
-              <span className="font-body text-[10px] tracking-[0.18em] uppercase text-gold/80">{scopeLabel}</span>
+              <span className="font-body text-[11px] tracking-[0.18em] uppercase text-gold/80">{scopeLabel}</span>
             </div>
             <h1 className="font-heading text-2xl font-semibold text-primary-foreground leading-tight">Serviços & Categorias</h1>
-            <p className="font-body text-[12px] text-primary-foreground/40 mt-1">{scopeHint}</p>
+            <p className="font-body text-[12px] text-primary-foreground/55 mt-1">{scopeHint}</p>
           </div>
         </div>
 
@@ -4485,28 +4482,28 @@ const ServicosTab = ({
           <div className="rounded-2xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] p-3">
             <div className="flex items-center gap-1.5 text-primary-foreground/50 mb-1">
               <Sparkles className="w-3 h-3" />
-              <span className="font-body text-[9px] uppercase tracking-wider">Total</span>
+              <span className="font-body text-[10px] uppercase tracking-wider">Total</span>
             </div>
             <p className="font-heading text-xl font-semibold text-primary-foreground">{stats.total}</p>
           </div>
-          <div className="rounded-2xl bg-gold/[0.06] border border-gold/15 p-3">
+          <div className="rounded-2xl bg-brand/[0.06] border border-brand/15 p-3">
             <div className="flex items-center gap-1.5 text-gold/80 mb-1">
               <Power className="w-3 h-3" />
-              <span className="font-body text-[9px] uppercase tracking-wider">Ativos</span>
+              <span className="font-body text-[10px] uppercase tracking-wider">Ativos</span>
             </div>
             <p className="font-heading text-xl font-semibold text-gold">{stats.ativos}</p>
           </div>
           <div className="rounded-2xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] p-3">
             <div className="flex items-center gap-1.5 text-primary-foreground/50 mb-1">
               <Folder className="w-3 h-3" />
-              <span className="font-body text-[9px] uppercase tracking-wider">Categorias</span>
+              <span className="font-body text-[10px] uppercase tracking-wider">Categorias</span>
             </div>
             <p className="font-heading text-xl font-semibold text-primary-foreground">{stats.categorias}</p>
           </div>
-          <div className="rounded-2xl bg-gold/[0.06] border border-gold/15 p-3">
+          <div className="rounded-2xl bg-brand/[0.06] border border-brand/15 p-3">
             <div className="flex items-center gap-1.5 text-gold/80 mb-1">
               <TrendingUp className="w-3 h-3" />
-              <span className="font-body text-[9px] uppercase tracking-wider">Ticket médio</span>
+              <span className="font-body text-[10px] uppercase tracking-wider">Ticket médio</span>
             </div>
             <p className="font-heading text-xl font-semibold text-gold">R$ {stats.ticketMedio.toFixed(0)}</p>
           </div>
@@ -4519,7 +4516,7 @@ const ServicosTab = ({
           <div className="flex items-center gap-2">
             <Folder className="w-4 h-4 text-gold/70" />
             <h2 className="font-heading text-base font-semibold text-primary-foreground">Categorias</h2>
-            <span className="font-body text-[10px] text-primary-foreground/30">({categorias.length})</span>
+            <span className="font-body text-[11px] text-primary-foreground/55">({categorias.length})</span>
           </div>
           <PlusButton size={28} title="Nova categoria" onClick={() => setShowNewCatInput(!showNewCatInput)} />
         </div>
@@ -4532,17 +4529,17 @@ const ServicosTab = ({
               onChange={e => setNovaCategoria(e.target.value)}
               onKeyDown={e => { if (e.key === "Enter") adicionarCategoria(); }}
               placeholder="Nome da categoria (ex: Sobrancelhas)"
-              className="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.05] border border-gold/30 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/20 focus:outline-none focus:ring-2 focus:ring-gold/20"
+              className="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.05] border border-gold/30 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/45 focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
-            <button onClick={adicionarCategoria} className="px-3 py-2.5 rounded-xl bg-gold/10 text-gold font-body text-[12px] hover:bg-gold/20 active:scale-95 transition-all">Criar</button>
-            <button onClick={() => { setShowNewCatInput(false); setNovaCategoria(""); }} className="px-2.5 py-2.5 rounded-xl bg-primary-foreground/[0.05] text-primary-foreground/40 hover:text-primary-foreground/60"><X className="w-3.5 h-3.5" /></button>
+            <button onClick={adicionarCategoria} className="px-3 py-2.5 rounded-xl bg-brand/10 text-brand-soft font-body text-[12px] hover:bg-brand/20 active:scale-95 transition-all">Criar</button>
+            <button onClick={() => { setShowNewCatInput(false); setNovaCategoria(""); }} className="px-2.5 py-2.5 rounded-xl bg-primary-foreground/[0.05] text-primary-foreground/55 hover:text-primary-foreground/60"><X className="w-3.5 h-3.5" /></button>
           </div>
         )}
 
         {categorias.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-primary-foreground/[0.08] p-6 text-center">
-            <Folder className="w-6 h-6 text-primary-foreground/20 mx-auto mb-2" />
-            <p className="font-body text-[12px] text-primary-foreground/40">Nenhuma categoria ainda. Crie a primeira!</p>
+            <Folder className="w-6 h-6 text-primary-foreground/55 mx-auto mb-2" />
+            <p className="font-body text-[12px] text-primary-foreground/55">Nenhuma categoria ainda. Crie a primeira!</p>
           </div>
         ) : (
           <div className="flex flex-wrap gap-2">
@@ -4557,7 +4554,7 @@ const ServicosTab = ({
                 <div
                   key={cat}
                   className={`group flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-gradient-to-br border transition-all hover:scale-[1.02] ${
-                    ativa ? cor : "from-primary-foreground/[0.02] to-transparent border-primary-foreground/[0.05] text-primary-foreground/40 opacity-60"
+                    ativa ? cor : "from-primary-foreground/[0.02] to-transparent border-primary-foreground/[0.05] text-primary-foreground/55 opacity-60"
                   }`}
                   title={ativa ? "Categoria visível para clientes" : "Categoria oculta — todos os serviços estão desativados"}
                 >
@@ -4571,7 +4568,7 @@ const ServicosTab = ({
                         className="bg-transparent border-b border-gold/30 text-primary-foreground font-body text-[12px] focus:outline-none w-28"
                       />
                       <button onClick={salvarRenomeCat} className="text-gold p-0.5"><Save className="w-3 h-3" /></button>
-                      <button onClick={() => setRenomeandoCat(null)} className="text-primary-foreground/40 p-0.5"><X className="w-3 h-3" /></button>
+                      <button onClick={() => setRenomeandoCat(null)} className="text-primary-foreground/55 p-0.5"><X className="w-3 h-3" /></button>
                     </>
                   ) : (
                     <>
@@ -4583,33 +4580,33 @@ const ServicosTab = ({
                       <span className={`font-body text-[12px] font-medium ${ativa ? "text-primary-foreground" : "text-primary-foreground/50 line-through decoration-primary-foreground/20"}`}>
                         {cat}
                       </span>
-                      <span className="font-body text-[10px] opacity-60 ml-0.5">
+                      <span className="font-body text-[11px] opacity-60 ml-0.5">
                         {count > 0 ? `${ativos}/${count}` : "0"}
                       </span>
                       <div className="flex items-center gap-0.5 ml-1 opacity-60 group-hover:opacity-100 transition-opacity">
                         <button
                           onClick={() => moverCategoria(cat, -1)}
                           disabled={idx === 0}
-                          className="p-1 rounded-md hover:bg-gold/15 text-primary-foreground/50 hover:text-gold transition-colors disabled:opacity-20 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+                          className="p-1 rounded-md hover:bg-brand/15 text-primary-foreground/50 hover:text-brand-soft transition-colors disabled:opacity-20 disabled:hover:bg-transparent disabled:cursor-not-allowed"
                           title="Mover para cima (afeta a ordem no WhatsApp e no app)"
                         ><ChevronUp className="w-3 h-3" /></button>
                         <button
                           onClick={() => moverCategoria(cat, 1)}
                           disabled={idx === categorias.length - 1}
-                          className="p-1 rounded-md hover:bg-gold/15 text-primary-foreground/50 hover:text-gold transition-colors disabled:opacity-20 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+                          className="p-1 rounded-md hover:bg-brand/15 text-primary-foreground/50 hover:text-brand-soft transition-colors disabled:opacity-20 disabled:hover:bg-transparent disabled:cursor-not-allowed"
                           title="Mover para baixo"
                         ><ChevronDown className="w-3 h-3" /></button>
                         {count > 0 && (
                           ativa ? (
                             <button
                               onClick={() => desativarCategoria(cat)}
-                              className="p-1 rounded-md hover:bg-rose/10 text-primary-foreground/50 hover:text-rose transition-colors"
+                              className="p-1 rounded-md hover:bg-rose/10 text-primary-foreground/50 hover:text-brand-soft transition-colors"
                               title="Desativar — oculta dos clientes mantendo o histórico"
                             ><EyeOff className="w-3 h-3" /></button>
                           ) : (
                             <button
                               onClick={() => reativarCategoria(cat)}
-                              className="p-1 rounded-md hover:bg-gold/15 text-primary-foreground/50 hover:text-gold transition-colors"
+                              className="p-1 rounded-md hover:bg-brand/15 text-primary-foreground/50 hover:text-brand-soft transition-colors"
                               title="Reativar — torna visível para clientes novamente"
                             ><Eye className="w-3 h-3" /></button>
                           )
@@ -4626,7 +4623,7 @@ const ServicosTab = ({
             })}
           </div>
         )}
-        <p className="font-body text-[10px] text-primary-foreground/30 px-1">
+        <p className="font-body text-[11px] text-primary-foreground/55 px-1">
           👁 desativa toda a categoria para os clientes (mantém histórico). Excluir só é permitido em categorias vazias.
         </p>
       </div>
@@ -4639,7 +4636,7 @@ const ServicosTab = ({
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-gold/70" />
             <h2 className="font-heading text-base font-semibold text-primary-foreground">Serviços</h2>
-            <span className="font-body text-[10px] text-primary-foreground/30">({servicosFiltrados.length}/{services.length})</span>
+            <span className="font-body text-[11px] text-primary-foreground/55">({servicosFiltrados.length}/{services.length})</span>
           </div>
           <PlusButton size={28} title="Adicionar serviço" onClick={() => setShowAdd(!showAdd)} />
         </div>
@@ -4647,19 +4644,19 @@ const ServicosTab = ({
         {/* Busca + Filtro */}
         <div className="flex gap-2">
           <div className="relative flex-1 min-w-0">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-primary-foreground/30" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-primary-foreground/55" />
             <input
               value={busca}
               onChange={e => setBusca(e.target.value)}
               placeholder="Buscar serviço…"
-              className="w-full min-w-0 pl-9 pr-3 py-2.5 rounded-xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[12px] placeholder:text-primary-foreground/25 focus:outline-none focus:ring-2 focus:ring-gold/20"
+              className="w-full min-w-0 pl-9 pr-3 py-2.5 rounded-xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[12px] placeholder:text-primary-foreground/45 focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>
           {categorias.length > 0 && (
             <select
               value={filtroCat}
               onChange={e => setFiltroCat(e.target.value)}
-              className="shrink-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[12px] focus:outline-none focus:ring-2 focus:ring-gold/20 [&>option]:bg-charcoal [&>option]:text-primary-foreground"
+              className="shrink-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[12px] focus:outline-none focus:ring-2 focus:ring-brand/20 [&>option]:bg-charcoal [&>option]:text-primary-foreground"
             >
               <option value="todas">Todas categorias</option>
               {categorias.map(c => <option key={c} value={c}>{c}</option>)}
@@ -4672,7 +4669,7 @@ const ServicosTab = ({
         <DialogContent className="w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] sm:max-w-md max-h-[85dvh] overflow-y-auto overflow-x-hidden bg-charcoal border border-gold/20 rounded-2xl p-4 sm:p-5">
           <DialogHeader>
             <DialogTitle className="font-body text-[14px] font-medium text-primary-foreground flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-gold/15 flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-brand/15 flex items-center justify-center">
                 <Sparkles className="w-3.5 h-3.5 text-gold" />
               </div>
               Novo Serviço
@@ -4680,30 +4677,30 @@ const ServicosTab = ({
           </DialogHeader>
           <div className="space-y-3 w-full min-w-0 overflow-x-hidden">
             <div>
-              <label className="font-body text-[10px] text-primary-foreground/30 mb-1 block">Nome</label>
-              <input value={newName} onChange={e => setNewName(e.target.value)} placeholder="Ex: Micropigmentação Fio a Fio" className="w-full min-w-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/20 focus:outline-none focus:ring-2 focus:ring-gold/20" />
+              <label className="font-body text-[11px] text-primary-foreground/55 mb-1 block">Nome</label>
+              <input value={newName} onChange={e => setNewName(e.target.value)} placeholder="Ex: Micropigmentação Fio a Fio" className="w-full min-w-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/45 focus:outline-none focus:ring-2 focus:ring-brand/20" />
             </div>
             <div>
-              <label className="font-body text-[10px] text-primary-foreground/30 mb-1 block">Categoria</label>
+              <label className="font-body text-[11px] text-primary-foreground/55 mb-1 block">Categoria</label>
               <CategoriaSelect value={newCategory} onChange={setNewCategory} idPrefix="new-cat" />
             </div>
             <div className="grid grid-cols-2 gap-2 min-w-0">
               <div>
-                <label className="font-body text-[10px] text-primary-foreground/30 mb-1 block">Preço (R$)</label>
-                <input value={newPrice} onChange={e => setNewPrice(e.target.value)} placeholder="0,00" type="number" className="w-full min-w-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/20 focus:outline-none focus:ring-2 focus:ring-gold/20" />
+                <label className="font-body text-[11px] text-primary-foreground/55 mb-1 block">Preço (R$)</label>
+                <input value={newPrice} onChange={e => setNewPrice(e.target.value)} placeholder="0,00" type="number" className="w-full min-w-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/45 focus:outline-none focus:ring-2 focus:ring-brand/20" />
               </div>
               <div>
-                <label className="font-body text-[10px] text-primary-foreground/30 mb-1 block">Duração (min)</label>
-                <input value={newDuration} onChange={e => setNewDuration(e.target.value)} placeholder="60" type="number" className="w-full min-w-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/20 focus:outline-none focus:ring-2 focus:ring-gold/20" />
+                <label className="font-body text-[11px] text-primary-foreground/55 mb-1 block">Duração (min)</label>
+                <input value={newDuration} onChange={e => setNewDuration(e.target.value)} placeholder="60" type="number" className="w-full min-w-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/45 focus:outline-none focus:ring-2 focus:ring-brand/20" />
               </div>
             </div>
             <div>
-              <label className="font-body text-[10px] text-primary-foreground/30 mb-1 block">Descrição (opcional) — aparece para a cliente no app e WhatsApp</label>
-              <textarea value={newDescricao} onChange={e => setNewDescricao(e.target.value)} placeholder="Ex: Na Micropigmentação Shadow são usados pigmentos específicos para criar um efeito suave e esfumado..." rows={4} className="w-full min-w-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/20 focus:outline-none focus:ring-2 focus:ring-gold/20 resize-none" />
+              <label className="font-body text-[11px] text-primary-foreground/55 mb-1 block">Descrição (opcional) — aparece para a cliente no app e WhatsApp</label>
+              <textarea value={newDescricao} onChange={e => setNewDescricao(e.target.value)} placeholder="Ex: Na Micropigmentação Shadow são usados pigmentos específicos para criar um efeito suave e esfumado..." rows={4} className="w-full min-w-0 px-3 py-2.5 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/45 focus:outline-none focus:ring-2 focus:ring-brand/20 resize-none" />
             </div>
             <div className="grid grid-cols-2 gap-2 min-w-0 pt-1">
-              <button onClick={addService} className="w-full min-w-0 py-2.5 rounded-xl bg-gradient-to-br from-gold/20 to-gold/10 text-gold font-body text-[12px] font-medium hover:from-gold/25 hover:to-gold/15 active:scale-95 transition-all">Salvar serviço</button>
-              <button onClick={() => setShowAdd(false)} className="w-full min-w-0 py-2.5 rounded-xl bg-primary-foreground/[0.05] text-primary-foreground/40 font-body text-[12px] hover:text-primary-foreground/60 transition-all">Cancelar</button>
+              <button onClick={addService} className="w-full min-w-0 py-2.5 rounded-xl bg-gradient-to-br from-brand/20 to-brand/10 text-brand-soft font-body text-[12px] font-medium hover:from-brand/25 hover:to-brand/15 active:scale-95 transition-all">Salvar serviço</button>
+              <button onClick={() => setShowAdd(false)} className="w-full min-w-0 py-2.5 rounded-xl bg-primary-foreground/[0.05] text-primary-foreground/55 font-body text-[12px] hover:text-primary-foreground/60 transition-all">Cancelar</button>
             </div>
           </div>
         </DialogContent>
@@ -4712,11 +4709,11 @@ const ServicosTab = ({
       {/* ─── Lista de serviços ─── */}
       {servicosFiltrados.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-primary-foreground/[0.08] p-10 text-center">
-          <Sparkles className="w-8 h-8 text-primary-foreground/20 mx-auto mb-3" />
+          <Sparkles className="w-8 h-8 text-primary-foreground/55 mx-auto mb-3" />
           <p className="font-body text-[13px] text-primary-foreground/50 mb-1">
             {services.length === 0 ? "Nenhum serviço cadastrado" : "Nenhum serviço encontrado"}
           </p>
-          <p className="font-body text-[11px] text-primary-foreground/30">
+          <p className="font-body text-[11px] text-primary-foreground/55">
             {services.length === 0 ? "Clique em \"Adicionar\" para criar o primeiro" : "Tente ajustar a busca ou filtro"}
           </p>
         </div>
@@ -4729,23 +4726,23 @@ const ServicosTab = ({
             const isFirstInCat = idxCat === 0;
             const isLastInCat = idxCat === mesmaCat.length - 1;
             return (
-              <div key={s.id} className={`group relative p-4 rounded-2xl border transition-all overflow-x-hidden ${s.active ? "bg-gradient-to-br from-primary-foreground/[0.04] to-primary-foreground/[0.02] border-primary-foreground/[0.08] hover:border-gold/20 hover:shadow-lg hover:shadow-gold/5" : "bg-primary-foreground/[0.01] border-primary-foreground/[0.03] opacity-50"}`}>
+              <div key={s.id} className={`group relative p-4 rounded-2xl border transition-all overflow-x-hidden ${s.active ? "bg-gradient-to-br from-primary-foreground/[0.04] to-primary-foreground/[0.02] border-primary-foreground/[0.08] hover:border-brand/20 hover:shadow-lg hover:shadow-brand/5" : "bg-primary-foreground/[0.01] border-primary-foreground/[0.03] opacity-50"}`}>
                 {/* Faixa lateral colorida pela categoria */}
                 {s.active && (
                   <div className={`absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-gradient-to-b ${cor.split(" ").filter(c => c.startsWith("from-") || c.startsWith("to-")).join(" ")}`} />
                 )}
                 {editing === s.id ? (
                   <div className="space-y-2 min-w-0">
-                    <input value={editName} onChange={e => setEditName(e.target.value)} className="w-full min-w-0 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-gold/20" />
+                    <input value={editName} onChange={e => setEditName(e.target.value)} className="w-full min-w-0 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/20" />
                     <CategoriaSelect value={editCategory} onChange={setEditCategory} idPrefix={`edit-cat-${s.id}`} />
                     <div className="grid grid-cols-[1fr_96px] gap-2 min-w-0">
-                      <input value={editPrice} onChange={e => setEditPrice(e.target.value)} type="number" placeholder="Preço" className="w-full min-w-0 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-gold/20" />
-                      <input value={editDuration} onChange={e => setEditDuration(e.target.value)} type="number" placeholder="Min" className="w-full min-w-0 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-gold/20" />
+                      <input value={editPrice} onChange={e => setEditPrice(e.target.value)} type="number" placeholder="Preço" className="w-full min-w-0 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/20" />
+                      <input value={editDuration} onChange={e => setEditDuration(e.target.value)} type="number" placeholder="Min" className="w-full min-w-0 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/20" />
                     </div>
-                    <textarea value={editDescricao} onChange={e => setEditDescricao(e.target.value)} placeholder="Descrição (opcional) — aparece no app e WhatsApp" rows={3} className="w-full min-w-0 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/20 focus:outline-none focus:ring-2 focus:ring-gold/20 resize-none" />
+                    <textarea value={editDescricao} onChange={e => setEditDescricao(e.target.value)} placeholder="Descrição (opcional) — aparece no app e WhatsApp" rows={3} className="w-full min-w-0 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/45 focus:outline-none focus:ring-2 focus:ring-brand/20 resize-none" />
                     <div className="grid grid-cols-[1fr_auto] gap-2">
-                      <button onClick={() => saveEdit(s.id)} className="min-w-0 px-3 py-2 rounded-xl bg-gradient-to-br from-gold/20 to-gold/10 text-gold hover:from-gold/25 hover:to-gold/15 active:scale-95 transition-all font-body text-[12px]"><Save className="w-4 h-4 inline mr-1" />Salvar</button>
-                      <button onClick={() => setEditing(null)} className="px-3 py-2 rounded-xl bg-primary-foreground/[0.05] text-primary-foreground/30 hover:text-primary-foreground/50 transition-all"><X className="w-4 h-4" /></button>
+                      <button onClick={() => saveEdit(s.id)} className="min-w-0 px-3 py-2 rounded-xl bg-gradient-to-br from-brand/20 to-brand/10 text-brand-soft hover:from-brand/25 hover:to-brand/15 active:scale-95 transition-all font-body text-[12px]"><Save className="w-4 h-4 inline mr-1" />Salvar</button>
+                      <button onClick={() => setEditing(null)} className="px-3 py-2 rounded-xl bg-primary-foreground/[0.05] text-primary-foreground/55 hover:text-primary-foreground/50 transition-all"><X className="w-4 h-4" /></button>
                     </div>
                   </div>
                 ) : (
@@ -4754,11 +4751,11 @@ const ServicosTab = ({
                       <div className="flex-1 min-w-0">
                         <p className="font-body text-[14px] font-medium text-primary-foreground truncate">{s.name}</p>
                         <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-body font-medium bg-gradient-to-r border ${cor}`}>
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-body font-medium bg-gradient-to-r border ${cor}`}>
                             <Folder className="w-2.5 h-2.5" />
                             {s.category || "Outros"}
                           </span>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-body text-primary-foreground/50 bg-primary-foreground/[0.04] border border-primary-foreground/[0.06]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-body text-primary-foreground/50 bg-primary-foreground/[0.04] border border-primary-foreground/[0.06]">
                             <Clock className="w-2.5 h-2.5" />
                             {s.duration}min
                           </span>
@@ -4766,7 +4763,7 @@ const ServicosTab = ({
                       </div>
                       <div className="text-right shrink-0">
                         <p className="font-heading text-lg font-semibold text-gold leading-none">R$ {s.price.toFixed(2).replace(".", ",")}</p>
-                        <p className="font-body text-[9px] text-primary-foreground/30 mt-1 uppercase tracking-wider">{s.active ? "Ativo" : "Inativo"}</p>
+                        <p className="font-body text-[10px] text-primary-foreground/55 mt-1 uppercase tracking-wider">{s.active ? "Ativo" : "Inativo"}</p>
                       </div>
                     </div>
                     {s.descricao && (
@@ -4776,22 +4773,22 @@ const ServicosTab = ({
                       <button
                         onClick={() => moverServico(s.id, -1)}
                         disabled={isFirstInCat}
-                        className="p-2 rounded-lg hover:bg-gold/10 text-primary-foreground/40 hover:text-gold transition-all active:scale-95 disabled:opacity-20 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+                        className="p-2 rounded-lg hover:bg-brand/10 text-primary-foreground/55 hover:text-brand-soft transition-all active:scale-95 disabled:opacity-20 disabled:hover:bg-transparent disabled:cursor-not-allowed"
                         title="Mover para cima na categoria (afeta app e WhatsApp)"
                       ><ChevronUp className="w-3.5 h-3.5" /></button>
                       <button
                         onClick={() => moverServico(s.id, 1)}
                         disabled={isLastInCat}
-                        className="p-2 rounded-lg hover:bg-gold/10 text-primary-foreground/40 hover:text-gold transition-all active:scale-95 disabled:opacity-20 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+                        className="p-2 rounded-lg hover:bg-brand/10 text-primary-foreground/55 hover:text-brand-soft transition-all active:scale-95 disabled:opacity-20 disabled:hover:bg-transparent disabled:cursor-not-allowed"
                         title="Mover para baixo na categoria"
                       ><ChevronDown className="w-3.5 h-3.5" /></button>
-                      <button onClick={() => toggleActive(s.id)} className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-body text-[11px] font-medium transition-all active:scale-95 ${s.active ? "bg-gold/10 text-gold hover:bg-gold/15" : "bg-primary-foreground/[0.05] text-primary-foreground/40 hover:bg-primary-foreground/[0.08]"}`}>
-                        <div className={`w-7 h-4 rounded-full relative transition-all ${s.active ? "bg-gold/50" : "bg-primary-foreground/20"}`}>
+                      <button onClick={() => toggleActive(s.id)} className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-body text-[11px] font-medium transition-all active:scale-95 ${s.active ? "bg-brand/10 text-brand-soft hover:bg-brand/15" : "bg-primary-foreground/[0.05] text-primary-foreground/55 hover:bg-primary-foreground/[0.08]"}`}>
+                        <div className={`w-7 h-4 rounded-full relative transition-all ${s.active ? "bg-brand/50" : "bg-primary-foreground/20"}`}>
                           <div className={`absolute top-0.5 w-3 h-3 rounded-full bg-white shadow transition-all duration-200 ${s.active ? "left-3.5" : "left-0.5"}`} />
                         </div>
                         {s.active ? "Ativo" : "Inativo"}
                       </button>
-                      <button onClick={() => startEdit(s)} className="p-2 rounded-lg hover:bg-primary-foreground/[0.06] text-primary-foreground/40 hover:text-gold transition-all active:scale-95"><Edit2 className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => startEdit(s)} className="p-2 rounded-lg hover:bg-primary-foreground/[0.06] text-primary-foreground/55 hover:text-brand-soft transition-all active:scale-95"><Edit2 className="w-3.5 h-3.5" /></button>
                       <BinButton size="sm" onClick={() => removeService(s.id)} />
                     </div>
                   </div>
@@ -4802,7 +4799,7 @@ const ServicosTab = ({
         </div>
       )}
 
-      <p className="font-body text-[10px] text-primary-foreground/25 text-center pt-2">
+      <p className="font-body text-[11px] text-primary-foreground/55 text-center pt-2">
         ✨ Tudo que você criar aqui aparece automaticamente para os clientes no agendamento
       </p>
 

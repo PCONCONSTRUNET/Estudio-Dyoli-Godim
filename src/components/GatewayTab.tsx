@@ -212,7 +212,7 @@ const GatewayTab = () => {
                       value={form.accessToken}
                       onChange={(e) => updateForm(gw.key, "accessToken", e.target.value)}
                       placeholder={gw.tokenPlaceholder}
-                      className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] py-2.5 pl-3 pr-20 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-gold/20"
+                      className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] py-2.5 pl-3 pr-20 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                     <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-1">
                       <button onClick={() => setShowToken((p) => ({ ...p, [gw.key]: !tokenVisible }))}
@@ -236,7 +236,7 @@ const GatewayTab = () => {
                     value={form.publicKey}
                     onChange={(e) => updateForm(gw.key, "publicKey", e.target.value)}
                     placeholder={gw.publicKeyPlaceholder}
-                    className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] py-2.5 px-3 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-gold/20"
+                    className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] py-2.5 px-3 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                 </div>
 
@@ -256,7 +256,7 @@ const GatewayTab = () => {
                       {copied === `Webhook ${gw.label}` ? <Check className="h-3.5 w-3.5 text-green-400" /> : <Copy className="h-3.5 w-3.5" />}
                     </button>
                   </div>
-                  <p className="font-body text-[10px] text-primary-foreground/85 mt-1">
+                  <p className="font-body text-[11px] text-primary-foreground/85 mt-1">
                     Cole esta URL nas configurações de webhook do {gw.label}
                   </p>
                 </div>
@@ -278,11 +278,11 @@ const GatewayTab = () => {
                             <m.icon className={`h-4 w-4 ${enabled ? "text-gold" : "text-primary-foreground/85"}`} />
                             <div>
                               <p className={`font-body text-[12px] font-medium ${enabled ? "text-primary-foreground" : "text-primary-foreground/75"}`}>{m.label}</p>
-                              <p className="font-body text-[10px] text-primary-foreground/85">{m.desc}</p>
+                              <p className="font-body text-[11px] text-primary-foreground/85">{m.desc}</p>
                             </div>
                           </div>
                           <button onClick={() => updateForm(gw.key, m.field, !enabled)}
-                            className={`w-10 h-6 rounded-full relative transition-all duration-200 ${enabled ? "bg-gold" : "bg-primary-foreground/10"}`}>
+                            className={`w-10 h-6 rounded-full relative transition-all duration-200 ${enabled ? "bg-brand" : "bg-primary-foreground/10"}`}>
                             <div className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all duration-200 ${enabled ? "left-4" : "left-0.5"}`} />
                           </button>
                         </div>
@@ -294,13 +294,13 @@ const GatewayTab = () => {
                 {/* Como configurar */}
                 <div className="rounded-xl border border-primary-foreground/[0.06] bg-primary-foreground/[0.02] p-3">
                   <p className="font-body text-[11px] font-medium text-primary-foreground/85 mb-2">📋 Como configurar:</p>
-                  <ol className="font-body text-[10px] text-primary-foreground/95 space-y-1 list-decimal list-inside">
+                  <ol className="font-body text-[11px] text-primary-foreground/95 space-y-1 list-decimal list-inside">
                     {gw.helpSteps.map((step, i) => (
                       <li key={i}>{step}</li>
                     ))}
                   </ol>
                   <a href={gw.helpLink} target="_blank" rel="noopener noreferrer"
-                    className="mt-2 inline-flex items-center gap-1 font-body text-[10px] hover:text-gold transition-all"
+                    className="mt-2 inline-flex items-center gap-1 font-body text-[11px] hover:text-brand-soft transition-all"
                     style={{ color: `${gw.color}99` }}>
                     <ExternalLink className="h-3 w-3" /> {gw.helpLinkLabel}
                   </a>
@@ -308,7 +308,7 @@ const GatewayTab = () => {
 
                 {/* Save */}
                 <button onClick={() => handleSave(gw.key)} disabled={savingKey === gw.key}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-gold py-3 font-body text-[13px] font-semibold text-charcoal transition-all hover:bg-gold/90 disabled:opacity-50">
+                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-brand py-3 font-body text-[13px] font-semibold text-white transition-all hover:bg-brand/90 disabled:opacity-50">
                   <Save className="h-4 w-4" />
                   {savingKey === gw.key ? "Salvando..." : "Salvar Configuração"}
                 </button>

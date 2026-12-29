@@ -534,7 +534,7 @@ export default function PagarLink() {
               </p>
             </div>
           </div>
-          <span className="shrink-0 inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-body text-[10px] font-medium text-emerald-300">
+          <span className="shrink-0 inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-body text-[11px] font-medium text-emerald-300">
             <ShieldCheck className="w-3 h-3" /> SSL
           </span>
         </header>
@@ -548,7 +548,7 @@ export default function PagarLink() {
           </div>
         ) : loadError || !link ? (
           <div className="rounded-3xl border border-red-500/20 bg-charcoal/85 backdrop-blur-xl p-8 text-center space-y-4 shadow-2xl">
-            <AlertCircle className="w-10 h-10 text-rose mx-auto" />
+            <AlertCircle className="w-10 h-10 text-brand-soft mx-auto" />
             <div className="space-y-1">
               <h1 className="font-heading text-xl font-semibold text-primary-foreground">
                 Link indisponível
@@ -559,7 +559,7 @@ export default function PagarLink() {
             </div>
             <Link
               to="/"
-              className="inline-flex items-center justify-center rounded-full bg-gold/15 border border-gold/30 px-5 py-2.5 font-body text-[13px] font-medium text-gold hover:bg-gold/25 transition-colors"
+              className="inline-flex items-center justify-center rounded-full bg-brand/15 border border-brand/30 px-5 py-2.5 font-body text-[13px] font-medium text-brand-soft hover:bg-brand/25 transition-colors"
             >
               Ir para o site do estúdio
             </Link>
@@ -610,7 +610,7 @@ export default function PagarLink() {
 
             <Link
               to="/"
-              className="block w-full py-3.5 rounded-full bg-gold/20 border border-gold/40 hover:bg-gold/30 text-gold font-body text-[13px] font-semibold transition-all"
+              className="block w-full py-3.5 rounded-full bg-brand/20 border border-brand/40 hover:bg-brand/30 text-brand-soft font-body text-[13px] font-semibold transition-all"
             >
               Voltar para o Estúdio Dyoli Godim
             </Link>
@@ -630,23 +630,23 @@ export default function PagarLink() {
         ) : (
           <div className="rounded-3xl border border-primary-foreground/[0.1] bg-charcoal/85 backdrop-blur-2xl shadow-2xl overflow-hidden">
             {/* Resumo do Pedido */}
-            <div className="px-5 py-5 border-b border-primary-foreground/[0.08] bg-gradient-to-br from-gold/[0.09] via-transparent to-rose/[0.06]">
+            <div className="px-5 py-5 border-b border-primary-foreground/[0.08] bg-gradient-to-br from-brand/[0.09] via-transparent to-rose/[0.06]">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1">
-                  <p className="font-body text-[10px] uppercase tracking-[0.2em] text-gold/85 font-semibold flex items-center gap-1">
+                  <p className="font-body text-[11px] uppercase tracking-[0.2em] text-gold/85 font-semibold flex items-center gap-1">
                     <Sparkles className="w-3 h-3" /> Cobrança para {link.cliente_nome}
                   </p>
                   <h1 className="font-heading text-[18px] font-semibold text-primary-foreground leading-snug">
                     {link.descricao}
                   </h1>
                   {(link.is_sinal || String(link.preference_id || "").includes("|sinal")) && (
-                    <span className="inline-flex items-center rounded-full bg-blue-500/15 border border-blue-500/30 px-2.5 py-0.5 font-body text-[10px] font-medium text-blue-300">
+                    <span className="inline-flex items-center rounded-full bg-blue-500/15 border border-blue-500/30 px-2.5 py-0.5 font-body text-[11px] font-medium text-blue-300">
                       Sinal · Crédito na carteira
                     </span>
                   )}
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/50">
+                  <p className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/50">
                     Total
                   </p>
                   <p className="font-heading text-[24px] font-bold text-gold tabular-nums leading-tight">
@@ -658,7 +658,7 @@ export default function PagarLink() {
 
             {/* Seletor de Forma de Pagamento */}
             <div className="px-5 pt-4">
-              <p className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/60 mb-2">
+              <p className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/60 mb-2">
                 Escolha como deseja pagar
               </p>
               <div className={`grid gap-2 ${availableTabs.length === 3 ? "grid-cols-3" : availableTabs.length === 2 ? "grid-cols-2" : "grid-cols-1"}`}>
@@ -671,7 +671,7 @@ export default function PagarLink() {
                       onClick={() => setSelectedMethod(tab)}
                       className={`py-2.5 px-3 rounded-2xl border font-body text-[12px] font-semibold flex items-center justify-center gap-2 transition-all ${
                         active
-                          ? "bg-gold/15 border-gold/60 text-gold shadow-[0_0_20px_-8px_rgba(212,175,55,0.45)]"
+                          ? "bg-brand/15 border-brand/60 text-brand-soft shadow-[0_0_20px_-8px_rgba(212,175,55,0.45)]"
                           : "bg-primary-foreground/[0.04] border-primary-foreground/[0.08] text-primary-foreground/65 hover:bg-primary-foreground/[0.08]"
                       }`}
                     >
@@ -702,14 +702,14 @@ export default function PagarLink() {
                       <button
                         type="button"
                         onClick={() => void generatePix()}
-                        className="px-4 py-2 rounded-xl bg-gold/20 border border-gold/40 text-gold font-body text-[12px] font-semibold"
+                        className="px-4 py-2 rounded-xl bg-brand/20 border border-brand/40 text-brand-soft font-body text-[12px] font-semibold"
                       >
                         Tentar novamente
                       </button>
                     </div>
                   ) : pixData?.qr_code ? (
                     <>
-                      <div className="inline-flex items-center gap-1.5 rounded-full bg-gold/10 border border-gold/25 px-3.5 py-1 font-body text-[12px] font-semibold text-gold">
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 border border-brand/25 px-3.5 py-1 font-body text-[12px] font-semibold text-brand-soft">
                         <Clock className="w-3.5 h-3.5" />
                         {secondsLeft > 0 ? `Expira em ${timerLabel}` : "QR Code expirado"}
                       </div>
@@ -733,7 +733,7 @@ export default function PagarLink() {
                       </div>
 
                       <div className="space-y-2 text-left">
-                        <p className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/55 text-center">
+                        <p className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/55 text-center">
                           Ou copie o código PIX Copia e Cola
                         </p>
                         <div className="rounded-2xl bg-black/35 border border-primary-foreground/[0.08] p-3 font-body text-[11px] text-primary-foreground/70 break-all max-h-20 overflow-y-auto">
@@ -744,7 +744,7 @@ export default function PagarLink() {
                           onClick={() =>
                             handleCopyText(pixData.qr_code!, setCopiedPix, "Código PIX")
                           }
-                          className="w-full py-3 rounded-2xl bg-gold hover:bg-gold/90 text-charcoal font-body font-bold text-[13px] flex items-center justify-center gap-2 transition-all shadow-lg"
+                          className="w-full py-3 rounded-2xl bg-brand hover:bg-brand/90 text-white font-body font-bold text-[13px] flex items-center justify-center gap-2 transition-all shadow-lg"
                         >
                           {copiedPix ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                           {copiedPix ? "Código PIX copiado!" : "Copiar código PIX"}
@@ -820,7 +820,7 @@ export default function PagarLink() {
                   {!boletoData ? (
                     <form onSubmit={handleGenerateBoleto} className="space-y-3">
                       <div>
-                        <label className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/65 block mb-1">
+                        <label className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/65 block mb-1">
                           Nome completo
                         </label>
                         <input
@@ -829,11 +829,11 @@ export default function PagarLink() {
                           onChange={(e) => setBoletoNome(e.target.value)}
                           placeholder="Seu nome completo"
                           required
-                          className="w-full rounded-xl bg-primary-foreground/[0.06] border border-primary-foreground/[0.12] px-3.5 py-2.5 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-gold/30"
+                          className="w-full rounded-xl bg-primary-foreground/[0.06] border border-primary-foreground/[0.12] px-3.5 py-2.5 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/30"
                         />
                       </div>
                       <div>
-                        <label className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/65 block mb-1">
+                        <label className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/65 block mb-1">
                           E-mail para o boleto
                         </label>
                         <input
@@ -842,11 +842,11 @@ export default function PagarLink() {
                           onChange={(e) => setBoletoEmail(e.target.value)}
                           placeholder="seuemail@exemplo.com"
                           required
-                          className="w-full rounded-xl bg-primary-foreground/[0.06] border border-primary-foreground/[0.12] px-3.5 py-2.5 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-gold/30"
+                          className="w-full rounded-xl bg-primary-foreground/[0.06] border border-primary-foreground/[0.12] px-3.5 py-2.5 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/30"
                         />
                       </div>
                       <div>
-                        <label className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/65 block mb-1">
+                        <label className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/65 block mb-1">
                           CPF
                         </label>
                         <input
@@ -856,13 +856,13 @@ export default function PagarLink() {
                           onChange={(e) => setBoletoCpf(formatCpfMask(e.target.value))}
                           placeholder="000.000.000-00"
                           required
-                          className="w-full rounded-xl bg-primary-foreground/[0.06] border border-primary-foreground/[0.12] px-3.5 py-2.5 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-gold/30"
+                          className="w-full rounded-xl bg-primary-foreground/[0.06] border border-primary-foreground/[0.12] px-3.5 py-2.5 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/30"
                         />
                       </div>
                       <button
                         type="submit"
                         disabled={boletoLoading}
-                        className="w-full py-3 rounded-2xl bg-gold hover:bg-gold/90 text-charcoal font-body font-bold text-[13px] flex items-center justify-center gap-2 disabled:opacity-50"
+                        className="w-full py-3 rounded-2xl bg-brand hover:bg-brand/90 text-white font-body font-bold text-[13px] flex items-center justify-center gap-2 disabled:opacity-50"
                       >
                         {boletoLoading ? (
                           <>
@@ -902,7 +902,7 @@ export default function PagarLink() {
                           href={boletoData.boleto_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-full py-3 rounded-2xl bg-gold hover:bg-gold/90 text-charcoal font-body font-bold text-[13px] inline-flex items-center justify-center gap-2"
+                          className="w-full py-3 rounded-2xl bg-brand hover:bg-brand/90 text-white font-body font-bold text-[13px] inline-flex items-center justify-center gap-2"
                         >
                           <ExternalLink className="w-4 h-4" /> Abrir / Imprimir Boleto PDF
                         </a>

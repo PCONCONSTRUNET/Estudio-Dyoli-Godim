@@ -85,7 +85,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
               className={`h-auto w-full font-body text-[11px] font-bold uppercase tracking-wider py-2.5 px-3 transition-all rounded-xl flex-1 ${
                 options?.variant === "destructive"
                   ? "bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500/25 shadow-[0_0_10px_rgb(239_68_68_/_0.15)]"
-                  : "bg-gold text-charcoal border-none hover:bg-gold/90 shadow-[0_0_10px_hsl(var(--gold)/0.2)]"
+                  : "bg-brand text-white border-none hover:bg-brand/90 shadow-[0_0_10px_hsl(var(--brand)/0.2)]"
               }`}
             >
               {options?.confirmText || "Confirmar"}

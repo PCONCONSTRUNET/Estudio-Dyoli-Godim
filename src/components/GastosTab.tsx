@@ -410,7 +410,7 @@ const GastosTab = () => {
             <p className="font-heading text-[17px] font-bold text-orange-400 tabular-nums leading-tight">
               {formatCurrency(totalGeral)}
             </p>
-            <p className="font-body text-[10px] font-medium text-white/50 uppercase tracking-wider mt-1">
+            <p className="font-body text-[11px] font-medium text-white/50 uppercase tracking-wider mt-1">
               Total Geral
             </p>
           </div>
@@ -419,7 +419,7 @@ const GastosTab = () => {
             <p className="font-heading text-[17px] font-bold text-gold tabular-nums leading-tight">
               {formatCurrency(totalFiltrado)}
             </p>
-            <p className="font-body text-[10px] font-medium text-white/50 uppercase tracking-wider mt-1 truncate">
+            <p className="font-body text-[11px] font-medium text-white/50 uppercase tracking-wider mt-1 truncate">
               Total em {MONTHS_PT[targetMonth.getMonth()]}/{targetMonth.getFullYear()}
             </p>
           </div>
@@ -435,7 +435,7 @@ const GastosTab = () => {
             className={`flex-1 rounded-xl py-2 font-body text-[13px] font-semibold transition-all flex items-center justify-center gap-1.5 ${
               responsavelFilter === resp
                 ? "bg-[#2c2c2e] text-white shadow-sm border border-white/5"
-                : "text-white/40 hover:text-white/80"
+                : "text-white/55 hover:text-white/80"
             }`}
           >
             {resp === "Dona"
@@ -453,7 +453,7 @@ const GastosTab = () => {
           <div className="flex items-center justify-between">
             <p className="font-body text-[12px] text-white/50 uppercase tracking-wider font-semibold">Carteira do Marcelo</p>
             {!isAddingVerba && (
-              <button onClick={() => { setIsAddingVerba(true); setValorAdicionar(""); }} className="flex items-center gap-1.5 text-[11px] text-white/40 hover:text-white/80 transition-colors font-medium">
+              <button onClick={() => { setIsAddingVerba(true); setValorAdicionar(""); }} className="flex items-center gap-1.5 text-[11px] text-white/55 hover:text-white/80 transition-colors font-medium">
                 <PlusButton size={16} title="" onClick={(e) => { e.stopPropagation(); setIsAddingVerba(true); setValorAdicionar(""); }} />
                 Adicionar Saldo
               </button>
@@ -514,13 +514,13 @@ const GastosTab = () => {
               >
                 Confirmar
               </button>
-              <button onClick={() => setIsAddingVerba(false)} className="text-[12px] text-white/40 px-2">Cancelar</button>
+              <button onClick={() => setIsAddingVerba(false)} className="text-[12px] text-white/55 px-2">Cancelar</button>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-[#2c2c2e] p-3 rounded-[12px] border border-white/5">
                 <div className="flex items-center justify-between mb-1">
-                  <p className="text-[10px] text-white/40 font-body uppercase tracking-wider">Total Recebido</p>
+                  <p className="text-[11px] text-white/55 font-body uppercase tracking-wider">Total Recebido</p>
                   <button 
                     onClick={() => {
                       if (window.confirm("Zerar a carteira? Total Recebido e Saldo vão para R$ 0,00. Os gastos registrados não são apagados.")) {
@@ -543,7 +543,7 @@ const GastosTab = () => {
               </div>
               <div className="bg-[#2c2c2e] p-3 rounded-[12px] border border-white/5">
                 <div className="flex items-center justify-between mb-1">
-                  <p className="text-[10px] text-white/40 font-body uppercase tracking-wider">Saldo Atual</p>
+                  <p className="text-[11px] text-white/55 font-body uppercase tracking-wider">Saldo Atual</p>
                   <button 
                     onClick={() => {
                       if (window.confirm("Zerar a carteira? Total Recebido e Saldo vão para R$ 0,00. Os gastos registrados não são apagados.")) {
@@ -581,7 +581,7 @@ const GastosTab = () => {
         
         <div className="text-center">
           <div className="flex items-center justify-center gap-2">
-            <p className="font-heading text-[16px] font-semibold text-white capitalize">
+            <p className="font-heading text-[16px] font-semibold text-white first-letter:uppercase">
               {MONTHS_FULL[targetMonth.getMonth()]} de {targetMonth.getFullYear()}
             </p>
             <Popover open={monthPickerOpen} onOpenChange={setMonthPickerOpen}>
@@ -627,7 +627,7 @@ const GastosTab = () => {
                         }}
                         className={`py-2 rounded-xl font-body text-[12px] font-medium transition-all ${
                           isSelected
-                            ? "bg-gold text-charcoal font-bold shadow-md"
+                            ? "bg-brand text-white font-bold shadow-md"
                             : "bg-white/[0.04] text-white/70 hover:bg-white/[0.08] hover:text-white"
                         }`}
                       >
@@ -639,7 +639,7 @@ const GastosTab = () => {
               </PopoverContent>
             </Popover>
           </div>
-          <p className="font-body text-[10px] text-white/50 uppercase tracking-widest mt-0.5">
+          <p className="font-body text-[11px] text-white/50 uppercase tracking-widest mt-0.5">
             {monthOffset === 0 ? "Mês Atual" : monthOffset < 0 ? `${Math.abs(monthOffset)} mês(es) atrás` : `Mês Futuro`}
           </p>
         </div>
@@ -648,7 +648,7 @@ const GastosTab = () => {
           {monthOffset !== 0 && (
             <button
               onClick={() => setMonthOffset(0)}
-              className="px-3 py-1.5 rounded-xl bg-orange-500/15 text-orange-400 font-body text-[10px] font-bold uppercase tracking-wider hover:bg-orange-500/25 transition-all border border-orange-500/20"
+              className="px-3 py-1.5 rounded-xl bg-orange-500/15 text-orange-400 font-body text-[11px] font-bold uppercase tracking-wider hover:bg-orange-500/25 transition-all border border-orange-500/20"
             >
               Mês Atual
             </button>
@@ -665,7 +665,7 @@ const GastosTab = () => {
 
       {/* ── Filtro de Categoria ── */}
       <div className="mb-2">
-        <p className="font-body text-[10px] uppercase tracking-widest text-white/50 mb-2 px-0.5">
+        <p className="font-body text-[11px] uppercase tracking-widest text-white/50 mb-2 px-0.5">
           Filtrar por Categoria
         </p>
         <Select value={catFilter} onValueChange={setCatFilter}>
@@ -721,7 +721,7 @@ const GastosTab = () => {
                     <span className="font-body text-[13px] font-medium text-white/80">{cat.name}</span>
                   </div>
                   <span className="font-heading text-[13px] font-bold text-white">
-                    {formatCurrency(cat.value)} <span className="text-white/40 text-[11px] ml-1">({cat.pct}%)</span>
+                    {formatCurrency(cat.value)} <span className="text-white/55 text-[11px] ml-1">({cat.pct}%)</span>
                   </span>
                 </div>
                 <div className="h-2 rounded-full bg-white/5 overflow-hidden border border-white/5">
@@ -739,7 +739,7 @@ const GastosTab = () => {
       {/* ── Lista de Gastos Agrupados por Dia ── */}
       <div>
         <div className="flex items-center justify-between mb-3 px-0.5">
-          <p className="font-body text-[10px] uppercase tracking-widest text-white/50">
+          <p className="font-body text-[11px] uppercase tracking-widest text-white/50">
             Gastos do Mês ({gastosFiltrados.length} {gastosFiltrados.length === 1 ? "registro" : "registros"})
           </p>
           {gastosFiltrados.length > 0 && (
@@ -751,7 +751,7 @@ const GastosTab = () => {
 
         {gastosFiltrados.length === 0 ? (
           <div className="py-12 text-center rounded-[20px] border border-white/5 bg-[#1c1c1e]">
-            <ShoppingCart className="w-8 h-8 text-white/20 mx-auto mb-2" />
+            <ShoppingCart className="w-8 h-8 text-white/55 mx-auto mb-2" />
             <p className="font-body text-[13px] text-white/50 font-medium">
               Nenhum gasto registrado em {MONTHS_FULL[targetMonth.getMonth()]} de {targetMonth.getFullYear()}
             </p>
@@ -767,7 +767,7 @@ const GastosTab = () => {
                     <span className="font-body text-[12px] font-semibold text-white/90">
                       {grupo.label}
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.06] text-white/50 font-body font-medium">
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/[0.06] text-white/50 font-body font-medium">
                       {grupo.itens.length} {grupo.itens.length === 1 ? "gasto" : "gastos"}
                     </span>
                   </div>
@@ -803,18 +803,18 @@ const GastosTab = () => {
                         </p>
                         <div className="flex items-center gap-1.5 mt-0.5">
                           <span
-                            className="text-[10px] font-medium font-body"
+                            className="text-[11px] font-medium font-body"
                             style={{ color: CATEGORIA_COLORS[g.categoria] ?? "#94a3b8" }}
                           >
                             {g.categoria}
                           </span>
-                          <span className="text-white/20 text-[10px]">·</span>
+                          <span className="text-white/55 text-[11px]">·</span>
                           <span className="text-[11px] font-body font-medium text-white/60">
                             {formatTime(g.created_at || g.data_gasto)}
                           </span>
                         </div>
                         {g.observacao && (
-                          <p className="text-[11px] font-body text-white/40 mt-0.5 truncate">{g.observacao}</p>
+                          <p className="text-[11px] font-body text-white/55 mt-0.5 truncate">{g.observacao}</p>
                         )}
                       </div>
 
@@ -826,7 +826,7 @@ const GastosTab = () => {
                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                           <button
                             onClick={() => handleEdit(g)}
-                            className="flex h-6 w-6 items-center justify-center rounded-full text-white/40 hover:text-white/80 transition-colors"
+                            className="flex h-6 w-6 items-center justify-center rounded-full text-white/55 hover:text-white/80 transition-colors"
                             title="Editar"
                           >
                             <Pencil className="h-3 w-3" />
@@ -878,7 +878,7 @@ const GastosTab = () => {
               <p className="font-heading text-[16px] font-semibold text-white leading-tight">
                 {editingId ? "Editar Gasto" : "Registrar Gasto"}
               </p>
-              <p className="font-body text-[10px] text-white/40 leading-none mt-0.5">Não afeta caixa ou comissão</p>
+              <p className="font-body text-[11px] text-white/55 leading-none mt-0.5">Não afeta caixa ou comissão</p>
             </div>
           </div>
 
@@ -894,7 +894,7 @@ const GastosTab = () => {
                   className={`flex-1 rounded-[12px] py-2 font-body text-[12px] font-semibold transition-all ${
                     responsavelForm === resp
                       ? "bg-[#3c3c3e] text-white shadow-sm border border-white/10"
-                      : "text-white/40 hover:text-white/80"
+                      : "text-white/55 hover:text-white/80"
                   }`}
                 >
                   {resp === "Dona" ? "Dyoli" : resp === "Zelia" ? "Marcelo" : "Studio"}
@@ -907,7 +907,7 @@ const GastosTab = () => {
               value={descricao}
               onChange={e => setDescricao(e.target.value)}
               placeholder="Descrição do gasto *"
-              className="w-full rounded-[16px] bg-[#2c2c2e] border border-white/5 py-3 px-4 text-white font-body text-[13px] placeholder:text-white/30 focus:outline-none focus:border-white/20"
+              className="w-full rounded-[16px] bg-[#2c2c2e] border border-white/5 py-3 px-4 text-white font-body text-[13px] placeholder:text-white/45 focus:outline-none focus:border-white/20"
             />
 
             {/* Valor */}
@@ -918,7 +918,7 @@ const GastosTab = () => {
               value={valor}
               onChange={e => setValor(e.target.value)}
               placeholder="Valor (R$) *"
-              className="w-full rounded-[16px] bg-[#2c2c2e] border border-white/5 py-3 px-4 text-white font-body text-[13px] placeholder:text-white/30 focus:outline-none focus:border-white/20"
+              className="w-full rounded-[16px] bg-[#2c2c2e] border border-white/5 py-3 px-4 text-white font-body text-[13px] placeholder:text-white/45 focus:outline-none focus:border-white/20"
             />
 
             {/* Data */}
@@ -931,14 +931,14 @@ const GastosTab = () => {
 
             {/* Categorias — scroll horizontal compacto */}
             <div>
-              <p className="font-body text-[10px] text-white/40 uppercase tracking-widest mb-1.5">Categoria</p>
+              <p className="font-body text-[11px] text-white/55 uppercase tracking-widest mb-1.5">Categoria</p>
               <div className="flex gap-1.5 overflow-x-auto pb-1 w-full" style={{ scrollbarWidth: "none" }}>
                 {CATEGORIAS.map(cat => (
                   <button
                     key={cat}
                     type="button"
                     onClick={() => { setCategoria(cat); setCategoriaPersonalizada(""); }}
-                    className="shrink-0 rounded-full px-3 py-1.5 font-body text-[10px] font-semibold transition-all whitespace-nowrap border"
+                    className="shrink-0 rounded-full px-3 py-1.5 font-body text-[11px] font-semibold transition-all whitespace-nowrap border"
                     style={{
                       borderColor: categoria === cat ? CATEGORIA_COLORS[cat] : `${CATEGORIA_COLORS[cat]}35`,
                       backgroundColor: categoria === cat ? `${CATEGORIA_COLORS[cat]}25` : `${CATEGORIA_COLORS[cat]}08`,
@@ -951,7 +951,7 @@ const GastosTab = () => {
                 <button
                   type="button"
                   onClick={() => setCategoria("__personalizada__")}
-                  className="shrink-0 rounded-full px-3 py-1.5 font-body text-[10px] font-semibold transition-all whitespace-nowrap border flex items-center gap-1"
+                  className="shrink-0 rounded-full px-3 py-1.5 font-body text-[11px] font-semibold transition-all whitespace-nowrap border flex items-center gap-1"
                   style={{
                     borderColor: categoria === "__personalizada__" ? "#facc15" : "#facc1535",
                     backgroundColor: categoria === "__personalizada__" ? "#facc1525" : "#facc1508",
@@ -970,7 +970,7 @@ const GastosTab = () => {
                   onChange={e => setCategoriaPersonalizada(e.target.value)}
                   placeholder="Nome da categoria..."
                   maxLength={50}
-                  className="mt-1.5 w-full rounded-[16px] bg-[#2c2c2e] border border-white/5 py-3 px-4 text-white font-body text-[13px] placeholder:text-white/30 focus:outline-none focus:border-white/20"
+                  className="mt-1.5 w-full rounded-[16px] bg-[#2c2c2e] border border-white/5 py-3 px-4 text-white font-body text-[13px] placeholder:text-white/45 focus:outline-none focus:border-white/20"
                 />
               )}
             </div>
@@ -980,7 +980,7 @@ const GastosTab = () => {
               value={observacao}
               onChange={e => setObservacao(e.target.value)}
               placeholder="Observação (opcional)"
-              className="w-full rounded-xl bg-white/[0.05] border border-white/[0.07] py-2.5 px-3 text-white font-body text-[16px] sm:text-[13px] placeholder:text-white/25 focus:outline-none focus:border-orange-500/40"
+              className="w-full rounded-xl bg-white/[0.05] border border-white/[0.07] py-2.5 px-3 text-white font-body text-[16px] sm:text-[13px] placeholder:text-white/45 focus:outline-none focus:border-orange-500/40"
             />
 
             {/* Botões */}

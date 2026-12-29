@@ -210,10 +210,10 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "confirmado": return "text-gold bg-gold/10 border-gold/20";
-      case "cancelado": return "text-rose bg-rose/10 border-rose/20";
+      case "confirmado": return "text-brand-soft bg-brand/10 border-brand/20";
+      case "cancelado": return "text-brand-soft bg-rose/10 border-rose/20";
       case "concluido": return "text-green-500 bg-green-500/10 border-green-500/20";
-      case "falta": return "text-rose bg-rose/10 border-rose/20";
+      case "falta": return "text-brand-soft bg-rose/10 border-rose/20";
       default: return "text-primary-foreground/85 bg-primary-foreground/[0.05] border-primary-foreground/[0.08]";
     }
   };
@@ -253,8 +253,8 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
 
     // Loyalty tiers
     let tier = { label: "Cliente", color: "text-primary-foreground/95", bg: "bg-primary-foreground/[0.06]", next: 3, progress: totalAtendimentos / 3 };
-    if (totalAtendimentos >= 10) tier = { label: "VIP Diamond", color: "text-gold", bg: "bg-gold/15", next: 10, progress: 1 };
-    else if (totalAtendimentos >= 5) tier = { label: "VIP Gold", color: "text-gold", bg: "bg-gold/10", next: 10, progress: totalAtendimentos / 10 };
+    if (totalAtendimentos >= 10) tier = { label: "VIP Diamond", color: "text-gold", bg: "bg-brand/15", next: 10, progress: 1 };
+    else if (totalAtendimentos >= 5) tier = { label: "VIP Gold", color: "text-gold", bg: "bg-brand/10", next: 10, progress: totalAtendimentos / 10 };
     else if (totalAtendimentos >= 3) tier = { label: "Cliente Fiel", color: "text-nude", bg: "bg-nude/10", next: 5, progress: totalAtendimentos / 5 };
 
     return { totalAtendimentos, totalInvestido, proximo, proximos, diasAte, tier };
@@ -279,7 +279,7 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
         background: 'linear-gradient(135deg, hsl(0 0% 8%) 0%, hsl(30 15% 12%) 25%, hsl(20 10% 10%) 50%, hsl(0 0% 9%) 75%, hsl(30 20% 11%) 100%)',
         backgroundSize: '400% 400%',
       }} />
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-gold/[0.025] blur-[150px] animate-hero-glow" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-brand/[0.025] blur-[150px] animate-hero-glow" />
       <div className="absolute bottom-1/4 right-1/4 w-[350px] h-[350px] rounded-full bg-nude/[0.03] blur-[130px] animate-hero-glow-alt" />
       <div className="absolute inset-0 bg-black/40" onClick={onBack} />
 
@@ -297,7 +297,7 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
           {/* Photo + name + tier badge */}
           <div className="flex items-center gap-4 mb-4">
             <div className="relative">
-              <div className="w-[68px] h-[68px] rounded-full overflow-hidden border-2 border-gold/20 shadow-[0_4px_16px_-4px_hsl(40_40%_55%/0.2)] bg-primary-foreground/[0.06] flex items-center justify-center">
+              <div className="w-[68px] h-[68px] rounded-full overflow-hidden border-2 border-gold/20 shadow-[0_4px_16px_-4px_hsl(var(--brand)/0.2)] bg-primary-foreground/[0.06] flex items-center justify-center">
                 <User className="w-8 h-8 text-primary-foreground/75" strokeWidth={1.5} />
               </div>
               {stats.totalAtendimentos >= 3 && (
@@ -311,7 +311,7 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
                 {loading ? "..." : profile?.nome || "Cliente"}
               </h2>
               <div className="flex items-center gap-1.5 mt-0.5">
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-body font-medium ${stats.tier.bg} ${stats.tier.color}`}>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-body font-medium ${stats.tier.bg} ${stats.tier.color}`}>
                   {stats.tier.label}
                 </span>
                 <span className="font-body text-[11px] text-primary-foreground/95">
@@ -326,25 +326,25 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
             <div className="rounded-2xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] px-2 py-2.5 text-center">
               <Award className="w-3.5 h-3.5 text-gold mx-auto mb-1" />
               <p className="font-heading text-[17px] leading-none text-primary-foreground font-semibold">{stats.totalAtendimentos}</p>
-              <p className="font-body text-[9px] uppercase tracking-wider text-primary-foreground/75 mt-1">Atendim.</p>
+              <p className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/75 mt-1">Atendim.</p>
             </div>
             <div className="rounded-2xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] px-2 py-2.5 text-center">
               <TrendingUp className="w-3.5 h-3.5 text-nude mx-auto mb-1" />
               <p className="font-heading text-[17px] leading-none text-primary-foreground font-semibold">
                 R${stats.totalInvestido.toFixed(0)}
               </p>
-              <p className="font-body text-[9px] uppercase tracking-wider text-primary-foreground/75 mt-1">Investido</p>
+              <p className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/75 mt-1">Investido</p>
             </div>
             <div className="rounded-2xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] px-2 py-2.5 text-center">
-              <Heart className="w-3.5 h-3.5 text-rose mx-auto mb-1" />
+              <Heart className="w-3.5 h-3.5 text-brand-soft mx-auto mb-1" />
               <p className="font-heading text-[17px] leading-none text-primary-foreground font-semibold">{proximosList.length}</p>
-              <p className="font-body text-[9px] uppercase tracking-wider text-primary-foreground/75 mt-1">Próx.</p>
+              <p className="font-body text-[10px] uppercase tracking-wider text-primary-foreground/75 mt-1">Próx.</p>
             </div>
           </div>
 
           {/* Loyalty progress (only if not maxed) */}
           {stats.totalAtendimentos < 10 && (
-            <div className="mb-4 px-3 py-2.5 rounded-xl bg-gradient-to-r from-gold/[0.06] to-nude/[0.06] border border-gold/[0.12]">
+            <div className="mb-4 px-3 py-2.5 rounded-xl bg-gradient-to-r from-brand/[0.06] to-nude/[0.06] border border-brand/[0.12]">
               <div className="flex items-center justify-between mb-1.5">
                 <span className="font-body text-[11px] text-primary-foreground/100">
                   Faltam <span className="text-gold font-semibold">{stats.tier.next - stats.totalAtendimentos}</span> para <span className="text-gold font-medium">{stats.totalAtendimentos < 3 ? "Cliente Fiel" : stats.totalAtendimentos < 5 ? "VIP Gold" : "VIP Diamond"}</span>
@@ -353,7 +353,7 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
               </div>
               <div className="h-1 rounded-full bg-primary-foreground/[0.06] overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-gold to-nude rounded-full transition-all duration-500"
+                  className="h-full bg-gradient-to-r from-brand to-nude rounded-full transition-all duration-500"
                   style={{ width: `${Math.min(stats.tier.progress * 100, 100)}%` }}
                 />
               </div>
@@ -393,10 +393,10 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
             <div className="space-y-3 animate-fade-in">
               {/* Próximo agendamento - destaque */}
               {stats.proximo && (
-                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-gold/[0.12] via-nude/[0.08] to-rose/[0.06] border border-gold/[0.18] p-4">
+                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand/[0.12] via-nude/[0.08] to-rose/[0.06] border border-brand/[0.18] p-4">
                   <div className="absolute top-2 right-3 flex items-center gap-1">
                     <Sparkles className="w-3 h-3 text-gold" />
-                    <span className="font-body text-[10px] uppercase tracking-widest text-gold/80 font-medium">Próximo</span>
+                    <span className="font-body text-[11px] uppercase tracking-widest text-gold/80 font-medium">Próximo</span>
                   </div>
                   <p className="font-heading text-[17px] text-primary-foreground font-semibold leading-tight pr-16">
                     {stats.proximo.servico}
@@ -427,11 +427,11 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
               {/* Nome editável */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="font-body text-[10px] text-primary-foreground/95 uppercase tracking-widest font-medium">Nome</label>
+                  <label className="font-body text-[11px] text-primary-foreground/95 uppercase tracking-widest font-medium">Nome</label>
                   {!editingNome && (
                     <button
                       onClick={() => setEditingNome(true)}
-                      className="ios-press text-primary-foreground/75 hover:text-gold transition-colors"
+                      className="ios-press text-primary-foreground/75 hover:text-brand-soft transition-colors"
                     >
                       <Pencil className="w-3 h-3" />
                     </button>
@@ -443,12 +443,12 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
                       autoFocus
                       value={nomeDraft}
                       onChange={(e) => setNomeDraft(e.target.value)}
-                      className="flex-1 px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-gold/30 text-primary-foreground font-body text-[15px] outline-none focus:border-gold/60"
+                      className="flex-1 px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-gold/30 text-primary-foreground font-body text-[15px] outline-none focus:border-brand/60"
                     />
                     <button
                       disabled={saving || !nomeDraft.trim()}
                       onClick={async () => { await saveProfile({ nome: nomeDraft.trim() }); setEditingNome(false); }}
-                      className="ios-press px-3 rounded-xl bg-gold/15 border border-gold/25 text-gold disabled:opacity-40"
+                      className="ios-press px-3 rounded-xl bg-brand/15 border border-brand/25 text-brand-soft disabled:opacity-40"
                     >
                       <Check className="w-4 h-4" />
                     </button>
@@ -463,7 +463,7 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
               {/* WhatsApp (também é o login) */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="font-body text-[10px] text-primary-foreground/95 uppercase tracking-widest font-medium">
+                  <label className="font-body text-[11px] text-primary-foreground/95 uppercase tracking-widest font-medium">
                     WhatsApp <span className="text-primary-foreground/85 normal-case tracking-normal">(seu login)</span>
                   </label>
                   {!editingWpp && !loading && (
@@ -473,7 +473,7 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
                         setWppError(null);
                         setEditingWpp(true);
                       }}
-                      className="ios-press text-primary-foreground/75 hover:text-gold transition-colors"
+                      className="ios-press text-primary-foreground/75 hover:text-brand-soft transition-colors"
                     >
                       <Pencil className="w-3 h-3" />
                     </button>
@@ -489,12 +489,12 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
                         placeholder="(48) 99999-9999 ou +DDI..."
                         value={wppDraft}
                         onChange={(e) => { setWppDraft(formatWhatsappInput(e.target.value)); setWppError(null); }}
-                        className="flex-1 px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-gold/30 text-primary-foreground font-body text-[15px] outline-none focus:border-gold/60"
+                        className="flex-1 px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-gold/30 text-primary-foreground font-body text-[15px] outline-none focus:border-brand/60"
                       />
                       <button
                         disabled={savingWpp || !wppDraft.trim()}
                         onClick={saveWhatsapp}
-                        className="ios-press px-3 rounded-xl bg-gold/15 border border-gold/25 text-gold disabled:opacity-40"
+                        className="ios-press px-3 rounded-xl bg-brand/15 border border-brand/25 text-brand-soft disabled:opacity-40"
                       >
                         <Check className="w-4 h-4" />
                       </button>
@@ -507,9 +507,9 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
                       </button>
                     </div>
                     {wppError && (
-                      <p className="font-body text-[11px] text-rose px-1">{wppError}</p>
+                      <p className="font-body text-[11px] text-brand-soft px-1">{wppError}</p>
                     )}
-                    <p className="font-body text-[10px] text-primary-foreground/95 px-1">
+                    <p className="font-body text-[11px] text-primary-foreground/95 px-1">
                       Sua senha continua a mesma. Use o novo número no próximo login.
                     </p>
                   </div>
@@ -524,14 +524,14 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
               {/* Aniversário */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="font-body text-[10px] text-primary-foreground/95 uppercase tracking-widest font-medium flex items-center gap-1.5">
+                  <label className="font-body text-[11px] text-primary-foreground/95 uppercase tracking-widest font-medium flex items-center gap-1.5">
                     <Cake className="w-3 h-3" />
                     Aniversário
                   </label>
                   {!editingNasc && (
                     <button
                       onClick={() => setEditingNasc(true)}
-                      className="ios-press text-primary-foreground/75 hover:text-gold transition-colors"
+                      className="ios-press text-primary-foreground/75 hover:text-brand-soft transition-colors"
                     >
                       <Pencil className="w-3 h-3" />
                     </button>
@@ -544,12 +544,12 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
                       autoFocus
                       value={nascDraft}
                       onChange={(e) => setNascDraft(e.target.value)}
-                      className="flex-1 px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-gold/30 text-primary-foreground font-body text-[15px] outline-none focus:border-gold/60"
+                      className="flex-1 px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-gold/30 text-primary-foreground font-body text-[15px] outline-none focus:border-brand/60"
                     />
                     <button
                       disabled={saving}
                       onClick={async () => { await saveProfile({ data_nascimento: nascDraft || null } as any); setEditingNasc(false); }}
-                      className="ios-press px-3 rounded-xl bg-gold/15 border border-gold/25 text-gold disabled:opacity-40"
+                      className="ios-press px-3 rounded-xl bg-brand/15 border border-brand/25 text-brand-soft disabled:opacity-40"
                     >
                       <Check className="w-4 h-4" />
                     </button>
@@ -588,7 +588,7 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
               <div className="pt-3">
                 <button
                   onClick={() => { onBack(); navigate("/instalar"); }}
-                  className="ios-press w-full py-3 rounded-full bg-gold/10 border border-gold/25 text-gold font-body text-[14px] font-medium flex items-center justify-center gap-2 transition-all duration-200 hover:bg-gold/15"
+                  className="ios-press w-full py-3 rounded-full bg-brand/10 border border-brand/25 text-brand-soft font-body text-[14px] font-medium flex items-center justify-center gap-2 transition-all duration-200 hover:bg-brand/15"
                 >
                   <Download className="w-4 h-4" />
                   Instalar app no celular
@@ -599,7 +599,7 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
               <div className="pt-2">
                 <button
                   onClick={handleLogout}
-                  className="ios-press w-full py-3 rounded-full bg-rose/10 border border-rose/20 text-rose font-body text-[14px] font-medium flex items-center justify-center gap-2 transition-all duration-200 hover:bg-rose/15"
+                  className="ios-press w-full py-3 rounded-full bg-rose/10 border border-rose/20 text-brand-soft font-body text-[14px] font-medium flex items-center justify-center gap-2 transition-all duration-200 hover:bg-rose/15"
                 >
                   <LogOut className="w-4 h-4" />
                   Sair da Conta
@@ -616,7 +616,7 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
                   onClick={() => setAgendamentosTab("proximos")}
                   className={`py-2 rounded-lg font-body text-[12px] font-medium transition-all ${
                     agendamentosTab === "proximos"
-                      ? "bg-gold/15 text-gold"
+                      ? "bg-brand/15 text-brand-soft"
                       : "text-primary-foreground/75"
                   }`}
                 >
@@ -683,7 +683,7 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
                           <button
                             onClick={() => handleCancel(a.id)}
                             disabled={cancelling === a.id}
-                            className="ios-press px-3 py-1.5 rounded-xl text-[12px] font-body font-medium text-rose bg-rose/10 border border-rose/15 hover:bg-rose/15 transition-all disabled:opacity-40"
+                            className="ios-press px-3 py-1.5 rounded-xl text-[12px] font-body font-medium text-brand-soft bg-rose/10 border border-rose/15 hover:bg-rose/15 transition-all disabled:opacity-40"
                           >
                             {cancelling === a.id ? "Cancelando..." : "Cancelar"}
                           </button>
@@ -692,7 +692,7 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
                           avaliacoes[a.id] ? (
                             <button
                               onClick={() => setRatingTarget(a)}
-                              className="ios-press flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-body font-medium text-gold bg-gold/10 border border-gold/20 hover:bg-gold/15 transition-all"
+                              className="ios-press flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-body font-medium text-brand-soft bg-brand/10 border border-brand/20 hover:bg-brand/15 transition-all"
                               title="Editar avaliação"
                             >
                               <div className="flex items-center gap-0.5">
@@ -709,7 +709,7 @@ const ProfileScreen = ({ onBack, onLogout }: ProfileScreenProps) => {
                           ) : (
                             <button
                               onClick={() => setRatingTarget(a)}
-                              className="ios-press flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-body font-medium text-gold bg-gradient-to-r from-gold/15 to-nude/10 border border-gold/25 hover:from-gold/20 hover:to-nude/15 transition-all"
+                              className="ios-press flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-body font-medium text-brand-soft bg-gradient-to-r from-brand/15 to-nude/10 border border-brand/25 hover:from-brand/20 hover:to-nude/15 transition-all"
                             >
                               <Star className="w-3.5 h-3.5" />
                               Avaliar

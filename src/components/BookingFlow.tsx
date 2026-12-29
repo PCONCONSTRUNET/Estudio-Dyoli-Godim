@@ -610,7 +610,7 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
         </button>
 
         <div className="flex-1 flex flex-col items-center justify-center text-center animate-fade-in">
-          <div className="w-16 h-16 rounded-full bg-gold/10 flex items-center justify-center mb-6">
+          <div className="w-16 h-16 rounded-full bg-brand/10 flex items-center justify-center mb-6">
             <CheckCircle2 className="w-8 h-8 text-gold" />
           </div>
           <h2 className="font-heading text-3xl font-semibold text-foreground mb-2">
@@ -667,10 +667,10 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
             onChange={(e) => setObservacao(e.target.value.slice(0, 500))}
             placeholder="Ex: alergia a algum produto, gestante, sensibilidade na pele, preferências..."
             rows={3}
-            className="w-full p-3 rounded-2xl border-2 border-border/60 bg-card text-foreground font-body text-[13px] placeholder:text-muted-foreground/50 focus:outline-none focus:border-gold/60 resize-none"
+            className="w-full p-3 rounded-2xl border-2 border-border/60 bg-card text-foreground font-body text-[13px] placeholder:text-muted-foreground/50 focus:outline-none focus:border-brand/60 resize-none"
           />
           {observacao.length > 0 && (
-            <p className="font-body text-[10px] text-muted-foreground/60 mt-1 text-right">{observacao.length}/500</p>
+            <p className="font-body text-[11px] text-muted-foreground/60 mt-1 text-right">{observacao.length}/500</p>
           )}
         </div>
 
@@ -678,10 +678,10 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
         {exigeAnamnese && (
           <div className="w-full max-w-sm mt-6 lg:mx-auto">
             <p className="font-body text-[11px] text-muted-foreground uppercase tracking-widest font-medium mb-2.5 text-left">
-              Ficha de anamnese <span className="text-rose normal-case tracking-normal text-[11px] font-normal">(obrigatória)</span>
+              Ficha de anamnese <span className="text-brand-soft normal-case tracking-normal text-[11px] font-normal">(obrigatória)</span>
             </p>
             {anamneseEnviada ? (
-              <div className="flex items-center gap-2 p-3.5 rounded-2xl border-2 border-gold/40 bg-gold/10">
+              <div className="flex items-center gap-2 p-3.5 rounded-2xl border-2 border-brand/40 bg-brand/10">
                 <CheckCircle className="w-5 h-5 text-gold shrink-0" />
                 <div className="flex-1">
                   <p className="font-body text-[13px] font-semibold text-foreground">Ficha enviada</p>
@@ -701,7 +701,7 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
                 onClick={() => setAnamneseOpen(true)}
                 className="ios-press w-full flex items-center gap-3 p-3.5 rounded-2xl border-2 border-rose/40 bg-rose/5 hover:bg-rose/10 transition-all text-left"
               >
-                <ClipboardList className="w-5 h-5 text-rose shrink-0" />
+                <ClipboardList className="w-5 h-5 text-brand-soft shrink-0" />
                 <div className="flex-1">
                   <p className="font-body text-[13px] font-semibold text-foreground">Preencher ficha de anamnese</p>
                   <p className="font-body text-[11px] text-muted-foreground">
@@ -710,7 +710,7 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
                     {anamneseTipo === "piercing" && "Avaliação prévia obrigatória"}
                   </p>
                 </div>
-                <span className="text-rose text-[18px] font-semibold">›</span>
+                <span className="text-brand-soft text-[18px] font-semibold">›</span>
               </button>
             )}
           </div>
@@ -718,7 +718,7 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
 
         <div className="w-full max-w-sm mt-6 lg:mx-auto">
           <p className="font-body text-[11px] text-muted-foreground uppercase tracking-widest font-medium mb-2.5 text-left">
-            Como deseja pagar? <span className="text-rose normal-case tracking-normal text-[11px] font-normal">(toque para escolher)</span>
+            Como deseja pagar? <span className="text-brand-soft normal-case tracking-normal text-[11px] font-normal">(toque para escolher)</span>
           </p>
           <div className="space-y-2.5">
             <button
@@ -727,8 +727,8 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
               aria-pressed={paymentChoice === "pix"}
               className={`ios-press w-full flex items-center gap-3 p-3.5 rounded-2xl border-2 transition-all ${
                 paymentChoice === "pix"
-                  ? "border-gold bg-gold/10 shadow-[0_4px_18px_-6px_hsl(40_40%_55%/0.45)]"
-                  : "border-border/60 bg-card hover:border-gold/40 hover:bg-gold/5"
+                  ? "border-brand bg-brand/10 shadow-[0_4px_18px_-6px_hsl(var(--brand)/0.45)]"
+                  : "border-border/60 bg-card hover:border-brand/40 hover:bg-brand/5"
               }`}
             >
               <img src={pixIcon} alt="PIX" className="w-6 h-6" />
@@ -736,7 +736,7 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
                 <p className="font-body text-[13px] font-semibold text-foreground">Pagar agora por PIX</p>
                 <p className="font-body text-[11px] text-muted-foreground">QR Code instantâneo</p>
               </div>
-              <div className={`ml-auto w-5 h-5 rounded-full border-2 flex items-center justify-center ${paymentChoice === "pix" ? "border-gold bg-gold" : "border-muted-foreground/40"}`}>
+              <div className={`ml-auto w-5 h-5 rounded-full border-2 flex items-center justify-center ${paymentChoice === "pix" ? "border-brand bg-brand" : "border-muted-foreground/40"}`}>
                 {paymentChoice === "pix" && <Check className="w-3 h-3 text-charcoal" strokeWidth={3} />}
               </div>
             </button>
@@ -747,8 +747,8 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
               aria-pressed={paymentChoice === "recepcao"}
               className={`ios-press w-full flex items-center gap-3 p-3.5 rounded-2xl border-2 transition-all ${
                 paymentChoice === "recepcao"
-                  ? "border-gold bg-gold/10 shadow-[0_4px_18px_-6px_hsl(40_40%_55%/0.45)]"
-                  : "border-border/60 bg-card hover:border-gold/40 hover:bg-gold/5"
+                  ? "border-brand bg-brand/10 shadow-[0_4px_18px_-6px_hsl(var(--brand)/0.45)]"
+                  : "border-border/60 bg-card hover:border-brand/40 hover:bg-brand/5"
               }`}
             >
               <span className="text-xl">💰</span>
@@ -756,7 +756,7 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
                 <p className="font-body text-[13px] font-semibold text-foreground">Pagar na recepção</p>
                 <p className="font-body text-[11px] text-muted-foreground">No dia do atendimento</p>
               </div>
-              <div className={`ml-auto w-5 h-5 rounded-full border-2 flex items-center justify-center ${paymentChoice === "recepcao" ? "border-gold bg-gold" : "border-muted-foreground/40"}`}>
+              <div className={`ml-auto w-5 h-5 rounded-full border-2 flex items-center justify-center ${paymentChoice === "recepcao" ? "border-brand bg-brand" : "border-muted-foreground/40"}`}>
                 {paymentChoice === "recepcao" && <Check className="w-3 h-3 text-charcoal" strokeWidth={3} />}
               </div>
             </button>
@@ -822,7 +822,7 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
           </button>
           <div className="flex-1 flex flex-col items-center justify-center text-center animate-fade-in">
             {/* Timer */}
-            <div className={`mb-4 px-4 py-2 rounded-full font-body text-[13px] font-semibold ${timerUrgent ? "bg-destructive/20 text-destructive animate-pulse" : "bg-gold/10 text-gold"}`}>
+            <div className={`mb-4 px-4 py-2 rounded-full font-body text-[13px] font-semibold ${timerUrgent ? "bg-destructive/20 text-destructive animate-pulse" : "bg-brand/10 text-brand-soft"}`}>
               ⏱ Expira em {timerStr}
             </div>
             <CreditCard className="w-12 h-12 text-gold mb-4" />
@@ -854,7 +854,7 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
             <ArrowLeft className="w-4 h-4" /><span className="font-body text-[14px]">Voltar</span>
           </button>
           <div className="flex-1 flex flex-col items-center justify-center text-center animate-fade-in">
-            <div className={`mb-4 px-4 py-2 rounded-full font-body text-[13px] font-semibold ${timerUrgent ? "bg-destructive/20 text-destructive animate-pulse" : "bg-gold/10 text-gold"}`}>
+            <div className={`mb-4 px-4 py-2 rounded-full font-body text-[13px] font-semibold ${timerUrgent ? "bg-destructive/20 text-destructive animate-pulse" : "bg-brand/10 text-brand-soft"}`}>
               ⏱ Expira em {timerStr}
             </div>
             <FileText className="w-12 h-12 text-gold mb-4" />
@@ -866,7 +866,7 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
                 <div className="relative">
                   <div className="w-full px-4 py-3.5 rounded-2xl bg-card border border-border text-left font-body text-[12px] text-foreground/70 break-all pr-14">{paymentData.barcode}</div>
                   <button onClick={() => handleCopyCode(paymentData.barcode!)}
-                    className="ios-press absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-gold/10 flex items-center justify-center text-gold">
+                    className="ios-press absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center text-brand-soft">
                     {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   </button>
                 </div>
@@ -900,12 +900,12 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
           <ArrowLeft className="w-4 h-4" /><span className="font-body text-[14px]">Voltar</span>
         </button>
         <div className="flex-1 flex flex-col items-center text-center animate-fade-in">
-          <div className="w-14 h-14 rounded-full bg-gold/10 flex items-center justify-center mb-4">
+          <div className="w-14 h-14 rounded-full bg-brand/10 flex items-center justify-center mb-4">
             <img src={pixIcon} alt="PIX" className="w-7 h-7" />
           </div>
           <h2 className="font-heading text-2xl font-semibold text-foreground mb-1">Pagamento PIX</h2>
           {/* Timer */}
-          <div className={`mt-2 mb-3 px-4 py-2 rounded-full font-body text-[13px] font-semibold ${timerUrgent ? "bg-destructive/20 text-destructive animate-pulse" : "bg-gold/10 text-gold"}`}>
+          <div className={`mt-2 mb-3 px-4 py-2 rounded-full font-body text-[13px] font-semibold ${timerUrgent ? "bg-destructive/20 text-destructive animate-pulse" : "bg-brand/10 text-brand-soft"}`}>
             ⏱ Expira em {timerStr}
           </div>
           <p className="font-body text-[13px] text-muted-foreground mb-5">{paymentLabel}</p>
@@ -923,7 +923,7 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
             <div className="relative">
               <div className="w-full px-4 py-3.5 rounded-2xl bg-card border border-border text-left font-body text-[12px] text-foreground/70 break-all leading-relaxed pr-14 max-h-24 overflow-y-auto scrollbar-hide">{pixCode}</div>
               <button onClick={() => handleCopyCode(pixCode)}
-                className="ios-press absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-gold/10 flex items-center justify-center text-gold hover:bg-gold/20 transition-all">
+                className="ios-press absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center text-brand-soft hover:bg-brand/20 transition-all">
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               </button>
             </div>
@@ -1044,12 +1044,12 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
                 className={`ios-press flex-shrink-0 w-[68px] py-3.5 rounded-2xl border text-center transition-all duration-200 ${
                   isSelected
                     ? "border-rose/60 bg-rose/10 text-foreground shadow-[0_2px_12px_-3px_hsl(340_30%_50%/0.25)]"
-                    : "border-border/50 bg-card/60 backdrop-blur-sm text-muted-foreground hover:border-gold/30 hover:bg-card/80"
+                    : "border-border/50 bg-card/60 backdrop-blur-sm text-muted-foreground hover:border-brand/30 hover:bg-card/80"
                 }`}
               >
                 <p className="font-body text-[11px] font-medium">{info.day}</p>
                 <p className="font-heading text-lg font-semibold mt-0.5">{info.date}</p>
-                <p className="font-body text-[10px] mt-0.5">{info.month}</p>
+                <p className="font-body text-[11px] mt-0.5">{info.month}</p>
               </button>
             );
           })}
@@ -1074,7 +1074,7 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
                   className={`ios-press py-3 rounded-2xl border text-center font-body text-[14px] transition-all duration-200 ${
                     isSelected
                       ? "border-rose/60 bg-rose/10 text-foreground font-semibold shadow-[0_2px_12px_-3px_hsl(340_30%_50%/0.25)]"
-                      : "border-border/50 bg-card/60 backdrop-blur-sm text-muted-foreground hover:border-gold/30 hover:bg-card/80"
+                      : "border-border/50 bg-card/60 backdrop-blur-sm text-muted-foreground hover:border-brand/30 hover:bg-card/80"
                   }`}
                 >
                   {t}

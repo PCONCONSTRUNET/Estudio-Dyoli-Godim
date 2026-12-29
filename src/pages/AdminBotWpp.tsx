@@ -227,12 +227,12 @@ const AdminBotWpp = ({ embedded = false }: { embedded?: boolean } = {}) => {
   > = {
     WAITING: {
       label: "Iniciando Robô...",
-      dotClass: "bg-gold",
+      dotClass: "bg-brand",
       icon: Loader2,
     },
     QR_READY: {
       label: "Aguardando Leitura do QR",
-      dotClass: "bg-gold",
+      dotClass: "bg-brand",
       icon: WifiOff,
     },
     CONNECTED: {
@@ -253,7 +253,7 @@ const AdminBotWpp = ({ embedded = false }: { embedded?: boolean } = {}) => {
 
   return (
     <div className={embedded
-      ? "w-full"
+      ? "dark w-full text-foreground"
       : "min-h-screen bg-gradient-to-b from-nude via-background to-nude py-10 px-4"
     }>
       <div className={embedded ? "w-full" : "mx-auto w-full max-w-2xl"}>
@@ -274,7 +274,7 @@ const AdminBotWpp = ({ embedded = false }: { embedded?: boolean } = {}) => {
             <p className="mt-2 text-sm text-muted-foreground">
               Painel privado de conexão do Assistente Virtual de WhatsApp
             </p>
-            <div className="mt-3 h-px w-24 bg-gradient-to-r from-transparent via-gold to-transparent" />
+            <div className="mt-3 h-px w-24 bg-gradient-to-r from-transparent via-brand to-transparent" />
           </div>
         )}
 
@@ -283,7 +283,7 @@ const AdminBotWpp = ({ embedded = false }: { embedded?: boolean } = {}) => {
             <h2 className="font-heading text-xl font-semibold text-primary-foreground">
               Assistente Virtual WhatsApp
             </h2>
-            <p className="font-body text-[12px] text-primary-foreground/40 mt-0.5">
+            <p className="font-body text-[12px] text-primary-foreground/55 mt-0.5">
               Conecte o robô de agendamento ao seu WhatsApp
             </p>
           </div>
@@ -374,7 +374,7 @@ const AdminBotWpp = ({ embedded = false }: { embedded?: boolean } = {}) => {
             <CardContent className="flex flex-col items-center gap-6 pt-6">
               {connectMode === "qr" ? (
                 <>
-                  <div className="relative rounded-2xl border-2 border-dashed border-gold/40 bg-nude/40 p-6">
+                  <div className="relative rounded-2xl border-2 border-dashed border-gold/40 bg-nude/40 p-6 dark:bg-nude/5">
                     {status === "QR_READY" && qrSrc ? (
                       <div className="rounded-xl bg-white p-3 shadow-md">
                         <img
@@ -385,7 +385,7 @@ const AdminBotWpp = ({ embedded = false }: { embedded?: boolean } = {}) => {
                       </div>
                     ) : (
                       <div className="flex h-[256px] w-[256px] flex-col items-center justify-center gap-3 text-center">
-                        <Loader2 className="h-12 w-12 animate-spin text-rose" />
+                        <Loader2 className="h-12 w-12 animate-spin text-brand-soft" />
                         <p className="font-heading text-base font-medium text-foreground">
                           {status === "WAITING"
                             ? "Iniciando Robô..."
@@ -418,13 +418,13 @@ const AdminBotWpp = ({ embedded = false }: { embedded?: boolean } = {}) => {
                     <button
                       type="button"
                       onClick={() => handleSwitchMode("code")}
-                      className="group w-full flex items-center justify-center gap-3 rounded-2xl border-2 border-rose/40 bg-gradient-to-r from-rose/10 via-gold/10 to-rose/10 px-5 py-4 shadow-[0_8px_30px_-12px_hsl(var(--rose)/0.5)] hover:border-rose hover:shadow-[0_12px_40px_-12px_hsl(var(--rose)/0.7)] hover:scale-[1.02] active:scale-[0.99] transition-all"
+                      className="group w-full flex items-center justify-center gap-3 rounded-2xl border-2 border-rose/40 bg-gradient-to-r from-rose/10 via-brand/10 to-rose/10 px-5 py-4 shadow-[0_8px_30px_-12px_hsl(var(--rose)/0.5)] hover:border-rose hover:shadow-[0_12px_40px_-12px_hsl(var(--rose)/0.7)] hover:scale-[1.02] active:scale-[0.99] transition-all"
                     >
                       <span className="flex h-9 w-9 items-center justify-center rounded-full bg-rose text-primary-foreground shadow-md">
                         <KeyRound className="h-4 w-4" />
                       </span>
                       <span className="flex flex-col items-start text-left">
-                        <span className="font-heading text-base font-semibold text-rose">
+                        <span className="font-heading text-base font-semibold text-brand-soft">
                           Conectar via código
                         </span>
                         <span className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
@@ -436,11 +436,11 @@ const AdminBotWpp = ({ embedded = false }: { embedded?: boolean } = {}) => {
                 </>
               ) : pairingCode ? (
                 <>
-                  <div className="w-full rounded-2xl border-2 border-rose/40 bg-gradient-to-br from-rose/10 via-nude/40 to-gold/10 p-8 text-center shadow-inner">
+                  <div className="w-full rounded-2xl border-2 border-rose/40 bg-gradient-to-br from-rose/10 via-nude/40 to-brand/10 p-8 text-center shadow-inner">
                     <p className="font-body text-[11px] uppercase tracking-[0.3em] text-gold mb-3">
                       Código de pareamento
                     </p>
-                    <p className="font-heading text-5xl md:text-6xl font-bold tracking-[0.25em] text-rose drop-shadow-sm break-all">
+                    <p className="font-heading text-5xl md:text-6xl font-bold tracking-[0.25em] text-brand-soft drop-shadow-sm break-all">
                       {pairingCode}
                     </p>
                   </div>
@@ -519,7 +519,7 @@ const AdminBotWpp = ({ embedded = false }: { embedded?: boolean } = {}) => {
                   <button
                     type="button"
                     onClick={() => handleSwitchMode("qr")}
-                    className="inline-flex items-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:text-rose hover:underline transition-colors"
+                    className="inline-flex items-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:text-brand-soft hover:underline transition-colors"
                   >
                     <ArrowLeft className="h-4 w-4" />
                     Voltar para o QR Code
@@ -535,7 +535,7 @@ const AdminBotWpp = ({ embedded = false }: { embedded?: boolean } = {}) => {
           <Card className="mt-6 border border-gold/20 bg-card/60 backdrop-blur-sm rounded-3xl">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 font-heading text-lg font-medium text-foreground">
-                <Smartphone className="h-5 w-5 text-rose" />
+                <Smartphone className="h-5 w-5 text-brand-soft" />
                 Como conectar
               </CardTitle>
             </CardHeader>

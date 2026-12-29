@@ -251,7 +251,7 @@ export default function NovaVendaModal({ open, onOpenChange, produtosDisponiveis
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[400px] w-[calc(100vw-2rem)] p-0 border-primary-foreground/[0.08] overflow-hidden rounded-2xl bg-[#0a0a0a]">
         <div className="relative overflow-hidden">
-          <div className="pointer-events-none absolute -top-24 -right-12 w-48 h-48 rounded-full blur-3xl bg-gold/15" />
+          <div className="pointer-events-none absolute -top-24 -right-12 w-48 h-48 rounded-full blur-3xl bg-brand/15" />
           
           <DialogHeader className="relative px-4 pt-4 pb-2 border-b border-primary-foreground/[0.06]">
             <DialogTitle className="font-heading text-[16px] font-bold text-primary-foreground">
@@ -270,7 +270,7 @@ export default function NovaVendaModal({ open, onOpenChange, produtosDisponiveis
                   placeholder="Buscar produto..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] rounded-xl py-2 pl-9 pr-3 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-gold/30"
+                  className="w-full bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] rounded-xl py-2 pl-9 pr-3 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-brand/30"
                 />
               </div>
             </div>
@@ -286,7 +286,7 @@ export default function NovaVendaModal({ open, onOpenChange, produtosDisponiveis
                       key={p.id}
                       className={`w-full min-w-0 flex items-center justify-between p-3 rounded-xl border transition-all overflow-hidden ${
                         isSelected
-                          ? "bg-gold/5 border-gold/30"
+                          ? "bg-brand/5 border-brand/30"
                           : "bg-primary-foreground/[0.02] border-primary-foreground/[0.06]"
                       }`}
                     >
@@ -294,7 +294,7 @@ export default function NovaVendaModal({ open, onOpenChange, produtosDisponiveis
                         className="flex-1 min-w-0 flex items-center gap-3 cursor-pointer overflow-hidden"
                         onClick={() => handleToggleProduct(p)}
                       >
-                        <div className={`w-4 h-4 rounded-full border flex flex-shrink-0 items-center justify-center ${isSelected ? "border-gold bg-gold text-[#0a0a0a]" : "border-primary-foreground/30"}`}>
+                        <div className={`w-4 h-4 rounded-full border flex flex-shrink-0 items-center justify-center ${isSelected ? "border-brand bg-brand text-[#0a0a0a]" : "border-primary-foreground/30"}`}>
                           {isSelected && <Check className="w-3 h-3" />}
                         </div>
                         <div className="min-w-0 flex-1 overflow-hidden">
@@ -307,7 +307,7 @@ export default function NovaVendaModal({ open, onOpenChange, produtosDisponiveis
                         <div className="flex items-center gap-1.5 ml-3 flex-shrink-0">
                           <button
                             onClick={() => handleUpdateQtd(p.id, -1)}
-                            className="w-7 h-7 rounded-lg bg-rose/20 border border-rose/40 flex items-center justify-center hover:bg-rose/30 transition-all text-rose"
+                            className="w-7 h-7 rounded-lg bg-rose/20 border border-rose/40 flex items-center justify-center hover:bg-rose/30 transition-all text-brand-soft"
                           >
                             <Minus className="w-3 h-3" />
                           </button>
@@ -315,7 +315,7 @@ export default function NovaVendaModal({ open, onOpenChange, produtosDisponiveis
                           <button
                             onClick={() => handleUpdateQtd(p.id, 1)}
                             disabled={isSelected.qtd >= p.estoque}
-                            className="w-7 h-7 rounded-lg bg-gold/20 border border-gold/40 flex items-center justify-center hover:bg-gold/30 transition-all text-gold disabled:opacity-40"
+                            className="w-7 h-7 rounded-lg bg-brand/20 border border-brand/40 flex items-center justify-center hover:bg-brand/30 transition-all text-brand-soft disabled:opacity-40"
                           >
                             <Plus className="w-3 h-3" />
                           </button>
@@ -334,7 +334,7 @@ export default function NovaVendaModal({ open, onOpenChange, produtosDisponiveis
               </div>
               <button
                 onClick={handleAvancar}
-                className="w-full py-3 rounded-xl font-body text-[13px] font-bold uppercase tracking-wider transition-all bg-gold text-[#0a0a0a] hover:bg-gold/90 shadow-[0_0_20px_rgba(212,175,55,0.35)] active:scale-[0.98]"
+                className="w-full py-3 rounded-xl font-body text-[13px] font-bold uppercase tracking-wider transition-all bg-brand text-[#0a0a0a] hover:bg-brand/90 shadow-[0_0_20px_rgba(212,175,55,0.35)] active:scale-[0.98]"
               >
                 Avançar →
               </button>
@@ -343,7 +343,7 @@ export default function NovaVendaModal({ open, onOpenChange, produtosDisponiveis
         ) : (
           <div className="flex flex-col p-4 space-y-4 max-h-[70vh] w-full overflow-hidden overflow-y-auto scrollbar-thin">
             <div className="space-y-1 relative">
-              <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider">Cliente <span className="text-red-400">*</span></label>
+              <label className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-wider">Cliente <span className="text-red-400">*</span></label>
               <div className="relative">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-primary-foreground/50" />
                 <input
@@ -356,12 +356,12 @@ export default function NovaVendaModal({ open, onOpenChange, produtosDisponiveis
                     setClienteId("");
                     setShowDropdown(true);
                   }}
-                  className="w-full bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] rounded-xl py-2 pl-8 pr-8 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-gold/30"
+                  className="w-full bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] rounded-xl py-2 pl-8 pr-8 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-brand/30"
                 />
                 {clienteId && (
                   <button
                     onClick={() => { setClienteId(""); setClienteBusca(""); setNovoClienteNome(""); setNovoClienteTelefone(""); }}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md hover:bg-rose/20 text-rose/70 flex items-center justify-center transition-colors"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md hover:bg-rose/20 text-brand-soft/70 flex items-center justify-center transition-colors"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -393,10 +393,10 @@ export default function NovaVendaModal({ open, onOpenChange, produtosDisponiveis
                           setClienteBusca(c.nome);
                           setShowDropdown(false);
                         }}
-                        className={`w-full text-left px-3 py-2 font-body text-[12px] transition-colors flex justify-between items-center ${clienteId === c.id ? "bg-gold/10 text-gold" : "text-primary-foreground hover:bg-white/[0.04]"}`}
+                        className={`w-full text-left px-3 py-2 font-body text-[12px] transition-colors flex justify-between items-center ${clienteId === c.id ? "bg-brand/10 text-brand-soft" : "text-primary-foreground hover:bg-white/[0.04]"}`}
                       >
                         <span className="truncate">{c.nome}</span>
-                        {c.telefone && <span className="text-[10px] text-primary-foreground/40">{c.telefone}</span>}
+                        {c.telefone && <span className="text-[11px] text-primary-foreground/55">{c.telefone}</span>}
                       </button>
                     ))
                   }
@@ -405,57 +405,57 @@ export default function NovaVendaModal({ open, onOpenChange, produtosDisponiveis
             </div>
 
             {clienteId === "novo" && (
-              <div className="space-y-3 p-3 rounded-xl border border-gold/20 bg-gold/[0.02]">
+              <div className="space-y-3 p-3 rounded-xl border border-brand/20 bg-brand/[0.02]">
                 <div className="space-y-1">
-                  <label className="font-body text-[10px] text-gold uppercase tracking-wider">Nome do cliente (presencial) <span className="text-red-400">*</span></label>
+                  <label className="font-body text-[11px] text-gold uppercase tracking-wider">Nome do cliente (presencial) <span className="text-red-400">*</span></label>
                   <input
                     type="text"
                     placeholder="Ex: Maria Silva"
                     value={novoClienteNome}
                     onChange={(e) => setNovoClienteNome(e.target.value)}
-                    className="w-full bg-primary-foreground/[0.03] border border-gold/30 rounded-xl py-2 px-3 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-gold/60"
+                    className="w-full bg-primary-foreground/[0.03] border border-gold/30 rounded-xl py-2 px-3 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-brand/60"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="font-body text-[10px] text-gold uppercase tracking-wider">Telefone / WhatsApp</label>
+                  <label className="font-body text-[11px] text-gold uppercase tracking-wider">Telefone / WhatsApp</label>
                   <input
                     type="tel"
                     placeholder="(00) 00000-0000"
                     value={novoClienteTelefone}
                     onChange={(e) => setNovoClienteTelefone(e.target.value)}
-                    className="w-full bg-primary-foreground/[0.03] border border-gold/30 rounded-xl py-2 px-3 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-gold/60"
+                    className="w-full bg-primary-foreground/[0.03] border border-gold/30 rounded-xl py-2 px-3 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-brand/60"
                   />
                 </div>
               </div>
             )}
 
             <div className="space-y-1">
-              <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider">Data da Venda</label>
+              <label className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-wider">Data da Venda</label>
               <div className="relative">
                 <input
                   type="date"
                   value={data}
                   onChange={(e) => setData(e.target.value)}
-                  className="w-full appearance-none block max-w-full bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] rounded-xl py-2 px-3 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-gold/30 [&::-webkit-calendar-picker-indicator]:invert-[0.8]"
+                  className="w-full appearance-none block max-w-full bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] rounded-xl py-2 px-3 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-brand/30 [&::-webkit-calendar-picker-indicator]:invert-[0.8]"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider">Valor Total (R$)</label>
+              <label className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-wider">Valor Total (R$)</label>
               <div className="relative">
                 <DollarSign className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gold" />
                 <input
                   type="text"
                   value={valorFinal}
                   onChange={(e) => setValorFinal(e.target.value.replace(/[^0-9.,]/g, ""))}
-                  className="w-full bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] rounded-xl py-2 pl-8 pr-3 text-primary-foreground font-heading text-[15px] font-bold focus:outline-none focus:border-gold/30"
+                  className="w-full bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] rounded-xl py-2 pl-8 pr-3 text-primary-foreground font-heading text-[15px] font-bold focus:outline-none focus:border-brand/30"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider">Status do Pagamento</label>
+              <label className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-wider">Status do Pagamento</label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => setPago(true)}
@@ -471,7 +471,7 @@ export default function NovaVendaModal({ open, onOpenChange, produtosDisponiveis
                   onClick={() => setPago(false)}
                   className={`py-2 rounded-xl text-[12px] font-semibold transition-all border ${
                     !pago
-                      ? "bg-rose/10 border-rose/30 text-rose"
+                      ? "bg-rose/10 border-rose/30 text-brand-soft"
                       : "bg-primary-foreground/[0.02] border-primary-foreground/[0.06] text-primary-foreground/60 hover:text-primary-foreground/90"
                   }`}
                 >
@@ -482,7 +482,7 @@ export default function NovaVendaModal({ open, onOpenChange, produtosDisponiveis
 
             {pago && (
               <div className="space-y-1 pt-2 border-t border-primary-foreground/[0.06]">
-                <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider">Forma de Pagamento</label>
+                <label className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-wider">Forma de Pagamento</label>
                 <div className="grid grid-cols-2 gap-1.5">
                   {[
                     { id: "pix", label: "PIX" },
@@ -494,7 +494,7 @@ export default function NovaVendaModal({ open, onOpenChange, produtosDisponiveis
                       onClick={() => setFormaPagamento(f.id)}
                       className={`py-1.5 px-2 text-[11px] font-body rounded-xl border transition-all ${
                         formaPagamento === f.id
-                          ? "bg-gold/10 border-gold/30 text-gold font-semibold"
+                          ? "bg-brand/10 border-brand/30 text-brand-soft font-semibold"
                           : "bg-primary-foreground/[0.02] border-primary-foreground/[0.06] text-primary-foreground/70"
                       }`}
                     >
@@ -516,7 +516,7 @@ export default function NovaVendaModal({ open, onOpenChange, produtosDisponiveis
                 onClick={handleSave}
                 disabled={saving}
                 className={`flex-[2] py-2.5 rounded-xl font-body text-[13px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${
-                  saving ? "opacity-50 bg-gold/50 cursor-not-allowed" : "bg-gold text-[#0a0a0a] hover:bg-gold/90 shadow-[0_0_25px_rgba(212,175,55,0.4)] active:scale-[0.98]"
+                  saving ? "opacity-50 bg-brand/50 cursor-not-allowed" : "bg-brand text-[#0a0a0a] hover:bg-brand/90 shadow-[0_0_25px_rgba(212,175,55,0.4)] active:scale-[0.98]"
                 }`}
               >
                 {saving ? "Registrando..." : "✓ Confirmar Venda"}

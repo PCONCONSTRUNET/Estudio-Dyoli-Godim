@@ -82,10 +82,10 @@ const PushPromptModal = ({ excludePaths = ["/admin"] }: Props) => {
 
         {/* Glow header */}
         <div className="relative px-6 pt-8 pb-4">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-40 bg-gold/[0.15] rounded-full blur-3xl" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-40 bg-brand/[0.15] rounded-full blur-3xl" />
           <div className="relative flex justify-center mb-4">
             <div className="relative">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-gold/30 to-rose/20 border border-gold/30 flex items-center justify-center shadow-[0_8px_24px_-8px_hsl(40_50%_60%/0.4)]">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand/30 to-rose/20 border border-brand/30 flex items-center justify-center shadow-[0_8px_24px_-8px_hsl(40_50%_60%/0.4)]">
                 <Bell className="w-7 h-7 text-gold" />
               </div>
               <Sparkles className="absolute -top-1 -right-1 w-4 h-4 text-gold animate-pulse" />
@@ -108,7 +108,7 @@ const PushPromptModal = ({ excludePaths = ["/admin"] }: Props) => {
             "Promoções exclusivas (raro)",
           ].map((b) => (
             <div key={b} className="flex items-center gap-2.5">
-              <div className="w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
+              <div className="w-1.5 h-1.5 rounded-full bg-brand shrink-0" />
               <p className="font-body text-[13px] text-primary-foreground/75">{b}</p>
             </div>
           ))}
@@ -119,7 +119,7 @@ const PushPromptModal = ({ excludePaths = ["/admin"] }: Props) => {
           <button
             onClick={handleEnable}
             disabled={loading}
-            className="ios-press w-full py-3.5 rounded-2xl bg-gradient-to-r from-gold to-rose text-charcoal font-body text-[15px] font-semibold shadow-[0_4px_20px_-4px_hsl(40_50%_60%/0.5)] disabled:opacity-60 transition-all"
+            className="ios-press w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand to-rose text-white font-body text-[15px] font-semibold shadow-[0_4px_20px_-4px_hsl(40_50%_60%/0.5)] disabled:opacity-60 transition-all"
           >
             {loading ? "Ativando..." : "Permitir notificações"}
           </button>

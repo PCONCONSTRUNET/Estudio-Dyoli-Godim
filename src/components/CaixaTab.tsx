@@ -617,22 +617,22 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  return (
  <div className="space-y-5">
  {/* ═══════════ HERO: CICLO ATUAL ═══════════ */}
- <div className="relative overflow-hidden rounded-3xl border border-gold/25 bg-gradient-to-br from-gold/[0.10] via-purple-500/[0.05] to-transparent">
+ <div className="relative overflow-hidden rounded-3xl border border-brand/25 bg-gradient-to-br from-brand/[0.10] via-brand/[0.05] to-transparent">
  {/* Glows ambientes */}
- <div className="pointer-events-none absolute -top-24 -right-20 w-72 h-72 rounded-full bg-gold/15 blur-3xl animate-[hero-glow_6s_ease-in-out_infinite]" />
- <div className="pointer-events-none absolute -bottom-28 -left-20 w-64 h-64 rounded-full bg-purple-500/15 blur-3xl animate-[hero-glow-alt_7s_ease-in-out_infinite]" />
- <div className="pointer-events-none absolute top-8 right-16 w-1 h-1 rounded-full bg-gold/60 animate-[float-particle_4s_ease-in-out_infinite]" />
- <div className="pointer-events-none absolute top-20 right-32 w-0.5 h-0.5 rounded-full bg-purple-300/60 animate-[float-particle-delayed_5s_ease-in-out_infinite]" />
+ <div className="pointer-events-none absolute -top-24 -right-20 w-72 h-72 rounded-full bg-brand/15 blur-3xl animate-[hero-glow_6s_ease-in-out_infinite]" />
+ <div className="pointer-events-none absolute -bottom-28 -left-20 w-64 h-64 rounded-full bg-brand/15 blur-3xl animate-[hero-glow-alt_7s_ease-in-out_infinite]" />
+ <div className="pointer-events-none absolute top-8 right-16 w-1 h-1 rounded-full bg-brand/60 animate-[float-particle_4s_ease-in-out_infinite]" />
+ <div className="pointer-events-none absolute top-20 right-32 w-0.5 h-0.5 rounded-full bg-brand/60 animate-[float-particle-delayed_5s_ease-in-out_infinite]" />
 
  <div className="relative p-5 space-y-4">
  {/* Header com navegação */}
  <div className="flex items-center justify-between">
  <div className="flex items-center gap-2">
- <span className="w-9 h-9 rounded-2xl bg-gold/15 border border-gold/25 flex items-center justify-center shadow-[0_0_16px_-4px_hsl(40_60%_60%/0.4)]">
+ <span className="w-9 h-9 rounded-2xl bg-brand/15 border border-brand/25 flex items-center justify-center shadow-[0_0_16px_-4px_hsl(40_60%_60%/0.4)]">
  <Wallet className="w-4 h-4 text-gold" />
  </span>
  <div>
- <p className="font-body text-[9px] text-gold/70 uppercase tracking-[0.25em] font-semibold flex items-center gap-1">
+ <p className="font-body text-[10px] text-gold/70 uppercase tracking-[0.25em] font-semibold flex items-center gap-1">
  <Sparkles className="w-2.5 h-2.5 animate-pulse" />
  {cicloOffset === 0 ? "Ciclo atual" : cicloOffset < 0 ? `${Math.abs(cicloOffset)} ciclo(s) atrás` : `+${cicloOffset} ciclo(s)`}
  </p>
@@ -642,10 +642,10 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  </div>
  </div>
  <div className="flex items-center gap-1">
-  <button onClick={() => setModalConfig({open: true, tab: "entrada"})} className="hidden sm:flex px-3 py-1.5 rounded-xl bg-green-500/15 border border-green-500/30 hover:bg-green-500/25 text-green-400 font-body text-[10px] font-bold uppercase tracking-wider transition-all items-center gap-1.5" aria-label="Registrar Pagamento">
+  <button onClick={() => setModalConfig({open: true, tab: "entrada"})} className="hidden sm:flex px-3 py-1.5 rounded-xl bg-green-500/15 border border-green-500/30 hover:bg-green-500/25 text-green-400 font-body text-[11px] font-bold uppercase tracking-wider transition-all items-center gap-1.5" aria-label="Registrar Pagamento">
     <Plus className="w-3.5 h-3.5" /> Pagamento
   </button>
-  <button onClick={() => setModalConfig({open: true, tab: "saida"})} className="hidden sm:flex px-3 py-1.5 rounded-xl bg-red-500/15 border border-red-500/30 hover:bg-red-500/25 text-red-400 font-body text-[10px] font-bold uppercase tracking-wider transition-all items-center gap-1.5" aria-label="Registrar Gasto">
+  <button onClick={() => setModalConfig({open: true, tab: "saida"})} className="hidden sm:flex px-3 py-1.5 rounded-xl bg-red-500/15 border border-red-500/30 hover:bg-red-500/25 text-red-400 font-body text-[11px] font-bold uppercase tracking-wider transition-all items-center gap-1.5" aria-label="Registrar Gasto">
     <Plus className="w-3.5 h-3.5" /> Gasto
   </button>
   <button onClick={() => setModalConfig({open: true, tab: "entrada"})} className="sm:hidden w-8 h-8 rounded-xl bg-green-500/15 border border-green-500/30 hover:bg-green-500/25 flex items-center justify-center text-green-400 transition-all" aria-label="Nova Entrada">
@@ -654,18 +654,18 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
   <button onClick={() => setModalConfig({open: true, tab: "saida"})} className="sm:hidden w-8 h-8 rounded-xl bg-red-500/15 border border-red-500/30 hover:bg-red-500/25 flex items-center justify-center text-red-400 transition-all" aria-label="Nova Saída">
     <Plus className="w-4 h-4" />
   </button>
- <button onClick={() => setCicloOffset((o) => o - 1)} className="w-8 h-8 rounded-xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] hover:bg-gold/10 hover:border-gold/20 hover:text-gold flex items-center justify-center text-primary-foreground/85 transition-all" aria-label="Ciclo anterior">
+ <button onClick={() => setCicloOffset((o) => o - 1)} className="w-8 h-8 rounded-xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] hover:bg-brand/10 hover:border-brand/20 hover:text-brand-soft flex items-center justify-center text-primary-foreground/85 transition-all" aria-label="Ciclo anterior">
  <ChevronLeft className="w-4 h-4" />
  </button>
- <button onClick={() => setCicloOffset((o) => o + 1)} className="w-8 h-8 rounded-xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] hover:bg-gold/10 hover:border-gold/20 hover:text-gold flex items-center justify-center text-primary-foreground/85 transition-all" aria-label="Próximo ciclo">
+ <button onClick={() => setCicloOffset((o) => o + 1)} className="w-8 h-8 rounded-xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] hover:bg-brand/10 hover:border-brand/20 hover:text-brand-soft flex items-center justify-center text-primary-foreground/85 transition-all" aria-label="Próximo ciclo">
  <ChevronRight className="w-4 h-4" />
  </button>
  {cicloOffset !== 0 && (
- <button onClick={() => setCicloOffset(0)} className="px-2.5 py-1.5 rounded-xl bg-gold/15 text-gold font-body text-[10px] font-bold uppercase tracking-wider hover:bg-gold/25 transition-all border border-gold/20">
+ <button onClick={() => setCicloOffset(0)} className="px-2.5 py-1.5 rounded-xl bg-brand/15 text-brand-soft font-body text-[11px] font-bold uppercase tracking-wider hover:bg-brand/25 transition-all border border-brand/20">
  Hoje
  </button>
  )}
- <button onClick={() => { setShowCorteConfig(!showCorteConfig); setTempCorte(diaCorte.toString()); }} className="w-8 h-8 rounded-xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] hover:bg-gold/10 hover:border-gold/20 hover:text-gold flex items-center justify-center text-primary-foreground/75 transition-all" aria-label="Configurar dia de corte">
+ <button onClick={() => { setShowCorteConfig(!showCorteConfig); setTempCorte(diaCorte.toString()); }} className="w-8 h-8 rounded-xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.06] hover:bg-brand/10 hover:border-brand/20 hover:text-brand-soft flex items-center justify-center text-primary-foreground/75 transition-all" aria-label="Configurar dia de corte">
  <Settings className="w-3.5 h-3.5" />
  </button>
  </div>
@@ -673,7 +673,7 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
 
  {/* Número-herói: TOTAL RECEBIDO */}
  <div className="text-center py-2">
- <p className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-[0.3em] mb-1 flex items-center justify-center gap-1.5">
+ <p className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-[0.3em] mb-1 flex items-center justify-center gap-1.5">
  <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
  Total Recebido
  </p>
@@ -683,24 +683,24 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  <button
  type="button"
  onClick={() => setShowComissaoDetail(true)}
- className="inline-flex items-center gap-2 mt-2 px-3 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20 hover:bg-purple-500/20 hover:border-purple-400/40 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer group"
+ className="inline-flex items-center gap-2 mt-2 px-3 py-1.5 rounded-full bg-brand/10 border border-brand/20 hover:bg-brand/20 hover:border-brand/40 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer group"
  aria-label="Ver detalhes da comissão acumulada"
  >
- <Sparkles className="w-3 h-3 text-purple-300 group-hover:animate-pulse" />
- <span className="font-body text-[10px] text-purple-300/80 uppercase tracking-wider font-medium">
+ <Sparkles className="w-3 h-3 text-brand-soft group-hover:animate-pulse" />
+ <span className="font-body text-[11px] text-brand-soft/80 uppercase tracking-wider font-medium">
  Comissão acumulada
  </span>
- <span className="font-heading text-[12px] font-bold text-purple-200 tabular-nums">
+ <span className="font-heading text-[12px] font-bold text-brand-soft tabular-nums">
  {formatCurrency(comissaoAcumulada.disponivel)}
  </span>
- <Info className="w-3 h-3 text-purple-300/60 group-hover:text-purple-200 transition-colors" />
+ <Info className="w-3 h-3 text-brand-soft/60 group-hover:text-brand-soft transition-colors" />
  </button>
  </div>
 
  {/* Barra de progresso */}
  <div>
  <div className="flex items-center justify-between mb-1.5 px-0.5">
- <span className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-[0.2em] flex items-center gap-1 font-medium">
+ <span className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-[0.2em] flex items-center gap-1 font-medium">
  <Clock className="w-3 h-3 text-gold/60" />
  {cicloOffset === 0 ? `Dia ${cicloStats.elapsedDays}` : "Fechado"}
  <span className="text-primary-foreground/85">/ {cicloStats.totalDays}</span>
@@ -711,33 +711,33 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  </div>
  <div className="relative h-2.5 rounded-full bg-primary-foreground/[0.06] overflow-hidden border border-primary-foreground/[0.04]">
  <div
- className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-gold via-gold/90 to-purple-400 transition-all duration-1000 ease-out shadow-[0_0_14px_hsl(40_60%_60%/0.6)]"
+ className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-brand via-brand/90 to-brand transition-all duration-1000 ease-out shadow-[0_0_14px_hsl(40_60%_60%/0.6)]"
  style={{ width: `${cicloStats.progress}%` }}
  >
  <div className="absolute inset-0 rounded-full bg-gradient-to-r from-transparent via-white/30 to-transparent" style={{ animation: "shimmer 2.5s ease-in-out infinite" }} />
  </div>
  {cicloOffset === 0 && cicloStats.progress > 2 && cicloStats.progress < 98 && (
  <div
- className="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-gold border-2 border-background shadow-[0_0_12px_hsl(40_70%_60%/0.9)] animate-pulse"
+ className="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-brand border-2 border-background shadow-[0_0_12px_hsl(40_70%_60%/0.9)] animate-pulse"
  style={{ left: `calc(${cicloStats.progress}% - 7px)` }}
  />
  )}
  </div>
  <div className="flex items-center justify-between mt-1.5 px-0.5">
- <span className="font-body text-[9px] text-primary-foreground/75 tabular-nums">
+ <span className="font-body text-[10px] text-primary-foreground/75 tabular-nums">
  {fmtShort(ciclo.startDate)}
  </span>
  {cicloOffset === 0 ? (
- <span className="font-body text-[9px] text-purple-300/80 tabular-nums flex items-center gap-1 font-medium">
- <span className="w-1 h-1 rounded-full bg-purple-400 animate-pulse" />
+ <span className="font-body text-[10px] text-brand-soft/80 tabular-nums flex items-center gap-1 font-medium">
+ <span className="w-1 h-1 rounded-full bg-brand animate-pulse" />
  {Math.max(0, cicloStats.totalDays - cicloStats.elapsedDays)} {cicloStats.totalDays - cicloStats.elapsedDays === 1 ? "dia restante" : "dias restantes"}
  </span>
  ) : (
- <span className="font-body text-[9px] text-primary-foreground/75">
+ <span className="font-body text-[10px] text-primary-foreground/75">
  corte dia {diaCorte}
  </span>
  )}
- <span className="font-body text-[9px] text-primary-foreground/75 tabular-nums">
+ <span className="font-body text-[10px] text-primary-foreground/75 tabular-nums">
  {fmtShort(ciclo.endDate)}
  </span>
  </div>
@@ -752,11 +752,11 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  : (cicloStats.saldoEmCaixa >= 0 ? "bg-green-500/[0.06] border-green-500/15" : "bg-red-500/[0.05] border-red-500/15")
  }`}>
  <div className="flex items-center justify-between">
- <p className="font-body text-[9px] text-primary-foreground/75 uppercase tracking-widest font-medium" title="Clique no lápis para definir o valor real em caixa">Saldo Físico</p>
+ <p className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-widest font-medium" title="Clique no lápis para definir o valor real em caixa">Saldo Físico</p>
  <button
  type="button"
  onClick={() => { setTempSaldo(saldoFisicoManual !== null ? String(saldoFisicoManual).replace(".",",") : String(cicloStats.saldoEmCaixa.toFixed(2)).replace(".",",")); setEditingSaldo(true); }}
- className="w-4 h-4 flex items-center justify-center text-primary-foreground/40 hover:text-gold transition-colors"
+ className="w-4 h-4 flex items-center justify-center text-primary-foreground/55 hover:text-brand-soft transition-colors"
  aria-label="Editar saldo físico"
  >
  <Pencil className="w-2.5 h-2.5" />
@@ -771,7 +771,7 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  onChange={(e) => setTempSaldo(e.target.value)}
  onKeyDown={(e) => { if (e.key === "Enter") handleSaveSaldo(); if (e.key === "Escape") setEditingSaldo(false); }}
  autoFocus
- className="w-full bg-primary-foreground/[0.08] border border-gold/30 rounded-lg px-1.5 py-1 font-heading text-[13px] font-bold text-gold tabular-nums focus:outline-none focus:border-gold/60"
+ className="w-full bg-primary-foreground/[0.08] border border-gold/30 rounded-lg px-1.5 py-1 font-heading text-[13px] font-bold text-gold tabular-nums focus:outline-none focus:border-brand/60"
  />
  <button type="button" onClick={handleSaveSaldo} disabled={savingSaldo} className="w-5 h-5 rounded bg-green-500/20 hover:bg-green-500/40 flex items-center justify-center shrink-0" aria-label="Salvar">
  <Check className="w-3 h-3 text-green-300" />
@@ -787,17 +787,17 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  } tabular-nums mt-1 leading-tight`}>
  {formatCurrency(saldoFisicoManual ?? cicloStats.saldoEmCaixa)}
  </p>
- <p className="font-body text-[9px] text-primary-foreground/95 mt-0.5">
+ <p className="font-body text-[10px] text-primary-foreground/95 mt-0.5">
  {saldoFisicoManual !== null ? "valor real contado ✏️" : "dinheiro em caixa"}
  </p>
  </>
  )}
  </div>
 
- <div className="p-3 rounded-2xl bg-gold/[0.06] border border-gold/15 hover:border-gold/25 transition-all">
- <p className="font-body text-[9px] text-primary-foreground/75 uppercase tracking-widest font-medium">Previsto</p>
+ <div className="p-3 rounded-2xl bg-brand/[0.06] border border-brand/15 hover:border-brand/25 transition-all">
+ <p className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-widest font-medium">Previsto</p>
  <p className="font-heading text-[15px] font-bold text-gold tabular-nums mt-1 leading-tight">{formatCurrency(cicloStats.total)}</p>
- <p className="font-body text-[9px] text-primary-foreground/95 mt-0.5">total bruto</p>
+ <p className="font-body text-[10px] text-primary-foreground/95 mt-0.5">total bruto</p>
  </div>
 
  {/* Lucro do Ciclo — ajustado pela diferença do saldo físico manual */}
@@ -809,11 +809,11 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  <div className={`p-3 rounded-2xl border transition-all ${
  lucroAjustado >= 0 ? "bg-green-500/[0.06] border-green-500/15 hover:border-green-500/25" : "bg-red-500/[0.05] border-red-500/15 hover:border-red-500/25"
  }`}>
- <p className="font-body text-[9px] text-primary-foreground/75 uppercase tracking-widest font-medium">Lucro do Ciclo</p>
+ <p className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-widest font-medium">Lucro do Ciclo</p>
  <p className={`font-heading text-[15px] font-bold ${
  lucroAjustado >= 0 ? "text-green-400" : "text-red-400"
  } tabular-nums mt-1 leading-tight`}>{formatCurrency(lucroAjustado)}</p>
- <p className="font-body text-[9px] text-primary-foreground/95 mt-0.5">
+ <p className="font-body text-[10px] text-primary-foreground/95 mt-0.5">
  {temAjuste ? (
  <span title={`Ajuste: ${diferencaSaldo >= 0 ? "+" : ""}${formatCurrency(diferencaSaldo)}`}>
  {diferencaSaldo >= 0 ? "+" : ""}{formatCurrency(diferencaSaldo)} ajuste
@@ -828,27 +828,27 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  {/* Config dia de corte */}
  {showCorteConfig && (
  <div className="pt-3 border-t border-primary-foreground/[0.08] space-y-2 animate-fade-in">
- <label className="font-body text-[10px] text-primary-foreground/85 uppercase tracking-wider">Dia que fecha o mês (1 a 28)</label>
+ <label className="font-body text-[11px] text-primary-foreground/85 uppercase tracking-wider">Dia que fecha o mês (1 a 28)</label>
  <div className="flex gap-2">
- <input type="number" min="1" max="28" value={tempCorte} onChange={(e) => setTempCorte(e.target.value)} className="flex-1 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-gold/20 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-gold/30 tabular-nums" />
+ <input type="number" min="1" max="28" value={tempCorte} onChange={(e) => setTempCorte(e.target.value)} className="flex-1 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-gold/20 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/30 tabular-nums" />
  <button onClick={() => {
  const val = Math.min(28, Math.max(1, Number(tempCorte) || 1));
  setDiaCorte(val);
  localStorage.setItem("dyoli_dia_corte", val.toString());
  setCicloOffset(0);
  setShowCorteConfig(false);
- }} className="px-4 py-2 rounded-xl bg-gold/10 text-gold font-body text-[12px] font-medium hover:bg-gold/20 transition-all">
+ }} className="px-4 py-2 rounded-xl bg-brand/10 text-brand-soft font-body text-[12px] font-medium hover:bg-brand/20 transition-all">
  Salvar
  </button>
  </div>
  <div className="flex gap-1.5 flex-wrap">
  {[1, 5, 10, 15, 20, 25].map((d) => (
- <button key={d} onClick={() => setTempCorte(d.toString())} className={`px-2.5 py-1 rounded-full font-body text-[10px] border transition-all tabular-nums ${Number(tempCorte) === d ? "bg-gold/15 text-gold border-gold/30" : "bg-primary-foreground/[0.03] text-primary-foreground/75 border-primary-foreground/[0.06] hover:border-gold/20"}`}>
+ <button key={d} onClick={() => setTempCorte(d.toString())} className={`px-2.5 py-1 rounded-full font-body text-[11px] border transition-all tabular-nums ${Number(tempCorte) === d ? "bg-brand/15 text-brand-soft border-brand/30" : "bg-primary-foreground/[0.03] text-primary-foreground/75 border-primary-foreground/[0.06] hover:border-brand/20"}`}>
  dia {d}
  </button>
  ))}
  </div>
- <p className="font-body text-[10px] text-primary-foreground/95 leading-relaxed">
+ <p className="font-body text-[11px] text-primary-foreground/95 leading-relaxed">
  O ciclo do "Mês" começa neste dia e termina um dia antes do próximo corte. Ao virar, as finanças do período zeram automaticamente e um novo ciclo começa.
  </p>
  </div>
@@ -860,22 +860,22 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  <button
   type="button"
   onClick={() => setShowPaymentMethodModal(true)}
-  className="w-full text-left relative overflow-hidden rounded-3xl border border-primary-foreground/[0.08] bg-gradient-to-br from-primary-foreground/[0.04] to-transparent hover:border-gold/20 transition-all group"
+  className="w-full text-left relative overflow-hidden rounded-3xl border border-primary-foreground/[0.08] bg-gradient-to-br from-primary-foreground/[0.04] to-transparent hover:border-brand/20 transition-all group"
   aria-label="Ver detalhes das formas de pagamento"
  >
   <div className="relative p-5">
    {/* Header */}
    <div className="flex items-center justify-between mb-4">
     <div className="flex items-center gap-2">
-     <span className="w-8 h-8 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center">
+     <span className="w-8 h-8 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center">
       <DollarSign className="w-3.5 h-3.5 text-gold" />
      </span>
      <div>
-      <p className="font-body text-[9px] text-primary-foreground/75 uppercase tracking-[0.2em] font-semibold">Formas de Pagamento</p>
+      <p className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-[0.2em] font-semibold">Formas de Pagamento</p>
       <p className="font-heading text-[13px] font-bold text-primary-foreground">{formatCurrency(paymentMethodStats.grandTotal)}</p>
      </div>
     </div>
-    <span className="font-body text-[9px] text-gold/70 uppercase tracking-wider flex items-center gap-1 group-hover:text-gold transition-colors">
+    <span className="font-body text-[10px] text-gold/70 uppercase tracking-wider flex items-center gap-1 group-hover:text-brand-soft transition-colors">
      detalhes <ChevronRight className="w-3 h-3" />
     </span>
    </div>
@@ -885,7 +885,7 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
     {([
      { key: "pix", label: "PIX", icon: <img src={pixIcon} alt="PIX" className="w-3.5 h-3.5 opacity-90" />, color: "bg-emerald-400", glow: "shadow-[0_0_8px_hsl(160_70%_55%/0.6)]", textColor: "text-emerald-400" },
      { key: "cartao", label: "Cartão", icon: <CreditCard className="w-3.5 h-3.5 text-blue-400" />, color: "bg-blue-400", glow: "shadow-[0_0_8px_hsl(215_80%_65%/0.6)]", textColor: "text-blue-400" },
-     { key: "dinheiro", label: "Dinheiro", icon: <Banknote className="w-3.5 h-3.5 text-gold" />, color: "bg-gold", glow: "shadow-[0_0_8px_hsl(40_60%_60%/0.6)]", textColor: "text-gold" },
+     { key: "dinheiro", label: "Dinheiro", icon: <Banknote className="w-3.5 h-3.5 text-gold" />, color: "bg-brand", glow: "shadow-[0_0_8px_hsl(40_60%_60%/0.6)]", textColor: "text-gold" },
     ] as const).map(({ key, label, icon, color, glow, textColor }) => {
      const val = paymentMethodStats.totals[key];
      const pct = paymentMethodStats.grandTotal > 0 ? Math.round((val / paymentMethodStats.grandTotal) * 100) : 0;
@@ -893,9 +893,9 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
      return (
       <div key={key}>
        <div className="flex items-center justify-between mb-1">
-        <span className="font-body text-[10px] text-primary-foreground/85 flex items-center gap-1.5">
+        <span className="font-body text-[11px] text-primary-foreground/85 flex items-center gap-1.5">
          <span className="flex items-center justify-center w-4 h-4">{icon}</span> {label}
-         <span className="text-primary-foreground/40 text-[9px]">({cnt} {cnt === 1 ? "pag." : "pag."})</span>
+         <span className="text-primary-foreground/55 text-[10px]">({cnt} {cnt === 1 ? "pag." : "pag."})</span>
         </span>
         <span className={`font-heading text-[11px] font-bold tabular-nums ${textColor}`}>{formatCurrency(val)}</span>
        </div>
@@ -922,7 +922,7 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
        <p className={`font-heading text-[11px] font-bold tabular-nums ${textColor}`}>
         {paymentMethodStats.grandTotal > 0 ? Math.round((paymentMethodStats.totals[key] / paymentMethodStats.grandTotal) * 100) : 0}%
        </p>
-       <p className="font-body text-[8px] text-primary-foreground/50 uppercase tracking-wider">{label}</p>
+       <p className="font-body text-[10px] text-primary-foreground/50 uppercase tracking-wider">{label}</p>
       </div>
      ))}
     </div>
@@ -938,7 +938,7 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  </span>
  <div>
  <span className="block font-heading text-[15px] font-semibold text-primary-foreground tracking-tight">Fechamento de Caixa</span>
- <span className="block font-body text-[10px] text-primary-foreground/75 uppercase tracking-[0.2em] mt-0.5">Resumo do dia</span>
+ <span className="block font-body text-[11px] text-primary-foreground/75 uppercase tracking-[0.2em] mt-0.5">Resumo do dia</span>
  </div>
  </div>
 
@@ -954,11 +954,11 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  <button
  type="button"
  aria-label="Abrir calendário para selecionar dia"
- className="flex-1 text-center cursor-pointer group rounded-xl py-1.5 hover:bg-primary-foreground/[0.04] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
+ className="flex-1 text-center cursor-pointer group rounded-xl py-1.5 hover:bg-primary-foreground/[0.04] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
  >
  <span className="inline-flex items-center gap-2">
- <Calendar className="w-3.5 h-3.5 text-gold/70 group-hover:text-gold transition-colors" />
- <span className="font-heading text-[15px] font-semibold text-primary-foreground capitalize group-hover:text-gold transition-colors">
+ <Calendar className="w-3.5 h-3.5 text-gold/70 group-hover:text-brand-soft transition-colors" />
+ <span className="font-heading text-[15px] font-semibold text-primary-foreground capitalize group-hover:text-brand-soft transition-colors">
  {new Date(caixaDate + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}
  </span>
  </span>
@@ -966,7 +966,7 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  </PopoverTrigger>
  <PopoverContent
  align="center"
- className="w-auto p-0 bg-background border border-gold/20 shadow-[0_20px_60px_-15px_hsl(40_40%_55%/0.35)] rounded-2xl overflow-hidden"
+ className="w-auto p-0 bg-background border border-gold/20 shadow-[0_20px_60px_-15px_hsl(var(--brand)/0.35)] rounded-2xl overflow-hidden"
  >
  <CalendarPicker
  mode="single"
@@ -995,7 +995,7 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  const dateStr = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split("T")[0];
  const active = caixaDate === dateStr;
  return (
- <button key={label} onClick={() => setCaixaDate(dateStr)} className={`px-3 py-1 rounded-full font-body text-[10px] font-medium border transition-all ${active ? "bg-gold/10 text-gold border-gold/30" : "bg-primary-foreground/[0.02] text-primary-foreground/75 border-primary-foreground/[0.06] hover:border-gold/20 hover:text-primary-foreground/100"}`}>
+ <button key={label} onClick={() => setCaixaDate(dateStr)} className={`px-3 py-1 rounded-full font-body text-[11px] font-medium border transition-all ${active ? "bg-brand/10 text-brand-soft border-brand/30" : "bg-primary-foreground/[0.02] text-primary-foreground/75 border-primary-foreground/[0.06] hover:border-brand/20 hover:text-primary-foreground/100"}`}>
  {label}
  </button>
  );
@@ -1005,23 +1005,23 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
 
  {/* Hero number — recebido pela data financeira */}
  <div className="text-center py-4">
- <p className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-[0.3em] mb-2">Recebido no dia</p>
- <p className="font-heading text-5xl font-bold bg-gradient-to-br from-gold via-gold to-gold/60 bg-clip-text text-transparent leading-none">
+ <p className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-[0.3em] mb-2">Recebido no dia</p>
+ <p className="font-heading text-5xl font-bold bg-gradient-to-br from-brand via-brand to-brand/60 bg-clip-text text-transparent leading-none">
  {formatCurrency(caixaData.recebido)}
  </p>
  <p className="font-body text-[11px] text-primary-foreground/95 mt-2">
  de <span className="text-primary-foreground/95 font-medium">{formatCurrency(caixaData.total)}</span> previstos
  </p>
  {caixaData.recebidoAnteriormente > 0 && (
- <p className="font-body text-[10px] text-blue-300/90 mt-1">
+ <p className="font-body text-[11px] text-blue-300/90 mt-1">
  {formatCurrency(caixaData.recebidoAnteriormente)} dos atendimentos foram recebidos anteriormente
  </p>
  )}
  <div className="mt-4 max-w-[240px] mx-auto">
  <div className="h-1 rounded-full bg-primary-foreground/[0.06] overflow-hidden">
- <div className="h-full rounded-full bg-gradient-to-r from-gold/80 to-green-500/80 transition-all duration-700" style={{ width: `${Math.min(100, caixaData.progressPercent)}%` }} />
+ <div className="h-full rounded-full bg-gradient-to-r from-brand/80 to-green-500/80 transition-all duration-700" style={{ width: `${Math.min(100, caixaData.progressPercent)}%` }} />
  </div>
- <p className="font-body text-[9px] text-primary-foreground/95 uppercase tracking-[0.2em] mt-2">
+ <p className="font-body text-[10px] text-primary-foreground/95 uppercase tracking-[0.2em] mt-2">
  {caixaData.progressPercent}% dos atendimentos já pagos
  </p>
  </div>
@@ -1031,32 +1031,32 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  <div className="grid grid-cols-3 rounded-2xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.06] divide-x divide-primary-foreground/[0.06]">
  <div className="text-center py-3 px-2">
  <p className="font-heading text-xl font-bold text-primary-foreground">{caixaData.qtd}</p>
- <p className="font-body text-[9px] text-primary-foreground/95 uppercase tracking-widest mt-0.5">Atend.</p>
+ <p className="font-body text-[10px] text-primary-foreground/95 uppercase tracking-widest mt-0.5">Atend.</p>
  </div>
  <div className="text-center py-3 px-2">
- <p className="font-heading text-xl font-bold text-rose">{formatCurrency(caixaData.pendente)}</p>
- <p className="font-body text-[9px] text-primary-foreground/95 uppercase tracking-widest mt-0.5">Pendente</p>
+ <p className="font-heading text-xl font-bold text-brand-soft">{formatCurrency(caixaData.pendente)}</p>
+ <p className="font-body text-[10px] text-primary-foreground/95 uppercase tracking-widest mt-0.5">Pendente</p>
  </div>
  <div className="text-center py-3 px-2">
  <p className="font-heading text-xl font-bold text-orange-500">{caixaData.faltas}</p>
- <p className="font-body text-[9px] text-primary-foreground/95 uppercase tracking-widest mt-0.5">Faltas</p>
+ <p className="font-body text-[10px] text-primary-foreground/95 uppercase tracking-widest mt-0.5">Faltas</p>
  </div>
  </div>
 
  {/* Comissão do dia */}
- <div className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-purple-500/10 via-purple-500/[0.03] to-transparent border border-purple-500/20">
- <div className="absolute top-0 right-0 w-24 h-24 bg-purple-500/10 rounded-full blur-2xl" />
+ <div className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-brand/10 via-brand/[0.03] to-transparent border border-brand/20">
+ <div className="absolute top-0 right-0 w-24 h-24 bg-brand/10 rounded-full blur-2xl" />
  <div className="relative flex items-center justify-between">
  <div>
- <p className="font-body text-[9px] text-purple-400/70 uppercase tracking-[0.25em] flex items-center gap-1.5">
+ <p className="font-body text-[10px] text-brand-soft/70 uppercase tracking-[0.25em] flex items-center gap-1.5">
  <Sparkles className="w-3 h-3" /> Sua comissão · {comissaoPct}%
  </p>
- <p className="font-heading text-2xl font-bold text-purple-300 mt-1">
+ <p className="font-heading text-2xl font-bold text-brand-soft mt-1">
  {formatCurrency(comissaoDia.total)}
  </p>
  </div>
  <div className="text-right">
- <p className="font-body text-[9px] text-purple-400/50 uppercase tracking-widest">A retirar</p>
+ <p className="font-body text-[10px] text-brand-soft/50 uppercase tracking-widest">A retirar</p>
  </div>
  </div>
  </div>
@@ -1064,16 +1064,16 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  {/* Atendimentos do dia */}
  {caixaData.items.length > 0 ? (
  <div>
- <p className="font-body text-[9px] text-primary-foreground/95 uppercase tracking-[0.25em] mb-3 px-1">Atendimentos do dia</p>
+ <p className="font-body text-[10px] text-primary-foreground/95 uppercase tracking-[0.25em] mb-3 px-1">Atendimentos do dia</p>
  <div className="space-y-1.5">
  {[...caixaData.items].sort((a, b) => a.horario.localeCompare(b.horario)).map((a) => {
  const pago = Number(a.valor_pago || 0) >= Number(a.valor);
  const parcial = Number(a.valor_pago || 0) > 0 && !pago;
  return (
- <div key={a.id} className="group relative flex items-center gap-3 p-3 rounded-2xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.04] hover:border-gold/20 transition-all">
+ <div key={a.id} className="group relative flex items-center gap-3 p-3 rounded-2xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.04] hover:border-brand/20 transition-all">
  <div className="flex flex-col items-center w-12 shrink-0">
  <span className="font-heading text-[13px] font-bold text-primary-foreground tabular-nums leading-none">{a.horario.slice(0, 5)}</span>
- <span className={`mt-1.5 w-1.5 h-1.5 rounded-full ${pago ? "bg-green-500" : parcial ? "bg-gold" : "bg-primary-foreground/20"}`} />
+ <span className={`mt-1.5 w-1.5 h-1.5 rounded-full ${pago ? "bg-green-500" : parcial ? "bg-brand" : "bg-primary-foreground/20"}`} />
  </div>
  <div className="w-px h-10 bg-primary-foreground/[0.06]" />
  <div className="min-w-0 flex-1">
@@ -1083,13 +1083,13 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  <div className="text-right shrink-0">
  <p className="font-heading text-[13px] font-bold text-gold tabular-nums">{formatCurrency(Number(a.valor))}</p>
  {pago ? (
- <p className="font-body text-[9px] text-green-500 flex items-center justify-end gap-0.5 mt-0.5">
+ <p className="font-body text-[10px] text-green-500 flex items-center justify-end gap-0.5 mt-0.5">
  <CheckCircle2 className="w-2.5 h-2.5" /> Pago
  </p>
  ) : parcial ? (
- <p className="font-body text-[9px] text-gold/80 mt-0.5">Sinal {formatCurrency(Number(a.valor_pago))}</p>
+ <p className="font-body text-[10px] text-gold/80 mt-0.5">Sinal {formatCurrency(Number(a.valor_pago))}</p>
  ) : (
- <p className="font-body text-[9px] text-primary-foreground/95 flex items-center justify-end gap-0.5 mt-0.5">
+ <p className="font-body text-[10px] text-primary-foreground/95 flex items-center justify-end gap-0.5 mt-0.5">
  <Clock className="w-2.5 h-2.5" /> Pendente
  </p>
  )}
@@ -1139,10 +1139,10 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  tabs[nextIdx]?.focus();
  }
  }}
- className={`relative px-4 py-2 rounded-full font-body text-[12px] font-semibold whitespace-nowrap border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+ className={`relative px-4 py-2 rounded-full font-body text-[12px] font-semibold whitespace-nowrap border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
  active
- ? "bg-gradient-to-br from-gold/30 to-gold/10 text-gold border-gold/50 shadow-[0_0_18px_-4px_hsl(40_40%_55%/0.5)]"
- : "bg-primary-foreground/[0.04] text-primary-foreground/55 border-primary-foreground/[1.0] hover:border-gold/25 hover:text-primary-foreground hover:bg-primary-foreground/[0.06]"
+ ? "bg-gradient-to-br from-brand/30 to-brand/10 text-brand-soft border-brand/50 shadow-[0_0_18px_-4px_hsl(var(--brand)/0.5)]"
+ : "bg-primary-foreground/[0.04] text-primary-foreground/55 border-primary-foreground/[1.0] hover:border-brand/25 hover:text-primary-foreground hover:bg-primary-foreground/[0.06]"
  }`}
  >
  {f.label}
@@ -1155,19 +1155,19 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  {period === "personalizado" && (
  <div className="flex gap-2 animate-fade-in">
  <input type="date" value={customStart} onChange={(e) => setCustomStart(e.target.value)}
- className="flex-1 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[12px] focus:outline-none focus:ring-2 focus:ring-gold/20" />
+ className="flex-1 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[12px] focus:outline-none focus:ring-2 focus:ring-brand/20" />
  <input type="date" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)}
- className="flex-1 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[12px] focus:outline-none focus:ring-2 focus:ring-gold/20" />
+ className="flex-1 px-3 py-2 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[12px] focus:outline-none focus:ring-2 focus:ring-brand/20" />
  </div>
  )}
 
  {/* Lista de pagamentos */}
  <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-primary-foreground/[0.05] via-primary-foreground/[0.02] to-transparent border border-primary-foreground/[0.1]">
- <div className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-gold/5 blur-3xl" />
+ <div className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-brand/5 blur-3xl" />
  <div className="relative flex items-center justify-between mb-3">
  <p className="font-body text-[12px] font-medium text-primary-foreground/65 uppercase tracking-[0.2em]">Todos os pagamentos</p>
  {filtered.length > 0 && (
- <span className="font-body text-[10px] font-medium text-primary-foreground/75 tabular-nums px-2 py-0.5 rounded-full bg-primary-foreground/[0.05] border border-primary-foreground/[0.08]">
+ <span className="font-body text-[11px] font-medium text-primary-foreground/75 tabular-nums px-2 py-0.5 rounded-full bg-primary-foreground/[0.05] border border-primary-foreground/[0.08]">
  {filtered.length} {filtered.length === 1 ? "registro" : "registros"}
  </span>
  )}
@@ -1177,14 +1177,14 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  style={{ scrollbarWidth: "thin", scrollbarColor: "hsl(var(--primary-foreground) / 0.15) transparent" }}
  >
  {filtered.map((a) => (
- <div key={a._movimentoId} className="flex items-center justify-between p-3 rounded-xl bg-primary-foreground/[0.03] border border-primary-foreground/[0.06] hover:border-gold/20 transition-all">
+ <div key={a._movimentoId} className="flex items-center justify-between p-3 rounded-xl bg-primary-foreground/[0.03] border border-primary-foreground/[0.06] hover:border-brand/20 transition-all">
  <div className="min-w-0 flex-1">
  <p className="font-body text-[14px] font-semibold text-primary-foreground truncate">{getClientName(a.user_id, a.cliente_nome)}</p>
  <p className="font-body text-[11px] text-primary-foreground/75">{formatDateShort(a.data_fatura)} · {a.servico}</p>
  </div>
  <div className="text-right ml-2">
- <p className={`font-heading text-[14px] font-bold tabular-nums ${Number(a.valor_pago) >= 0 ? "text-green-400" : "text-rose"}`}>{formatCurrency(Number(a.valor_pago))}</p>
- <p className="font-body text-[10px] font-medium text-primary-foreground/60">
+ <p className={`font-heading text-[14px] font-bold tabular-nums ${Number(a.valor_pago) >= 0 ? "text-green-400" : "text-brand-soft"}`}>{formatCurrency(Number(a.valor_pago))}</p>
+ <p className="font-body text-[11px] font-medium text-primary-foreground/60">
  {Number(a.valor_pago) >= 0 ? "Recebido" : "Estorno"}{a.inferido ? " · data inferida" : ""}
  </p>
  </div>
@@ -1196,14 +1196,14 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
 
  {/* ═══════════ MODAL: DETALHE DA COMISSÃO ═══════════ */}
  <Dialog open={showComissaoDetail} onOpenChange={setShowComissaoDetail}>
- <DialogContent className="max-w-md max-h-[85vh] overflow-hidden flex flex-col border-purple-500/20 p-0 [&>button]:text-primary-foreground/95 [&>button]:hover:text-primary-foreground">
+ <DialogContent className="max-w-md max-h-[85vh] overflow-hidden flex flex-col border-brand/20 p-0 [&>button]:text-primary-foreground/95 [&>button]:hover:text-primary-foreground">
  <div className="relative overflow-hidden">
- <div className="pointer-events-none absolute -top-16 -right-12 w-48 h-48 rounded-full bg-purple-500/15 blur-3xl" />
- <div className="pointer-events-none absolute -bottom-16 -left-12 w-40 h-40 rounded-full bg-gold/10 blur-3xl" />
+ <div className="pointer-events-none absolute -top-16 -right-12 w-48 h-48 rounded-full bg-brand/15 blur-3xl" />
+ <div className="pointer-events-none absolute -bottom-16 -left-12 w-40 h-40 rounded-full bg-brand/10 blur-3xl" />
  <DialogHeader className="relative px-5 pt-5 pb-3 border-b border-primary-foreground/[0.06]">
  <div className="flex items-center gap-3">
- <span className="w-10 h-10 rounded-2xl bg-purple-500/15 border border-purple-500/25 flex items-center justify-center shadow-[0_0_18px_-4px_hsl(280_70%_60%/0.5)]">
- <Calculator className="w-4 h-4 text-purple-300" />
+ <span className="w-10 h-10 rounded-2xl bg-brand/15 border border-brand/25 flex items-center justify-center shadow-[0_0_18px_-4px_hsl(280_70%_60%/0.5)]">
+ <Calculator className="w-4 h-4 text-brand-soft" />
  </span>
  <div>
  <DialogTitle className="font-heading text-[16px] font-bold text-primary-foreground tracking-tight">
@@ -1215,25 +1215,25 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
   <div className="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-3">
     {/* Resumo principal */}
     <div className="flex bg-primary-foreground/[0.02] border border-primary-foreground/[0.06] rounded-xl p-5 md:p-6 relative overflow-hidden group items-center justify-center">
-      <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/5 rounded-full blur-2xl -mr-16 -mt-16 transition-all group-hover:bg-purple-500/10" />
-      <div className="absolute bottom-0 left-0 w-24 h-24 bg-purple-500/5 rounded-full blur-2xl -ml-12 -mb-12" />
+      <div className="absolute top-0 right-0 w-32 h-32 bg-brand/5 rounded-full blur-2xl -mr-16 -mt-16 transition-all group-hover:bg-brand/10" />
+      <div className="absolute bottom-0 left-0 w-24 h-24 bg-brand/5 rounded-full blur-2xl -ml-12 -mb-12" />
       <div className="text-center relative z-10">
-        <p className="font-body text-[9px] md:text-[10px] font-bold text-purple-300/70 uppercase tracking-[0.2em] mb-1.5">Acumulado disponível</p>
-        <p className="font-heading text-3xl md:text-4xl font-bold text-purple-300 tracking-tight drop-shadow-[0_0_15px_rgba(216,180,254,0.4)]">{formatCurrency(comissaoAcumulada.disponivel)}</p>
-        <p className="font-body text-[9px] text-purple-400/60 mt-1.5">{formatCurrency(comissaoAcumulada.gerada)} gerada &middot; {formatCurrency(comissaoAcumulada.retirada)} retirado</p>
+        <p className="font-body text-[10px] md:text-[11px] font-bold text-brand-soft/70 uppercase tracking-[0.2em] mb-1.5">Acumulado disponível</p>
+        <p className="font-heading text-3xl md:text-4xl font-bold text-brand-soft tracking-tight drop-shadow-[0_0_15px_rgba(216,180,254,0.4)]">{formatCurrency(comissaoAcumulada.disponivel)}</p>
+        <p className="font-body text-[10px] text-brand-soft/60 mt-1.5">{formatCurrency(comissaoAcumulada.gerada)} gerada &middot; {formatCurrency(comissaoAcumulada.retirada)} retirado</p>
       </div>
     </div>
 
     {/* Retiradas */}
     <div className="space-y-2">
       <div className="flex items-center justify-between mb-1">
-        <p className="font-body text-[10px] text-primary-foreground/90 uppercase tracking-wider px-1 font-semibold">Retiradas (todos os ciclos)</p>
+        <p className="font-body text-[11px] text-primary-foreground/90 uppercase tracking-wider px-1 font-semibold">Retiradas (todos os ciclos)</p>
         <button 
           onClick={() => setShowRetiradaModal(true)}
-          className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/30 transition-all group"
+          className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand/20 hover:bg-brand/30 border border-brand/30 transition-all group"
         >
-          <span className="font-body text-[9px] font-bold text-purple-200 uppercase tracking-wider">Nova Retirada</span>
-          <Plus className="w-3 h-3 text-purple-200 group-hover:scale-110 transition-transform" />
+          <span className="font-body text-[10px] font-bold text-brand-soft uppercase tracking-wider">Nova Retirada</span>
+          <Plus className="w-3 h-3 text-brand-soft group-hover:scale-110 transition-transform" />
         </button>
       </div>
       
@@ -1243,14 +1243,14 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
             <div key={i} className="flex items-center justify-between p-2.5 rounded-lg bg-primary-foreground/[0.04] border border-primary-foreground/[0.08] shadow-sm hover:bg-primary-foreground/[0.06] transition-colors">
               <div>
                 <p className="font-body text-[11px] font-semibold text-primary-foreground/95 leading-none">{d.observacao || "Retirada pessoal"}</p>
-                <p className="font-body text-[9px] text-primary-foreground/60 mt-1">{formatDateShort(d.data_vencimento)}</p>
+                <p className="font-body text-[10px] text-primary-foreground/60 mt-1">{formatDateShort(d.data_vencimento)}</p>
               </div>
               <p className="font-heading text-[13px] font-bold text-green-400 drop-shadow-sm leading-none">{formatCurrency(Number(d.valor))}</p>
             </div>
           ))}
         </div>
       ) : (
-        <p className="text-center font-body text-[10px] text-primary-foreground/50 py-3 border border-dashed border-primary-foreground/20 rounded-lg bg-primary-foreground/[0.02]">Nenhuma retirada</p>
+        <p className="text-center font-body text-[11px] text-primary-foreground/50 py-3 border border-dashed border-primary-foreground/20 rounded-lg bg-primary-foreground/[0.02]">Nenhuma retirada</p>
       )}
     </div>
 
@@ -1260,7 +1260,7 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  <p className="font-body text-[8.5px] text-primary-foreground/75 uppercase tracking-wider">Base</p>
  <p className="font-heading text-[13px] font-bold text-green-400 tabular-nums leading-tight mt-0.5">{formatCurrency(cicloStats.baseComissao)}</p>
  </div>
- <div className="p-2 rounded-xl bg-purple-500/[0.06] border border-purple-500/15 relative">
+ <div className="p-2 rounded-xl bg-brand/[0.06] border border-brand/15 relative">
  <p className="font-body text-[8.5px] text-primary-foreground/75 uppercase tracking-wider">Taxa</p>
  {editingComissao ? (
  <div className="flex items-center gap-1 mt-0.5">
@@ -1273,7 +1273,7 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  onChange={(e) => setTempComissao(e.target.value)}
  onKeyDown={(e) => { if (e.key === "Enter") saveComissao(); if (e.key === "Escape") setEditingComissao(false); }}
  autoFocus
- className="w-12 bg-purple-500/10 border border-purple-400/30 rounded px-1 py-0.5 font-heading text-[13px] font-bold text-purple-200 tabular-nums focus:outline-none focus:border-purple-400"
+ className="w-12 bg-brand/10 border border-brand/30 rounded px-1 py-0.5 font-heading text-[13px] font-bold text-brand-soft tabular-nums focus:outline-none focus:border-brand"
  />
  <button type="button" onClick={saveComissao} className="w-5 h-5 rounded bg-green-500/20 hover:bg-green-500/40 flex items-center justify-center" aria-label="Salvar">
  <Check className="w-3 h-3 text-green-300" />
@@ -1289,12 +1289,12 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  className="mt-0.5 flex items-center gap-1.5 group"
  aria-label="Alterar % de comissão"
  >
- <span className="font-heading text-[13px] font-bold text-purple-300 tabular-nums leading-tight">{comissaoPct}%</span>
- <Pencil className="w-3 h-3 text-purple-300/50 group-hover:text-purple-200 transition-colors" />
+ <span className="font-heading text-[13px] font-bold text-brand-soft tabular-nums leading-tight">{comissaoPct}%</span>
+ <Pencil className="w-3 h-3 text-brand-soft/50 group-hover:text-brand-soft transition-colors" />
  </button>
  )}
  </div>
- <div className="p-2 rounded-xl bg-gold/[0.06] border border-gold/15">
+ <div className="p-2 rounded-xl bg-brand/[0.06] border border-brand/15">
  <p className="font-body text-[8.5px] text-primary-foreground/75 uppercase tracking-wider">Dias</p>
  <p className="font-heading text-[13px] font-bold text-gold tabular-nums leading-tight mt-0.5">{comissaoBreakdown.length}</p>
  </div>
@@ -1303,10 +1303,10 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  {/* Detalhamento por dia */}
  <div>
  <div className="flex items-center justify-between mb-2">
- <p className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-[0.2em] font-medium flex items-center gap-1.5">
+ <p className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-[0.2em] font-medium flex items-center gap-1.5">
  <TrendingUp className="w-3 h-3 text-gold/70" /> Dias que entraram
  </p>
- <span className="font-body text-[10px] text-primary-foreground/95 tabular-nums">{cicloStats.qtd} atend.</span>
+ <span className="font-body text-[11px] text-primary-foreground/95 tabular-nums">{cicloStats.qtd} atend.</span>
  </div>
  {comissaoBreakdown.length === 0 ? (
  <div className="p-6 rounded-xl bg-primary-foreground/[0.02] border border-primary-foreground/[0.06] text-center">
@@ -1325,23 +1325,23 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
  const dayRate = getCommissionRateForDate(d.date, comissaoHistory, comissaoPct);
  const dayComm = dayBase * (dayRate / 100) + dayGorjetas;
  return (
- <div key={d.date} className="flex items-center justify-between p-2.5 rounded-xl bg-primary-foreground/[0.03] border border-primary-foreground/[0.05] hover:border-purple-500/20 transition-all">
+ <div key={d.date} className="flex items-center justify-between p-2.5 rounded-xl bg-primary-foreground/[0.03] border border-primary-foreground/[0.05] hover:border-brand/20 transition-all">
  <div className="flex items-center gap-2 min-w-0">
- <span className="w-7 h-7 rounded-lg bg-gold/10 border border-gold/15 flex items-center justify-center shrink-0">
+ <span className="w-7 h-7 rounded-lg bg-brand/10 border border-brand/15 flex items-center justify-center shrink-0">
  <Calendar className="w-3 h-3 text-gold/70" />
  </span>
  <div className="min-w-0">
  <p className="font-heading text-[12px] font-semibold text-primary-foreground capitalize tabular-nums leading-tight">
  {new Date(d.date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" })}
  </p>
- <p className="font-body text-[10px] text-primary-foreground/75 mt-0.5">
+ <p className="font-body text-[11px] text-primary-foreground/75 mt-0.5">
  {d.qtd} {d.qtd === 1 ? "atend." : "atend."} · <span className="text-green-400/80 tabular-nums">{formatCurrency(d.recebido)}</span>
  </p>
  </div>
  </div>
  <div className="text-right shrink-0">
- <p className="font-body text-[8.5px] text-purple-300/60 uppercase tracking-wider">Comissão</p>
- <p className="font-heading text-[13px] font-bold text-purple-300 tabular-nums leading-tight">
+ <p className="font-body text-[8.5px] text-brand-soft/60 uppercase tracking-wider">Comissão</p>
+ <p className="font-heading text-[13px] font-bold text-brand-soft tabular-nums leading-tight">
  {formatCurrency(dayComm)}
  </p>
  </div>
@@ -1364,14 +1364,14 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
      <div className="pointer-events-none absolute -bottom-16 -left-12 w-40 h-40 rounded-full bg-blue-500/10 blur-3xl" />
     <DialogHeader className="relative px-5 pt-5 pb-3 border-b border-primary-foreground/[0.06] shrink-0">
      <div className="flex items-center gap-3">
-      <span className="w-10 h-10 rounded-2xl bg-gold/10 border border-gold/20 flex items-center justify-center">
+      <span className="w-10 h-10 rounded-2xl bg-brand/10 border border-brand/20 flex items-center justify-center">
        <DollarSign className="w-4 h-4 text-gold" />
       </span>
       <div>
        <DialogTitle className="font-heading text-[16px] font-bold text-primary-foreground tracking-tight">
         Formas de Pagamento
        </DialogTitle>
-       <p className="font-body text-[10px] text-primary-foreground/60 uppercase tracking-wider mt-0.5">
+       <p className="font-body text-[11px] text-primary-foreground/60 uppercase tracking-wider mt-0.5">
         {fmtShort(ciclo.startDate)} → {fmtShort(ciclo.endDate)}
        </p>
       </div>
@@ -1384,7 +1384,7 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
       {([
        { key: "pix", label: "PIX", icon: <img src={pixIcon} alt="PIX" className="w-6 h-6 opacity-90" />, bgColor: "bg-emerald-500/10", borderColor: "border-emerald-500/25", textColor: "text-emerald-400", glowColor: "drop-shadow-[0_0_8px_hsl(160_70%_55%/0.5)]" },
        { key: "cartao", label: "Cartão", icon: <CreditCard className="w-6 h-6 text-blue-400" />, bgColor: "bg-blue-500/10", borderColor: "border-blue-500/25", textColor: "text-blue-400", glowColor: "drop-shadow-[0_0_8px_hsl(215_80%_65%/0.5)]" },
-       { key: "dinheiro", label: "Dinheiro", icon: <Banknote className="w-6 h-6 text-gold" />, bgColor: "bg-gold/10", borderColor: "border-gold/25", textColor: "text-gold", glowColor: "drop-shadow-[0_0_8px_hsl(40_60%_60%/0.5)]" },
+       { key: "dinheiro", label: "Dinheiro", icon: <Banknote className="w-6 h-6 text-gold" />, bgColor: "bg-brand/10", borderColor: "border-gold/25", textColor: "text-gold", glowColor: "drop-shadow-[0_0_8px_hsl(40_60%_60%/0.5)]" },
       ] as const).map(({ key, label, icon, bgColor, borderColor, textColor, glowColor }) => {
        const val = paymentMethodStats.totals[key];
        const cnt = paymentMethodStats.counts[key];
@@ -1392,9 +1392,9 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
        return (
         <div key={key} className={`p-3 rounded-2xl ${bgColor} border ${borderColor} flex flex-col items-center text-center gap-1`}>
          <span className="flex items-center justify-center w-8 h-8 mb-1">{icon}</span>
-         <p className="font-body text-[9px] text-primary-foreground/60 uppercase tracking-wider">{label}</p>
+         <p className="font-body text-[10px] text-primary-foreground/60 uppercase tracking-wider">{label}</p>
          <p className={`font-heading text-[13px] font-bold tabular-nums ${textColor} ${glowColor} leading-tight`}>{formatCurrency(val)}</p>
-         <p className="font-body text-[9px] text-primary-foreground/50">{pct}% · {cnt} pag.</p>
+         <p className="font-body text-[10px] text-primary-foreground/50">{pct}% · {cnt} pag.</p>
         </div>
        );
       })}
@@ -1403,12 +1403,12 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
      {/* Barra visual comparativa */}
      {paymentMethodStats.grandTotal > 0 && (
       <div className="p-3 rounded-2xl bg-primary-foreground/[0.03] border border-primary-foreground/[0.06]">
-       <p className="font-body text-[9px] text-primary-foreground/60 uppercase tracking-wider mb-2 font-semibold">Distribuição do ciclo</p>
+       <p className="font-body text-[10px] text-primary-foreground/60 uppercase tracking-wider mb-2 font-semibold">Distribuição do ciclo</p>
        <div className="flex h-3 rounded-full overflow-hidden gap-0.5">
         {([
          { key: "pix", color: "bg-emerald-400" },
          { key: "cartao", color: "bg-blue-400" },
-         { key: "dinheiro", color: "bg-gold" },
+         { key: "dinheiro", color: "bg-brand" },
          { key: "outro", color: "bg-primary-foreground/20" },
         ] as const).map(({ key, color }) => {
          const pct = paymentMethodStats.grandTotal > 0 ? (paymentMethodStats.totals[key] / paymentMethodStats.grandTotal) * 100 : 0;
@@ -1423,14 +1423,14 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
      {([
       { key: "pix", label: "PIX", icon: <img src={pixIcon} alt="PIX" className="w-3.5 h-3.5 opacity-90" />, textColor: "text-emerald-400", borderColor: "border-emerald-500/20", headerBg: "bg-emerald-500/[0.05]" },
       { key: "cartao", label: "Cartão", icon: <CreditCard className="w-3.5 h-3.5 text-blue-400" />, textColor: "text-blue-400", borderColor: "border-blue-500/20", headerBg: "bg-blue-500/[0.05]" },
-      { key: "dinheiro", label: "Dinheiro", icon: <Banknote className="w-3.5 h-3.5 text-gold" />, textColor: "text-gold", borderColor: "border-gold/20", headerBg: "bg-gold/[0.05]" },
+      { key: "dinheiro", label: "Dinheiro", icon: <Banknote className="w-3.5 h-3.5 text-gold" />, textColor: "text-gold", borderColor: "border-gold/20", headerBg: "bg-brand/[0.05]" },
      ] as const).map(({ key, label, icon, textColor, borderColor, headerBg }) => {
       const list = paymentMethodStats.items[key];
       if (!list || list.length === 0) return null;
       return (
        <div key={key} className={`rounded-2xl border ${borderColor} overflow-hidden`}>
         <div className={`${headerBg} px-4 py-2.5 flex items-center justify-between`}>
-         <span className="font-body text-[10px] font-bold text-primary-foreground/85 uppercase tracking-wider flex items-center gap-1.5">
+         <span className="font-body text-[11px] font-bold text-primary-foreground/85 uppercase tracking-wider flex items-center gap-1.5">
           {icon} {label}
          </span>
          <span className={`font-heading text-[12px] font-bold tabular-nums ${textColor}`}>{formatCurrency(paymentMethodStats.totals[key])}</span>
@@ -1440,7 +1440,7 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
           <div key={a._movimentoId} className="flex items-center justify-between px-4 py-2.5 hover:bg-primary-foreground/[0.03] transition-colors">
            <div className="min-w-0 flex-1">
             <p className="font-body text-[12px] font-semibold text-primary-foreground truncate">{getClientName(a.user_id, a.cliente_nome)}</p>
-            <p className="font-body text-[10px] text-primary-foreground/55 truncate">{formatDateShort(a.data_fatura)} · {a.servico}</p>
+            <p className="font-body text-[11px] text-primary-foreground/55 truncate">{formatDateShort(a.data_fatura)} · {a.servico}</p>
            </div>
            <p className={`font-heading text-[12px] font-bold tabular-nums ml-2 shrink-0 ${textColor}`}>{formatCurrency(Number(a.valor_pago || 0))}</p>
           </div>
@@ -1463,9 +1463,9 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
   <Dialog open={showRetiradaModal} onOpenChange={setShowRetiradaModal}>
     <DialogContent className="max-w-[340px] w-[calc(100vw-2rem)] rounded-3xl bg-[#121212] border-primary-foreground/[0.15] p-0 overflow-hidden shadow-[0_0_50px_-12px_hsl(280_70%_60%/0.3)]">
       <DialogHeader className="relative px-6 pt-6 pb-4 border-b border-primary-foreground/[0.08] bg-primary-foreground/[0.03]">
-        <div className="pointer-events-none absolute -top-16 -right-12 w-48 h-48 rounded-full bg-purple-500/20 blur-3xl" />
+        <div className="pointer-events-none absolute -top-16 -right-12 w-48 h-48 rounded-full bg-brand/20 blur-3xl" />
         <DialogTitle className="font-heading text-[18px] font-bold text-white flex items-center gap-2.5 relative z-10 tracking-tight drop-shadow-sm">
-          <Wallet className="w-5 h-5 text-purple-400 drop-shadow-md" /> Nova Retirada
+          <Wallet className="w-5 h-5 text-brand-soft drop-shadow-md" /> Nova Retirada
         </DialogTitle>
       </DialogHeader>
       <div className="px-6 py-6 space-y-5 relative z-10 bg-gradient-to-b from-transparent to-[#0a0a0a]/50">
@@ -1479,23 +1479,23 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
               placeholder="0.00"
               value={retiradaValor}
               onChange={(e) => setRetiradaValor(e.target.value)}
-              className="w-full bg-primary-foreground/[0.05] border border-primary-foreground/[0.15] rounded-2xl py-3 pl-10 pr-4 text-green-400 font-heading text-[20px] font-bold focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400/50 transition-all placeholder:text-primary-foreground/20 shadow-inner"
+              className="w-full bg-primary-foreground/[0.05] border border-primary-foreground/[0.15] rounded-2xl py-3 pl-10 pr-4 text-green-400 font-heading text-[20px] font-bold focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/50 transition-all placeholder:text-primary-foreground/45 shadow-inner"
             />
           </div>
           <p className="font-body text-[11px] text-primary-foreground/70 text-right mt-1 font-medium">
-            Disponível (acumulado): <span className="text-purple-300 font-bold drop-shadow-sm">{formatCurrency(comissaoAcumulada.disponivel)}</span>
+            Disponível (acumulado): <span className="text-brand-soft font-bold drop-shadow-sm">{formatCurrency(comissaoAcumulada.disponivel)}</span>
           </p>
         </div>
         <div className="space-y-2">
-          <label className="font-body text-[11px] font-bold text-primary-foreground/90 uppercase tracking-widest ml-0.5 drop-shadow-sm">Justificativa <span className="text-primary-foreground/40 font-normal normal-case text-[10px]">(Opcional)</span></label>
+          <label className="font-body text-[11px] font-bold text-primary-foreground/90 uppercase tracking-widest ml-0.5 drop-shadow-sm">Justificativa <span className="text-primary-foreground/55 font-normal normal-case text-[11px]">(Opcional)</span></label>
           <div className="relative">
-            <FileText className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-primary-foreground/40" />
+            <FileText className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-primary-foreground/55" />
             <input
               type="text"
               placeholder="Ex: Saque da semana"
               value={retiradaJustificativa}
               onChange={(e) => setRetiradaJustificativa(e.target.value)}
-              className="w-full bg-primary-foreground/[0.05] border border-primary-foreground/[0.15] rounded-2xl py-3 pl-10 pr-4 text-white font-body text-[14px] focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400/50 transition-all placeholder:text-primary-foreground/20 shadow-inner"
+              className="w-full bg-primary-foreground/[0.05] border border-primary-foreground/[0.15] rounded-2xl py-3 pl-10 pr-4 text-white font-body text-[14px] focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/50 transition-all placeholder:text-primary-foreground/45 shadow-inner"
             />
           </div>
         </div>
@@ -1504,7 +1504,7 @@ const CaixaTab = ({ agendamentos, getClientName }: Props) => {
             onClick={handleRetirarComissao}
             disabled={salvandoRetirada}
             className={`w-full py-3.5 rounded-2xl font-body text-[13px] font-bold uppercase tracking-widest transition-all flex items-center justify-center gap-2 ${
-              salvandoRetirada ? "opacity-50 cursor-not-allowed bg-purple-500/30 text-purple-200" : "bg-purple-500 text-white hover:bg-purple-400 shadow-[0_0_20px_hsl(280_70%_60%/0.4)] hover:shadow-[0_0_30px_hsl(280_70%_60%/0.6)] hover:-translate-y-0.5"
+              salvandoRetirada ? "opacity-50 cursor-not-allowed bg-brand/30 text-brand-soft" : "bg-brand text-white hover:bg-brand shadow-[0_0_20px_hsl(280_70%_60%/0.4)] hover:shadow-[0_0_30px_hsl(280_70%_60%/0.6)] hover:-translate-y-0.5"
             }`}
           >
             {salvandoRetirada ? "Salvando..." : <><Check className="w-4.5 h-4.5 drop-shadow-md" /> Confirmar Retirada</>}

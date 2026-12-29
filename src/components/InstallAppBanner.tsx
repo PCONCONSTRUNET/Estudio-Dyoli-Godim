@@ -42,6 +42,15 @@ const InstallAppBanner = () => {
     return () => clearTimeout(t);
   }, [location.pathname]);
 
+  // Reserva espaço no fim da página para o aviso não cobrir conteúdo
+  useEffect(() => {
+    if (!visible) return;
+    document.body.style.paddingBottom = "80px";
+    return () => {
+      document.body.style.paddingBottom = "";
+    };
+  }, [visible]);
+
   if (!visible) return null;
 
   const dismiss = () => {
@@ -55,7 +64,7 @@ const InstallAppBanner = () => {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 px-4 pb-3 pt-2 pointer-events-none animate-fade-in">
-      <div className="pointer-events-auto mx-auto flex max-w-[340px] items-center gap-2.5 rounded-2xl border border-gold/30 bg-charcoal/90 p-2 pr-1.5 shadow-[0_15px_40px_-10px_rgba(0,0,0,0.6)] backdrop-blur-xl">
+      <div className="pointer-events-auto mx-auto flex max-w-[340px] items-center gap-2.5 rounded-2xl border border-gold/30 bg-charcoal/95 p-2 pr-1.5 shadow-[0_15px_40px_-10px_rgba(0,0,0,0.6)] backdrop-blur-xl">
         <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-gold/30 bg-charcoal">
           <img src={logo} alt="" className="h-full w-full object-cover" />
         </div>
@@ -63,7 +72,7 @@ const InstallAppBanner = () => {
           <p className="font-heading text-[12.5px] font-semibold leading-tight text-primary-foreground">
             Instale o app no celular
           </p>
-          <p className="mt-0.5 font-body text-[10px] leading-tight text-primary-foreground/55">
+          <p className="mt-0.5 font-body text-[11px] leading-tight text-primary-foreground/55">
             Acesso rápido e lembretes.
           </p>
         </div>
@@ -72,7 +81,7 @@ const InstallAppBanner = () => {
             dismiss();
             navigate("/instalar");
           }}
-          className="ios-press flex shrink-0 items-center gap-1 rounded-full bg-gold px-2.5 py-1.5 text-[11px] font-semibold text-charcoal shadow-sm hover:bg-gold/90"
+          className="ios-press flex shrink-0 items-center gap-1 rounded-full bg-brand px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-sm hover:bg-brand/90"
         >
           <Download className="h-3 w-3" />
           <span>Instalar</span>

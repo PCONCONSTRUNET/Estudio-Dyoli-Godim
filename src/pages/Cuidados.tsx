@@ -26,21 +26,21 @@ const Cuidados = () => {
             "linear-gradient(135deg, hsl(0 0% 8%) 0%, hsl(30 15% 12%) 50%, hsl(0 0% 9%) 100%)",
         }}
       />
-      <div className="fixed top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full bg-gold/[0.05] blur-[150px] pointer-events-none" />
+      <div className="fixed top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full bg-brand/[0.05] blur-[150px] pointer-events-none" />
 
       <div className="relative z-10 max-w-3xl mx-auto px-5 py-8 lg:py-12">
         {/* Header */}
         <header className="mb-8">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-sm text-primary-foreground/80 hover:text-gold transition-colors mb-6"
+            className="inline-flex items-center gap-2 text-sm text-primary-foreground/80 hover:text-brand-soft transition-colors mb-6"
           >
             <ArrowLeft className="w-4 h-4" />
             Voltar
           </Link>
 
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-gold/40 to-nude/30 border border-gold/40 flex items-center justify-center shadow-[0_4px_16px_-6px_hsl(var(--gold)/0.4)]">
+            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-brand/40 to-nude/30 border border-brand/40 flex items-center justify-center shadow-[0_4px_16px_-6px_hsl(var(--brand)/0.4)]">
               <Heart className="w-5 h-5 text-gold fill-gold/30" />
             </div>
             <div>
@@ -62,21 +62,21 @@ const Cuidados = () => {
           <TabsList className="grid grid-cols-3 w-full bg-primary-foreground/[0.06] border border-primary-foreground/15 h-auto p-1">
             <TabsTrigger
               value="tatuagem"
-              className="data-[state=active]:bg-gradient-to-br data-[state=active]:from-gold/30 data-[state=active]:to-nude/20 data-[state=active]:text-gold data-[state=active]:border data-[state=active]:border-gold/40 text-primary-foreground/80 py-2.5 text-xs lg:text-sm gap-1.5 flex-col lg:flex-row font-medium"
+              className="data-[state=active]:bg-gradient-to-br data-[state=active]:from-brand/30 data-[state=active]:to-nude/20 data-[state=active]:text-brand-soft data-[state=active]:border data-[state=active]:border-brand/40 text-primary-foreground/80 py-2.5 text-xs lg:text-sm gap-1.5 flex-col lg:flex-row font-medium"
             >
               <Palette className="w-4 h-4" />
               Tatuagem
             </TabsTrigger>
             <TabsTrigger
               value="piercing"
-              className="data-[state=active]:bg-gradient-to-br data-[state=active]:from-gold/30 data-[state=active]:to-nude/20 data-[state=active]:text-gold data-[state=active]:border data-[state=active]:border-gold/40 text-primary-foreground/80 py-2.5 text-xs lg:text-sm gap-1.5 flex-col lg:flex-row font-medium"
+              className="data-[state=active]:bg-gradient-to-br data-[state=active]:from-brand/30 data-[state=active]:to-nude/20 data-[state=active]:text-brand-soft data-[state=active]:border data-[state=active]:border-brand/40 text-primary-foreground/80 py-2.5 text-xs lg:text-sm gap-1.5 flex-col lg:flex-row font-medium"
             >
               <Droplet className="w-4 h-4" />
               Piercing
             </TabsTrigger>
             <TabsTrigger
               value="micro"
-              className="data-[state=active]:bg-gradient-to-br data-[state=active]:from-gold/30 data-[state=active]:to-nude/20 data-[state=active]:text-gold data-[state=active]:border data-[state=active]:border-gold/40 text-primary-foreground/80 py-2.5 text-xs lg:text-sm gap-1.5 flex-col lg:flex-row font-medium"
+              className="data-[state=active]:bg-gradient-to-br data-[state=active]:from-brand/30 data-[state=active]:to-nude/20 data-[state=active]:text-brand-soft data-[state=active]:border data-[state=active]:border-brand/40 text-primary-foreground/80 py-2.5 text-xs lg:text-sm gap-1.5 flex-col lg:flex-row font-medium"
             >
               <Sparkles className="w-4 h-4" />
               Micro
@@ -255,7 +255,7 @@ const Cuidados = () => {
           href="https://www.estudiodyoligodim.com.br"
           target="_blank"
           rel="noopener noreferrer"
-          className="ios-press mt-6 flex items-center justify-center gap-3 w-full py-4 rounded-xl bg-gradient-to-br from-gold to-nude text-charcoal font-semibold text-[16px] shadow-[0_8px_30px_-10px_hsl(var(--gold)/0.6)] hover:shadow-[0_12px_40px_-10px_hsl(var(--gold)/0.8)] transition-all"
+          className="ios-press mt-6 flex items-center justify-center gap-3 w-full py-4 rounded-xl bg-gradient-to-br from-brand to-brand text-white font-semibold text-[16px] shadow-[0_8px_30px_-10px_hsl(var(--brand)/0.6)] hover:shadow-[0_12px_40px_-10px_hsl(var(--brand)/0.8)] transition-all"
         >
           <Sparkles className="w-5 h-5" />
           Agende pelo nosso site
@@ -330,7 +330,7 @@ const DoDontGrid = ({ dos, donts }: { dos: string[]; donts: DontItem[] }) => (
               )}
               <span>
                 {critical && (
-                  <span className="text-red-300 font-bold uppercase text-[10px] tracking-wider mr-1.5">
+                  <span className="text-red-300 font-bold uppercase text-[11px] tracking-wider mr-1.5">
                     Crítico
                   </span>
                 )}
@@ -355,9 +355,9 @@ const FaqItem = ({
 }) => (
   <AccordionItem
     value={value}
-    className="border border-primary-foreground/15 rounded-xl bg-primary-foreground/[0.05] px-4 data-[state=open]:bg-primary-foreground/[0.08] data-[state=open]:border-gold/30 data-[state=open]:shadow-[0_4px_16px_-8px_hsl(var(--gold)/0.2)]"
+    className="border border-primary-foreground/15 rounded-xl bg-primary-foreground/[0.05] px-4 data-[state=open]:bg-primary-foreground/[0.08] data-[state=open]:border-gold/30 data-[state=open]:shadow-[0_4px_16px_-8px_hsl(var(--brand)/0.2)]"
   >
-    <AccordionTrigger className="text-primary-foreground hover:text-gold text-left text-[15px] font-semibold hover:no-underline py-4">
+    <AccordionTrigger className="text-primary-foreground hover:text-brand-soft text-left text-[15px] font-semibold hover:no-underline py-4">
       {question}
     </AccordionTrigger>
     <AccordionContent className="text-primary-foreground/90 text-[14px] leading-relaxed pb-4">

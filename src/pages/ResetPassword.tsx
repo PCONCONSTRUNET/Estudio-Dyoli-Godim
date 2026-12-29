@@ -80,7 +80,7 @@ const ResetPassword = () => {
           backgroundSize: "400% 400%",
         }}
       />
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-gold/[0.025] blur-[150px] animate-hero-glow" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-brand/[0.025] blur-[150px] animate-hero-glow" />
 
       <div className="relative w-full max-w-sm rounded-3xl border border-primary-foreground/[0.08] bg-charcoal/70 backdrop-blur-2xl shadow-[0_25px_60px_-12px_rgba(0,0,0,0.6)] px-7 py-8 space-y-5 animate-scale-in">
         <header className="text-center space-y-1">
@@ -102,7 +102,7 @@ const ResetPassword = () => {
         {status === "invalid" && (
           <div className="space-y-4 py-2">
             <div className="flex flex-col items-center gap-3 px-3 py-5 rounded-xl bg-rose/10 border border-rose/20">
-              <AlertCircle className="w-7 h-7 text-rose" />
+              <AlertCircle className="w-7 h-7 text-brand-soft" />
               <p className="font-body text-[13px] text-primary-foreground/80 text-center">{errorMsg}</p>
             </div>
             <button
@@ -134,7 +134,7 @@ const ResetPassword = () => {
         {status === "ready" && (
           <form onSubmit={handleSubmit} className="space-y-3">
             <div className="space-y-1.5">
-              <label className="font-body text-[11px] text-primary-foreground/40 uppercase tracking-widest font-medium">
+              <label className="font-body text-[11px] text-primary-foreground/55 uppercase tracking-widest font-medium">
                 Nova senha
               </label>
               <div className="relative">
@@ -144,12 +144,12 @@ const ResetPassword = () => {
                   onChange={(e) => setSenha(e.target.value)}
                   placeholder="Mínimo 6 caracteres"
                   maxLength={72}
-                  className="w-full px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/20 focus:outline-none focus:ring-2 focus:ring-gold/20 pr-12"
+                  className="w-full px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/45 focus:outline-none focus:ring-2 focus:ring-brand/20 pr-12"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="ios-press absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg flex items-center justify-center text-primary-foreground/30 hover:text-primary-foreground/60"
+                  className="ios-press absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg flex items-center justify-center text-primary-foreground/55 hover:text-primary-foreground/60"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -157,7 +157,7 @@ const ResetPassword = () => {
             </div>
 
             <div className="space-y-1.5">
-              <label className="font-body text-[11px] text-primary-foreground/40 uppercase tracking-widest font-medium">
+              <label className="font-body text-[11px] text-primary-foreground/55 uppercase tracking-widest font-medium">
                 Confirmar senha
               </label>
               <input
@@ -166,13 +166,13 @@ const ResetPassword = () => {
                 onChange={(e) => setConfirmaSenha(e.target.value)}
                 placeholder="Repita a nova senha"
                 maxLength={72}
-                className="w-full px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/20 focus:outline-none focus:ring-2 focus:ring-gold/20"
+                className="w-full px-4 py-3 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] text-primary-foreground font-body text-[15px] placeholder:text-primary-foreground/45 focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
 
             {submitError && (
               <div className="px-3 py-2 rounded-xl bg-rose/10 border border-rose/20">
-                <p className="font-body text-[12px] text-rose text-center">{submitError}</p>
+                <p className="font-body text-[12px] text-brand-soft text-center">{submitError}</p>
               </div>
             )}
 

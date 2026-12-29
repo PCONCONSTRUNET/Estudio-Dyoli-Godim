@@ -176,7 +176,7 @@ export default function NovaTransacaoModal({ open, onOpenChange, onSuccess, init
         {/* Form */}
         <div className="px-4 py-4 space-y-3 max-h-[65vh] overflow-y-auto scrollbar-thin">
           <div className="space-y-1">
-            <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider">Valor (R$)</label>
+            <label className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-wider">Valor (R$)</label>
             <div className="relative">
               <DollarSign className={`absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 ${tab === "entrada" ? "text-green-400" : "text-red-400"}`} />
               <input
@@ -185,13 +185,13 @@ export default function NovaTransacaoModal({ open, onOpenChange, onSuccess, init
                 placeholder="0.00"
                 value={valor}
                 onChange={(e) => setValor(e.target.value)}
-                className="w-full bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] rounded-xl py-2 pl-8 pr-3 text-primary-foreground font-heading text-[15px] focus:outline-none focus:border-gold/30"
+                className="w-full bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] rounded-xl py-2 pl-8 pr-3 text-primary-foreground font-heading text-[15px] focus:outline-none focus:border-brand/30"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider">
+            <label className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-wider">
               {tab === "entrada" ? "Título / Origem" : "Descrição do Gasto"}
             </label>
             <div className="relative">
@@ -201,19 +201,19 @@ export default function NovaTransacaoModal({ open, onOpenChange, onSuccess, init
                 placeholder={tab === "entrada" ? "Ex: Venda de Produto" : "Ex: Compra de materiais"}
                 value={descricao}
                 onChange={(e) => setDescricao(e.target.value)}
-                className="w-full bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] rounded-xl py-1.5 pl-8 pr-3 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-gold/30"
+                className="w-full bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] rounded-xl py-1.5 pl-8 pr-3 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-brand/30"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider">Data</label>
+            <label className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-wider">Data</label>
             <div className="relative">
               <input
                 type="date"
                 value={data}
                 onChange={(e) => setData(e.target.value)}
-                className="w-full appearance-none block max-w-full bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] rounded-xl py-1.5 px-2.5 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-gold/30 [&::-webkit-calendar-picker-indicator]:invert-[0.8]"
+                className="w-full appearance-none block max-w-full bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] rounded-xl py-1.5 px-2.5 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-brand/30 [&::-webkit-calendar-picker-indicator]:invert-[0.8]"
               />
             </div>
           </div>
@@ -221,7 +221,7 @@ export default function NovaTransacaoModal({ open, onOpenChange, onSuccess, init
           {tab === "entrada" && (
             <>
               <div className="space-y-1">
-                <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider">Forma de Pagamento</label>
+                <label className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-wider">Forma de Pagamento</label>
                 <div className="grid grid-cols-2 gap-1.5">
                   {FORMAS_PAGAMENTO.map(f => (
                     <button
@@ -239,12 +239,12 @@ export default function NovaTransacaoModal({ open, onOpenChange, onSuccess, init
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-purple-500/[0.05] border border-purple-500/15 flex items-center justify-between gap-3 mt-1">
+              <div className="p-2.5 rounded-xl bg-brand/[0.05] border border-brand/15 flex items-center justify-between gap-3 mt-1">
                 <div>
-                  <p className="font-body text-[12px] font-medium text-purple-200 flex items-center gap-1.5">
+                  <p className="font-body text-[12px] font-medium text-brand-soft flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" /> Contabilizar Comissão
                   </p>
-                  <p className="font-body text-[9px] text-purple-300/60 leading-tight mt-0.5">
+                  <p className="font-body text-[10px] text-brand-soft/60 leading-tight mt-0.5">
                     Ative se esse valor deve somar na sua comissão.
                   </p>
                 </div>
@@ -256,14 +256,14 @@ export default function NovaTransacaoModal({ open, onOpenChange, onSuccess, init
           {tab === "saida" && (
             <>
               <div className="space-y-1">
-                <label className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider">Categoria</label>
+                <label className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-wider">Categoria</label>
                 <input
                   type="text"
                   list="categorias-saida-list"
                   value={categoria}
                   onChange={(e) => setCategoria(e.target.value)}
                   placeholder="Selecione ou digite"
-                  className="w-full bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] rounded-xl py-1.5 px-2.5 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-gold/30"
+                  className="w-full bg-primary-foreground/[0.03] border border-primary-foreground/[0.08] rounded-xl py-1.5 px-2.5 text-primary-foreground font-body text-[13px] focus:outline-none focus:border-brand/30"
                 />
                 <datalist id="categorias-saida-list">
                   {CATEGORIAS_SAIDA.map(c => <option key={c} value={c}>{c}</option>)}

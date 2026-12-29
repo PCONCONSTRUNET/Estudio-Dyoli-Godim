@@ -188,7 +188,7 @@ const Agendamento = () => {
           <img src={logo} alt="Estúdio Dyoli Godim" className="h-9 w-9 rounded-full object-cover border border-gold/20" />
           <div className="text-center">
             <p className="font-heading text-[15px] font-semibold text-foreground leading-none">Estúdio Dyoli Godim</p>
-            <p className="font-body text-[10px] uppercase tracking-[0.18em] text-gold/80 mt-1">Agendamento online</p>
+            <p className="font-body text-[11px] uppercase tracking-[0.18em] text-gold/80 mt-1">Agendamento online</p>
           </div>
         </div>
       </div>
@@ -254,9 +254,9 @@ const Agendamento = () => {
                     setCategoriaSelecionada(c.nome);
                     setStep("servico");
                   }}
-                  className="ios-press w-full text-left p-4 rounded-2xl border border-border/60 bg-card/70 hover:border-gold/30 hover:bg-card transition-all flex items-center gap-3"
+                  className="ios-press w-full text-left p-4 rounded-2xl border border-border/60 bg-card/70 hover:border-brand/30 hover:bg-card transition-all flex items-center gap-3"
                 >
-                  <div className="w-11 h-11 rounded-xl bg-gold/10 flex items-center justify-center flex-shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-brand/10 flex items-center justify-center flex-shrink-0">
                     <Folder className="w-5 h-5 text-gold" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -314,9 +314,9 @@ const Agendamento = () => {
                 <button
                   key={s.id}
                   onClick={() => handleSelectService(s)}
-                  className="ios-press w-full text-left p-4 rounded-2xl border border-border/60 bg-card/70 hover:border-gold/30 hover:bg-card transition-all flex items-center gap-3"
+                  className="ios-press w-full text-left p-4 rounded-2xl border border-border/60 bg-card/70 hover:border-brand/30 hover:bg-card transition-all flex items-center gap-3"
                 >
-                  <div className="w-11 h-11 rounded-xl bg-gold/10 flex items-center justify-center flex-shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-brand/10 flex items-center justify-center flex-shrink-0">
                     <Sparkles className="w-5 h-5 text-gold" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -365,7 +365,7 @@ const Agendamento = () => {
               autoComplete="name"
               maxLength={80}
               style={{ fontSize: "16px" }}
-              className="w-full px-4 py-3.5 rounded-2xl bg-card border border-border focus:border-gold/40 focus:outline-none focus:ring-2 focus:ring-gold/20 font-body text-foreground placeholder:text-muted-foreground/60 transition-all"
+              className="w-full px-4 py-3.5 rounded-2xl bg-card border border-border focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/20 font-body text-foreground placeholder:text-muted-foreground/60 transition-all"
             />
           </div>
 
@@ -381,7 +381,7 @@ const Agendamento = () => {
               autoComplete="tel"
               inputMode="tel"
               style={{ fontSize: "16px" }}
-              className="w-full px-4 py-3.5 rounded-2xl bg-card border border-border focus:border-gold/40 focus:outline-none focus:ring-2 focus:ring-gold/20 font-body text-foreground placeholder:text-muted-foreground/60 transition-all"
+              className="w-full px-4 py-3.5 rounded-2xl bg-card border border-border focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/20 font-body text-foreground placeholder:text-muted-foreground/60 transition-all"
             />
           </div>
 

@@ -41,7 +41,7 @@ const SuccessScreen = ({ onHome, onProfile }: SuccessScreenProps) => {
         background: 'linear-gradient(135deg, hsl(0 0% 8%) 0%, hsl(30 15% 12%) 25%, hsl(20 10% 10%) 50%, hsl(0 0% 9%) 75%, hsl(30 20% 11%) 100%)',
         backgroundSize: '400% 400%',
       }} />
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-gold/[0.025] blur-[150px] animate-hero-glow" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-brand/[0.025] blur-[150px] animate-hero-glow" />
       <div className="absolute bottom-1/4 right-1/4 w-[350px] h-[350px] rounded-full bg-nude/[0.03] blur-[130px] animate-hero-glow-alt" />
       <div className="absolute inset-0 bg-black/40" />
 
@@ -50,11 +50,11 @@ const SuccessScreen = ({ onHome, onProfile }: SuccessScreenProps) => {
         {/* Photo */}
         <div className="flex justify-center mb-5">
           <div className="relative">
-            <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-gold/15 shadow-[0_8px_30px_-8px_hsl(40_40%_55%/0.15)]">
+            <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-gold/15 shadow-[0_8px_30px_-8px_hsl(var(--brand)/0.15)]">
               <img src={professionalImg} alt="Dyoli Godim" className="w-full h-full object-cover object-top" />
             </div>
             {/* Check badge */}
-            <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-gold/20 border-2 border-charcoal flex items-center justify-center backdrop-blur-sm">
+            <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-brand/20 border-2 border-charcoal flex items-center justify-center backdrop-blur-sm">
               <CheckCircle2 className="w-4 h-4 text-gold" />
             </div>
           </div>

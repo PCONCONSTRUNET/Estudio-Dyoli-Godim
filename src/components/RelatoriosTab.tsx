@@ -97,7 +97,7 @@ export default function RelatoriosTab({ agendamentos }: RelatoriosTabProps) {
               key={p}
               onClick={() => setPeriod(p)}
               className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 sm:py-1.5 rounded-xl font-body text-[11px] sm:text-[12px] font-medium transition-all capitalize whitespace-nowrap ${
-                period === p ? "bg-gold text-charcoal shadow-lg" : "text-primary-foreground/65 hover:text-primary-foreground"
+                period === p ? "bg-brand text-white shadow-lg" : "text-primary-foreground/65 hover:text-primary-foreground"
               }`}
             >
               {p === "mes" ? "Este Mês" : p}
@@ -114,7 +114,7 @@ export default function RelatoriosTab({ agendamentos }: RelatoriosTabProps) {
               setPeriod("mes_custom");
             }}
             className={`flex-1 min-w-0 px-3 py-2 sm:py-1.5 rounded-xl font-body text-[11px] sm:text-[12px] font-medium bg-transparent border outline-none transition-all ${
-              period === "mes_custom" ? "border-gold text-gold bg-gold/[0.05]" : "border-primary-foreground/[0.1] text-primary-foreground/65 hover:border-primary-foreground/[0.2]"
+              period === "mes_custom" ? "border-brand text-brand-soft bg-brand/[0.05]" : "border-primary-foreground/[0.1] text-primary-foreground/65 hover:border-primary-foreground/[0.2]"
             }`}
             title="Selecionar Mês Específico"
           />
@@ -127,7 +127,7 @@ export default function RelatoriosTab({ agendamentos }: RelatoriosTabProps) {
               setPeriod("dia_custom");
             }}
             className={`flex-1 min-w-0 px-3 py-2 sm:py-1.5 rounded-xl font-body text-[11px] sm:text-[12px] font-medium bg-transparent border outline-none transition-all ${
-              period === "dia_custom" ? "border-gold text-gold bg-gold/[0.05]" : "border-primary-foreground/[0.1] text-primary-foreground/65 hover:border-primary-foreground/[0.2]"
+              period === "dia_custom" ? "border-brand text-brand-soft bg-brand/[0.05]" : "border-primary-foreground/[0.1] text-primary-foreground/65 hover:border-primary-foreground/[0.2]"
             }`}
             title="Selecionar Dia Específico"
           />
@@ -136,11 +136,11 @@ export default function RelatoriosTab({ agendamentos }: RelatoriosTabProps) {
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <div className="rounded-2xl border border-primary-foreground/[0.08] bg-charcoal/50 p-3 sm:p-4">
-           <p className="font-body text-[10px] sm:text-[11px] text-primary-foreground/65 uppercase tracking-wider mb-1 line-clamp-1">Total Serviços</p>
+           <p className="font-body text-[11px] sm:text-[11px] text-primary-foreground/65 uppercase tracking-wider mb-1 line-clamp-1">Total Serviços</p>
            <p className="font-heading text-xl sm:text-2xl font-bold text-primary-foreground break-words">{totalCount}</p>
         </div>
-        <div className="rounded-2xl border border-gold/20 bg-gold/[0.05] p-3 sm:p-4">
-           <p className="font-body text-[10px] sm:text-[11px] text-gold/80 uppercase tracking-wider mb-1 line-clamp-1">Total Gerado</p>
+        <div className="rounded-2xl border border-brand/20 bg-brand/[0.05] p-3 sm:p-4">
+           <p className="font-body text-[11px] sm:text-[11px] text-gold/80 uppercase tracking-wider mb-1 line-clamp-1">Total Gerado</p>
            <p className="font-heading text-xl sm:text-2xl font-bold text-gold break-words">{formatCurrency(totalRendeu)}</p>
         </div>
       </div>
@@ -152,13 +152,13 @@ export default function RelatoriosTab({ agendamentos }: RelatoriosTabProps) {
             Detalhamento ({periodLabel})
           </h3>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-primary-foreground/40" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-primary-foreground/55" />
             <input 
               type="text" 
               placeholder="Buscar serviço..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="w-full sm:w-48 pl-9 pr-3 py-1.5 bg-primary-foreground/[0.04] border border-primary-foreground/[0.08] rounded-xl font-body text-[12px] text-primary-foreground placeholder:text-primary-foreground/40 outline-none focus:border-gold/50 transition-all"
+              className="w-full sm:w-48 pl-9 pr-3 py-1.5 bg-primary-foreground/[0.04] border border-primary-foreground/[0.08] rounded-xl font-body text-[12px] text-primary-foreground placeholder:text-primary-foreground/40 outline-none focus:border-brand/50 transition-all"
             />
           </div>
         </div>
@@ -183,7 +183,7 @@ export default function RelatoriosTab({ agendamentos }: RelatoriosTabProps) {
                       <span className="font-heading text-[14px] font-bold text-primary-foreground tabular-nums leading-none">
                         {formatCurrency(s.total)}
                       </span>
-                      <span className="font-body text-[10px] text-primary-foreground/65 tabular-nums mt-1.5">
+                      <span className="font-body text-[11px] text-primary-foreground/65 tabular-nums mt-1.5">
                         {s.count} vez{s.count !== 1 ? "es" : ""} ({pctCount.toFixed(0)}%)
                       </span>
                     </div>

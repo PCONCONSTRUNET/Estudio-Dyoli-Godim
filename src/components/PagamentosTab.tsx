@@ -263,7 +263,7 @@ const PagamentosTab = ({ agendamentos, getClientName, onUpdate, onEdit, clientes
     pendente: { bg: "bg-amber-500/10 border-amber-500/30", text: "text-amber-400", icon: Clock, label: "Pendente" },
     cancelado: { bg: "bg-red-500/10 border-red-500/30", text: "text-red-400", icon: XCircle, label: "Cancelado" },
     falta: { bg: "bg-orange-500/10 border-orange-500/30", text: "text-orange-400", icon: XCircle, label: "Falta" },
-    pago: { bg: "bg-rose/10 border-rose/30", text: "text-rose", icon: CheckCircle, label: "Saída" },
+    pago: { bg: "bg-rose/10 border-rose/30", text: "text-brand-soft", icon: CheckCircle, label: "Saída" },
     pendente_saida: { bg: "bg-orange-500/10 border-orange-500/30", text: "text-orange-400", icon: Clock, label: "Saída Pendente" },
   };
 
@@ -961,14 +961,14 @@ Qualquer dúvida, estamos à disposição! 🙏`;
             ? "border-red-500/20 bg-gradient-to-br from-red-500/[0.08] via-primary-foreground/[0.02] to-red-500/[0.02] hover:border-red-500/40 hover:shadow-[0_4px_16px_-8px_rgba(239,68,68,0.3)]"
             : isPendingAmount
             ? "border-amber-500/40 bg-gradient-to-br from-amber-500/[0.08] via-primary-foreground/[0.02] to-amber-500/[0.04] hover:border-amber-500/60 hover:shadow-[0_4px_16px_-8px_rgba(245,158,11,0.4)]"
-            : "border-gold/15 bg-gradient-to-br from-gold/[0.05] via-primary-foreground/[0.02] to-nude/[0.03] hover:border-gold/25 hover:shadow-[0_4px_16px_-8px_hsl(var(--gold)/0.25)]"
+            : "border-brand/15 bg-gradient-to-br from-brand/[0.05] via-primary-foreground/[0.02] to-nude/[0.03] hover:border-brand/25 hover:shadow-[0_4px_16px_-8px_hsl(var(--brand)/0.25)]"
         }`}
       >
         <button
           onClick={() => setExpandedId(isExpanded ? null : ag._faturaId)}
           className="flex w-full items-center gap-3 p-4 text-left"
         >
-          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${cfg.bg} border shadow-[0_2px_8px_-4px_hsl(var(--gold)/0.2)]`}>
+          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${cfg.bg} border shadow-[0_2px_8px_-4px_hsl(var(--brand)/0.2)]`}>
             <StatusIcon className={`h-4 w-4 ${cfg.text}`} />
           </div>
           <div className="min-w-0 flex-1">
@@ -977,25 +977,25 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                 {ag._is_saida ? ag.cliente_nome : getClientName(ag.user_id, ag.cliente_nome)}
               </p>
               {ag._is_despesa && (
-                <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
-                  ag._despesa_tipo === "comissao" ? "bg-purple-500/20 border-purple-500/40 text-purple-300"
+                <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                  ag._despesa_tipo === "comissao" ? "bg-brand/20 border-brand/40 text-brand-soft"
                   : ag._despesa_tipo === "estudio" ? "bg-amber-500/20 border-amber-500/40 text-amber-300"
-                  : "bg-rose/20 border-rose/40 text-rose"
+                  : "bg-rose/20 border-rose/40 text-brand-soft"
                 }`}>
                   {ag._despesa_tipo === "comissao" ? "👤 Retirada (Comissão)" : ag._despesa_tipo === "estudio" ? "📦 Registro de Gasto" : "🏛 Pagamento de Despesa"}
                 </span>
               )}
               {ag._is_venda && (
-                <span className="inline-flex items-center gap-1 rounded-full border bg-sky-500/20 border-sky-500/40 text-sky-400 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">🛒 Venda</span>
+                <span className="inline-flex items-center gap-1 rounded-full border bg-sky-500/20 border-sky-500/40 text-sky-400 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">🛒 Venda</span>
               )}
               {isPendingAmount && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-500/40 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-300 animate-pulse">
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-500/40 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300 animate-pulse">
                   <AlertCircle className="h-2.5 w-2.5" /> A receber
                 </span>
               )}
               {isPartial && (
-                <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
-                  ag.is_extra ? "bg-purple-500/20 border-purple-500/40 text-purple-300"
+                <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                  ag.is_extra ? "bg-brand/20 border-brand/40 text-brand-soft"
                   : isPendingAmount ? "bg-amber-500/20 border-amber-500/40 text-amber-300"
                   : "bg-emerald-500/20 border-emerald-500/40 text-emerald-400"
                 }`}>
@@ -1012,7 +1012,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
             {Number(ag.valor_desconto_credito) > 0 && !ag._is_saida && !ag.is_extra && ag.valor_fatura === Number(ag.valor) ? (
               <div className="flex flex-col items-end">
                 <p className="font-heading text-[15px] font-bold text-green-400">{formatCurrency(Math.max(0, ag.valor_fatura - Number(ag.valor_desconto_credito)))}</p>
-                <p className="font-heading text-[10px] font-medium text-primary-foreground/75 line-through">{formatCurrency(ag.valor_fatura)}</p>
+                <p className="font-heading text-[11px] font-medium text-primary-foreground/75 line-through">{formatCurrency(ag.valor_fatura)}</p>
               </div>
             ) : (
               <p className={`font-heading text-[15px] font-bold ${ag._is_saida ? "text-red-400" : isPendingAmount ? "text-amber-300" : "text-gold"}`}>
@@ -1020,7 +1020,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
               </p>
             )}
             <div className="flex items-center justify-end gap-1">
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-body text-[9px] font-bold uppercase tracking-wider border relative ${
+              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-body text-[10px] font-bold uppercase tracking-wider border relative ${
                 isPendingAmount ? "bg-amber-500/10 text-amber-400 border-amber-500/30"
                 : ag._is_saida ? "bg-red-500/10 text-red-400 border-red-500/30"
                 : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
@@ -1075,7 +1075,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                 );
               })()}
               <Detail label={ag._is_saida ? "Status" : "Status da Fatura"} value={
-                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-body text-[9px] font-bold uppercase tracking-wider border relative ${
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-body text-[10px] font-bold uppercase tracking-wider border relative ${
                   isPendingAmount ? "bg-amber-500/10 text-amber-400 border-amber-500/30"
                   : ag._is_saida ? "bg-red-500/10 text-red-400 border-red-500/30"
                   : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
@@ -1087,15 +1087,15 @@ Qualquer dúvida, estamos à disposição! 🙏`;
               } />
               {!ag._is_saida && !ag._is_venda && ag.status && <Detail label="Status do Serviço" value={ag.status.charAt(0).toUpperCase() + ag.status.slice(1)} />}
               {Number(ag.valor_desconto_credito) > 0 && <Detail label="Desc. de Crédito Utilizado" value={<span className="text-amber-400">- {formatCurrency(Number(ag.valor_desconto_credito))}</span>} />}
-              {Number(ag.valor_gorjeta) > 0 && <Detail label="Gorjeta" value={<span className="text-purple-400">{formatCurrency(Number(ag.valor_gorjeta))}</span>} />}
+              {Number(ag.valor_gorjeta) > 0 && <Detail label="Gorjeta" value={<span className="text-brand-soft">{formatCurrency(Number(ag.valor_gorjeta))}</span>} />}
               {Number(ag.valor_troco) > 0 && <Detail label="Troco Pago" value={<span className="text-blue-400">{formatCurrency(Number(ag.valor_troco))}</span>} />}
               {Number(ag.valor_credito) > 0 && <Detail label="Crédito Concedido" value={<span className="text-green-400">{formatCurrency(Number(ag.valor_credito))}</span>} />}
             </div>
             {ag._historico_obs && ag._historico_obs.trim() && (
-              <div className="flex items-start gap-2 rounded-xl border border-gold/25 bg-gold/[0.06] px-3 py-2.5">
+              <div className="flex items-start gap-2 rounded-xl border border-brand/25 bg-brand/[0.06] px-3 py-2.5">
                 <span className="text-[13px] shrink-0">📝</span>
                 <div>
-                  <p className="font-body text-[9px] text-gold/70 uppercase tracking-wider mb-0.5">Observação do Pagamento</p>
+                  <p className="font-body text-[10px] text-gold/70 uppercase tracking-wider mb-0.5">Observação do Pagamento</p>
                   <p className="font-body text-[12px] text-primary-foreground/85 leading-snug">{ag._historico_obs}</p>
                 </div>
               </div>
@@ -1142,16 +1142,16 @@ Qualquer dúvida, estamos à disposição! 🙏`;
       {/* Summary cards */}
       <div className="grid grid-cols-3 gap-3">
         <div className="rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/[0.12] via-emerald-500/[0.05] to-transparent p-4 shadow-[0_4px_16px_-8px_hsl(142_76%_45%/0.3)]">
-          <p className="font-body text-[10px] text-emerald-400/70 uppercase tracking-wider">Total Recebido</p>
+          <p className="font-body text-[11px] text-emerald-400/70 uppercase tracking-wider">Total Recebido</p>
           <p className="font-heading text-lg font-bold text-emerald-400 mt-1">{formatCurrency(totalPago)}</p>
         </div>
         <div className="rounded-2xl border border-sky-500/25 bg-gradient-to-br from-sky-500/[0.12] via-sky-500/[0.05] to-transparent p-4 shadow-[0_4px_16px_-8px_hsl(199_89%_48%/0.3)]">
-          <p className="font-body text-[10px] text-sky-400/70 uppercase tracking-wider">Saldo Líquido</p>
+          <p className="font-body text-[11px] text-sky-400/70 uppercase tracking-wider">Saldo Líquido</p>
           <p className="font-heading text-lg font-bold text-sky-400 mt-1">{formatCurrency(saldoLiquido)}</p>
-          {totalDespesas > 0 && <p className="font-body text-[9px] text-rose/70 mt-0.5">-{formatCurrency(totalDespesas)} em despesas</p>}
+          {totalDespesas > 0 && <p className="font-body text-[10px] text-brand-soft/70 mt-0.5">-{formatCurrency(totalDespesas)} em despesas</p>}
         </div>
         <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/[0.12] via-amber-500/[0.05] to-transparent p-4 shadow-[0_4px_16px_-8px_hsl(38_92%_50%/0.3)]">
-          <p className="font-body text-[10px] text-amber-400/70 uppercase tracking-wider">Pendente</p>
+          <p className="font-body text-[11px] text-amber-400/70 uppercase tracking-wider">Pendente</p>
           <p className="font-heading text-lg font-bold text-amber-400 mt-1">{formatCurrency(totalPendente)}</p>
         </div>
       </div>
@@ -1165,7 +1165,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por cliente, serviço, ID..."
-            className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] pl-10 pr-4 py-3 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-gold/20"
+            className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] pl-10 pr-4 py-3 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-brand/20"
           />
         </div>
         <div className="w-full sm:w-auto flex items-center gap-2">
@@ -1174,7 +1174,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
               type="date"
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
-              className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] px-4 py-3 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-gold/20 [color-scheme:dark]"
+              className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] px-4 py-3 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/20 [color-scheme:dark]"
             />
           </div>
           {dateFilter && (
@@ -1188,7 +1188,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
               setPaymentLinkClient(null);
               setPaymentLinkOpen(true);
             }}
-            className="flex items-center gap-1.5 rounded-xl bg-gold/15 border border-gold/30 hover:bg-gold/25 px-3.5 py-3 text-gold font-body text-[12px] font-semibold transition-colors shrink-0"
+            className="flex items-center gap-1.5 rounded-xl bg-brand/15 border border-brand/30 hover:bg-brand/25 px-3.5 py-3 text-brand-soft font-body text-[12px] font-semibold transition-colors shrink-0"
             title="Gerar link de pagamento (Mercado Pago)"
           >
             <Link2 className="h-4 w-4" />
@@ -1202,13 +1202,13 @@ Qualquer dúvida, estamos à disposição! 🙏`;
         <Filter className="h-3.5 w-3.5 shrink-0 text-primary-foreground/95" />
         {(["todos", "pendente", "confirmado", "concluido", "cancelado", "falta", "saidas"] as StatusFilter[]).map((s) => {
           const colors: Record<StatusFilter, { active: string; inactive: string }> = {
-            todos: { active: "bg-gold/15 text-gold border-gold/40", inactive: "bg-gold/[0.04] text-gold/60 border-gold/20 hover:bg-gold/10 hover:text-gold/80" },
+            todos: { active: "bg-brand/15 text-brand-soft border-brand/40", inactive: "bg-brand/[0.04] text-brand-soft/60 border-brand/20 hover:bg-brand/10 hover:text-brand-soft/80" },
             pendente: { active: "bg-amber-500/15 text-amber-400 border-amber-500/40", inactive: "bg-amber-500/[0.05] text-amber-400/70 border-amber-500/20 hover:bg-amber-500/10 hover:text-amber-400" },
             confirmado: { active: "bg-blue-500/15 text-blue-400 border-blue-500/40", inactive: "bg-blue-500/[0.05] text-blue-400/70 border-blue-500/20 hover:bg-blue-500/10 hover:text-blue-400" },
             concluido: { active: "bg-green-500/15 text-green-400 border-green-500/40", inactive: "bg-green-500/[0.05] text-green-400/70 border-green-500/20 hover:bg-green-500/10 hover:text-green-400" },
             cancelado: { active: "bg-red-500/15 text-red-400 border-red-500/40", inactive: "bg-red-500/[0.05] text-red-400/70 border-red-500/20 hover:bg-red-500/10 hover:text-red-400" },
             falta: { active: "bg-orange-500/15 text-orange-400 border-orange-500/40", inactive: "bg-orange-500/[0.05] text-orange-400/70 border-orange-500/20 hover:bg-orange-500/10 hover:text-orange-400" },
-            saidas: { active: "bg-rose/15 text-rose border-rose/40", inactive: "bg-rose/[0.05] text-rose/70 border-rose/20 hover:bg-rose/10 hover:text-rose" },
+            saidas: { active: "bg-rose/15 text-brand-soft border-rose/40", inactive: "bg-rose/[0.05] text-brand-soft/70 border-rose/20 hover:bg-rose/10 hover:text-brand-soft" },
           };
           const c = colors[s];
           return (
@@ -1221,7 +1221,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
 
       {/* Sort bar */}
       <div className="flex items-center gap-2 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
-        <span className="font-body text-[10px] text-primary-foreground/95 shrink-0">Ordenar:</span>
+        <span className="font-body text-[11px] text-primary-foreground/95 shrink-0">Ordenar:</span>
         {([{ field: "data" as SortField, label: "Data" }, { field: "valor" as SortField, label: "Valor" }, { field: "cliente" as SortField, label: "Cliente" }, { field: "status" as SortField, label: "Status" }]).map((s) => (
           <button key={s.field} onClick={() => toggleSort(s.field)} className={`flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 font-body text-[11px] transition-all ${sortField === s.field ? "text-gold" : "text-primary-foreground/95"}`}>
             {s.label} <SortIcon field={s.field} />
@@ -1249,7 +1249,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                       onClick={() => toggleGroup(group.key)}
                       className="flex items-center gap-2.5 px-3 py-2.5 flex-1 min-w-0 text-left"
                     >
-                      <div className="w-7 h-7 rounded-full bg-gold/12 border border-gold/25 flex items-center justify-center shrink-0">
+                      <div className="w-7 h-7 rounded-full bg-brand/12 border border-brand/25 flex items-center justify-center shrink-0">
                         <Users className="h-3.5 w-3.5 text-gold/80" />
                       </div>
                       <div className="flex-1 min-w-0">
@@ -1262,11 +1262,11 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                             <span className="font-heading text-[12px] font-bold text-amber-300">{formatCurrency(group.totalPendente)}</span>
                           )}
                           {group.countPendente > 0 ? (
-                            <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 font-body text-[9px] font-bold text-amber-300">
+                            <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 font-body text-[10px] font-bold text-amber-300">
                               {group.countPendente} pendente{group.countPendente > 1 ? "s" : ""}
                             </span>
                           ) : (
-                            <span className="rounded-full bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 font-body text-[9px] font-bold text-emerald-400">Em dia ✓</span>
+                            <span className="rounded-full bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 font-body text-[10px] font-bold text-emerald-400">Em dia ✓</span>
                           )}
                         </div>
                       </div>
@@ -1304,7 +1304,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                         title="Registrar pagamento"
                       >
                         <Wallet className="h-4 w-4 text-amber-400/70 group-hover:text-amber-300 transition-colors" />
-                        <span className="font-body text-[9px] font-bold text-amber-400/70 group-hover:text-amber-300 uppercase tracking-wider transition-colors hidden sm:block">Pagar</span>
+                        <span className="font-body text-[10px] font-bold text-amber-400/70 group-hover:text-amber-300 uppercase tracking-wider transition-colors hidden sm:block">Pagar</span>
                       </button>
                     )}
 
@@ -1324,7 +1324,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                         ) : (
                           <WhatsAppIcon className="h-4 w-4 text-green-500/70 group-hover:text-green-400 transition-colors" />
                         )}
-                        <span className="font-body text-[9px] font-bold text-green-500/70 group-hover:text-green-400 uppercase tracking-wider transition-colors hidden sm:block">
+                        <span className="font-body text-[10px] font-bold text-green-500/70 group-hover:text-green-400 uppercase tracking-wider transition-colors hidden sm:block">
                           {wppLoadingKey === group.key ? "Enviando..." : "Cobrar"}
                         </span>
                       </button>
@@ -1377,11 +1377,11 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                         });
                         setPaymentLinkOpen(true);
                       }}
-                      className="shrink-0 flex items-center gap-1.5 border-l border-primary-foreground/[0.07] px-3 py-2.5 hover:bg-gold/10 transition-all group"
+                      className="shrink-0 flex items-center gap-1.5 border-l border-primary-foreground/[0.07] px-3 py-2.5 hover:bg-brand/10 transition-all group"
                       title="Gerar link de pagamento para este cliente"
                     >
-                      <Link2 className="h-4 w-4 text-gold/75 group-hover:text-gold transition-colors" />
-                      <span className="font-body text-[9px] font-bold text-gold/75 group-hover:text-gold uppercase tracking-wider transition-colors hidden sm:block">
+                      <Link2 className="h-4 w-4 text-gold/75 group-hover:text-brand-soft transition-colors" />
+                      <span className="font-body text-[10px] font-bold text-gold/75 group-hover:text-brand-soft uppercase tracking-wider transition-colors hidden sm:block">
                         Link
                       </span>
                     </button>
@@ -1404,7 +1404,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
               <div className="space-y-1.5 pt-1">
                 <div className="flex items-center gap-2">
                   <div className="flex-1 h-px bg-red-500/20" />
-                  <span className="font-body text-[9px] text-red-400/60 uppercase tracking-wider shrink-0">📤 Saídas ({groupedFaturas.saidas.length})</span>
+                  <span className="font-body text-[10px] text-red-400/60 uppercase tracking-wider shrink-0">📤 Saídas ({groupedFaturas.saidas.length})</span>
                   <div className="flex-1 h-px bg-red-500/20" />
                 </div>
                 {groupedFaturas.saidas.map(ag => (
@@ -1424,7 +1424,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
             {debouncedSearch.trim() && searchSortedFaturas.some(f => f.fatura_tipo === "pendente" && !["cancelado", "falta"].includes(f.status)) && (
               <div className="flex items-center gap-2 pb-0.5">
                 <div className="flex-1 h-px bg-amber-500/25" />
-                <span className="font-body text-[9px] text-amber-400/60 uppercase tracking-wider shrink-0">⚠ Pendências</span>
+                <span className="font-body text-[10px] text-amber-400/60 uppercase tracking-wider shrink-0">⚠ Pendências</span>
                 <div className="flex-1 h-px bg-amber-500/25" />
               </div>
             )}
@@ -1439,7 +1439,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                   {showPaidDivider && (
                     <div className="flex items-center gap-2 py-1.5">
                       <div className="flex-1 h-px bg-emerald-500/20" />
-                      <span className="font-body text-[9px] text-emerald-400/60 uppercase tracking-wider shrink-0">✓ Pagamentos</span>
+                      <span className="font-body text-[10px] text-emerald-400/60 uppercase tracking-wider shrink-0">✓ Pagamentos</span>
                       <div className="flex-1 h-px bg-emerald-500/20" />
                     </div>
                   )}
@@ -1459,7 +1459,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
               if (hasMoreDespesas) setDespesasLimit((prev) => prev + 1000);
             }}
             variant="outline"
-            className="rounded-2xl border-gold/20 text-gold hover:bg-gold/10 hover:text-gold/90 px-6 font-body text-[13px] font-medium"
+            className="rounded-2xl border-brand/20 text-brand-soft hover:bg-brand/10 hover:text-brand-soft/90 px-6 font-body text-[13px] font-medium"
           >
             Carregar histórico anterior
           </Button>
@@ -1474,12 +1474,12 @@ Qualquer dúvida, estamos à disposição! 🙏`;
       {smartPayModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/65 backdrop-blur-sm" onClick={() => !payLoading && setSmartPayModal(null)} />
-          <div className="relative w-full max-w-md rounded-2xl border border-gold/25 bg-[hsl(var(--primary))] shadow-[0_24px_64px_-12px_hsl(var(--gold)/0.45)] overflow-hidden max-h-[92vh] flex flex-col">
+          <div className="relative w-full max-w-md rounded-2xl border border-gold/25 bg-[hsl(var(--primary))] shadow-[0_24px_64px_-12px_hsl(var(--brand)/0.45)] overflow-hidden max-h-[92vh] flex flex-col">
 
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-primary-foreground/[0.07] bg-gradient-to-r from-gold/[0.08] to-transparent">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-primary-foreground/[0.07] bg-gradient-to-r from-brand/[0.08] to-transparent">
               <div>
-                <p className="font-body text-[9px] text-gold/60 uppercase tracking-wider">Registrar Pagamento</p>
+                <p className="font-body text-[10px] text-gold/60 uppercase tracking-wider">Registrar Pagamento</p>
                 <p className="font-heading text-[15px] font-bold text-primary-foreground">{smartPayModal.clienteNome}</p>
                 <p className="font-body text-[11px] text-amber-300/80 mt-0.5">
                   Total devendo: {formatCurrency(smartPayModal.pendentes.reduce((s, p) => s + p.restante, 0))}
@@ -1493,31 +1493,31 @@ Qualquer dúvida, estamos à disposição! 🙏`;
             <div className="overflow-y-auto flex-1 p-5 space-y-4">
               {/* Mode selector */}
               <div>
-                <p className="font-body text-[10px] text-primary-foreground/80 uppercase tracking-wider mb-2">Como deseja pagar?</p>
+                <p className="font-body text-[11px] text-primary-foreground/80 uppercase tracking-wider mb-2">Como deseja pagar?</p>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     onClick={() => setPayMode("livre")}
                     className={`flex flex-col items-center gap-1.5 rounded-xl border px-3 py-3 transition-all ${
                       payMode === "livre"
-                        ? "bg-gold/15 border-gold/50 text-white shadow-[0_4px_12px_-4px_hsl(var(--gold)/0.3)]"
+                        ? "bg-brand/15 border-brand/50 text-white shadow-[0_4px_12px_-4px_hsl(var(--brand)/0.3)]"
                         : "bg-primary-foreground/[0.04] border-primary-foreground/[0.08] text-white hover:border-primary-foreground/30"
                     }`}
                   >
                     <Zap className="h-4 w-4" />
-                    <span className="font-body text-[10px] font-bold uppercase tracking-wider">Valor Total</span>
-                    <span className="font-body text-[9px] opacity-85 text-center leading-tight">Distribui do menor<br/>ao maior débito</span>
+                    <span className="font-body text-[11px] font-bold uppercase tracking-wider">Valor Total</span>
+                    <span className="font-body text-[10px] opacity-85 text-center leading-tight">Distribui do menor<br/>ao maior débito</span>
                   </button>
                   <button
                     onClick={() => setPayMode("especifica")}
                     className={`flex flex-col items-center gap-1.5 rounded-xl border px-3 py-3 transition-all ${
                       payMode === "especifica"
-                        ? "bg-gold/15 border-gold/50 text-white shadow-[0_4px_12px_-4px_hsl(var(--gold)/0.3)]"
+                        ? "bg-brand/15 border-brand/50 text-white shadow-[0_4px_12px_-4px_hsl(var(--brand)/0.3)]"
                         : "bg-primary-foreground/[0.04] border-primary-foreground/[0.08] text-white hover:border-primary-foreground/30"
                     }`}
                   >
                     <ListChecks className="h-4 w-4" />
-                    <span className="font-body text-[10px] font-bold uppercase tracking-wider">Por Fatura</span>
-                    <span className="font-body text-[9px] opacity-85 text-center leading-tight">Escolha qual<br/>fatura pagar</span>
+                    <span className="font-body text-[11px] font-bold uppercase tracking-wider">Por Fatura</span>
+                    <span className="font-body text-[10px] opacity-85 text-center leading-tight">Escolha qual<br/>fatura pagar</span>
                   </button>
                 </div>
               </div>
@@ -1525,7 +1525,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
               {/* Specific invoice selector */}
               {payMode === "especifica" && (
                 <div className="space-y-2">
-                  <p className="font-body text-[10px] text-primary-foreground/80 uppercase tracking-wider">Selecione a fatura</p>
+                  <p className="font-body text-[11px] text-primary-foreground/80 uppercase tracking-wider">Selecione a fatura</p>
                   {smartPayModal.pendentes.map(p => {
                     const isSelected = paySelectedIds.includes(p.id);
                     return (
@@ -1552,19 +1552,19 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                           <p className={`font-body text-[12px] font-medium truncate ${
                             isSelected ? "text-amber-200" : "text-primary-foreground"
                           }`}>{p.servico}{p.variacao ? ` · ${p.variacao}` : ""}</p>
-                          <p className={`font-body text-[10px] ${
+                          <p className={`font-body text-[11px] ${
                             isSelected ? "text-amber-300/70" : "text-primary-foreground/65"
                           }`}>{formatDate(p.data)}</p>
                           {p.valorPago > 0 && (
                             <div className="flex items-center gap-2 mt-1">
-                              <span className="font-body text-[9px] text-primary-foreground/40 uppercase tracking-wider">Total: {formatCurrency(p.valor)}</span>
-                              <span className="font-body text-[9px] text-emerald-400/80">✓ Pago: {formatCurrency(p.valorPago)}</span>
+                              <span className="font-body text-[10px] text-primary-foreground/55 uppercase tracking-wider">Total: {formatCurrency(p.valor)}</span>
+                              <span className="font-body text-[10px] text-emerald-400/80">✓ Pago: {formatCurrency(p.valorPago)}</span>
                             </div>
                           )}
                         </div>
                         <div className="flex items-center gap-2 shrink-0 ml-3">
                           <div className="text-right">
-                            <p className="font-body text-[8px] text-primary-foreground/40 uppercase tracking-wider leading-none mb-0.5">Restante</p>
+                            <p className="font-body text-[10px] text-primary-foreground/55 uppercase tracking-wider leading-none mb-0.5">Restante</p>
                             <span className="font-heading text-[14px] font-bold text-amber-300">{formatCurrency(p.restante)}</span>
                           </div>
                           <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
@@ -1599,7 +1599,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
 
               {/* Amount input */}
               <div>
-                <label className="font-body text-[10px] text-primary-foreground/80 uppercase tracking-wider mb-1.5 block">
+                <label className="font-body text-[11px] text-primary-foreground/80 uppercase tracking-wider mb-1.5 block">
                   {payMode === "livre" ? "Valor Recebido" : "Valor a Pagar"}
                 </label>
                 <div className="relative">
@@ -1610,26 +1610,26 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                     value={payValor}
                     onChange={(e) => setPayValor(e.target.value)}
                     placeholder="0,00"
-                    className="w-full rounded-xl bg-primary-foreground/[0.06] border border-primary-foreground/[0.12] pl-10 pr-4 py-3.5 text-primary-foreground font-heading text-[20px] font-bold placeholder:text-primary-foreground/45 focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold/40"
+                    className="w-full rounded-xl bg-primary-foreground/[0.06] border border-primary-foreground/[0.12] pl-10 pr-4 py-3.5 text-primary-foreground font-heading text-[20px] font-bold placeholder:text-primary-foreground/45 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand/40"
                   />
                 </div>
               </div>
 
               {/* Distribution preview */}
               {payMode === "livre" && payDistribuicaoPreview.length > 0 && (
-                <div className="rounded-xl border border-gold/20 bg-gold/[0.05] p-3 space-y-2">
-                  <p className="font-body text-[9px] text-gold/60 uppercase tracking-wider">⚡ Distribuição automática</p>
+                <div className="rounded-xl border border-brand/20 bg-brand/[0.05] p-3 space-y-2">
+                  <p className="font-body text-[10px] text-gold/60 uppercase tracking-wider">⚡ Distribuição automática</p>
                   {payDistribuicaoPreview.map((item, i) => (
                     <div key={i} className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold shrink-0 ${item.quitada ? "bg-emerald-500/20 text-emerald-400" : "bg-amber-500/20 text-amber-400"}`}>
+                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${item.quitada ? "bg-emerald-500/20 text-emerald-400" : "bg-amber-500/20 text-amber-400"}`}>
                           {item.quitada ? "✓" : "~"}
                         </span>
                         <p className="font-body text-[11px] text-primary-foreground/80 truncate">{item.servico}{item.variacao ? ` · ${item.variacao}` : ""}</p>
                       </div>
                       <div className="text-right shrink-0">
                         <span className={`font-heading text-[12px] font-bold ${item.quitada ? "text-emerald-400" : "text-amber-300"}`}>{formatCurrency(item.aPagar)}</span>
-                        {item.quitada && <span className="font-body text-[9px] text-emerald-400/60 ml-1">QUITADA</span>}
+                        {item.quitada && <span className="font-body text-[10px] text-emerald-400/60 ml-1">QUITADA</span>}
                       </div>
                     </div>
                   ))}
@@ -1648,7 +1648,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
 
               {/* Payment method */}
               <div>
-                <label className="font-body text-[10px] text-primary-foreground/80 uppercase tracking-wider mb-1.5 block">Forma de Pagamento</label>
+                <label className="font-body text-[11px] text-primary-foreground/80 uppercase tracking-wider mb-1.5 block">Forma de Pagamento</label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
                     { value: "pix", label: "PIX", icon: <img src={pixIcon} alt="PIX" className="h-4 w-4" /> },
@@ -1661,12 +1661,12 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                       onClick={() => setPayForma(m.value)}
                       className={`flex flex-col items-center gap-1.5 rounded-xl border py-2.5 transition-all ${
                         payForma === m.value
-                          ? "bg-gold/15 border-gold/50 text-gold"
+                          ? "bg-brand/15 border-brand/50 text-brand-soft"
                           : "bg-primary-foreground/[0.04] border-primary-foreground/[0.08] text-primary-foreground/85 hover:border-primary-foreground/30"
                       }`}
                     >
                       {m.icon}
-                      <span className="font-body text-[9px] font-bold">{m.label}</span>
+                      <span className="font-body text-[10px] font-bold">{m.label}</span>
                     </button>
                   ))}
                 </div>
@@ -1674,13 +1674,13 @@ Qualquer dúvida, estamos à disposição! 🙏`;
 
               {/* Observation */}
               <div>
-                <label className="font-body text-[10px] text-primary-foreground/80 uppercase tracking-wider mb-1.5 block">Observação (opcional)</label>
+                <label className="font-body text-[11px] text-primary-foreground/80 uppercase tracking-wider mb-1.5 block">Observação (opcional)</label>
                 <input
                   type="text"
                   value={payObs}
                   onChange={(e) => setPayObs(e.target.value)}
                   placeholder="Ex: Sinal da tatuagem, parcela 1..."
-                  className="w-full rounded-xl bg-primary-foreground/[0.06] border border-primary-foreground/[0.12] px-4 py-2.5 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/45 focus:outline-none focus:ring-2 focus:ring-gold/30"
+                  className="w-full rounded-xl bg-primary-foreground/[0.06] border border-primary-foreground/[0.12] px-4 py-2.5 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/45 focus:outline-none focus:ring-2 focus:ring-brand/30"
                 />
               </div>
             </div>
@@ -1697,7 +1697,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
               <button
                 onClick={handleSmartPayment}
                 disabled={payLoading || !payValor.trim() || !payForma}
-                className="flex-1 rounded-xl bg-gold/20 border border-gold/50 py-3 font-body text-[13px] font-bold text-gold hover:bg-gold/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-[0_4px_16px_-4px_hsl(var(--gold)/0.3)]"
+                className="flex-1 rounded-xl bg-brand/20 border border-brand/50 py-3 font-body text-[13px] font-bold text-brand-soft hover:bg-brand/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-[0_4px_16px_-4px_hsl(var(--brand)/0.3)]"
               >
                 {payLoading ? "Registrando..." : "✅ Confirmar"}
               </button>
@@ -1724,7 +1724,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
 
 const Detail = ({ label, value }: { label: string; value: React.ReactNode }) => (
   <div>
-    <p className="font-body text-[10px] text-primary-foreground/95">{label}</p>
+    <p className="font-body text-[11px] text-primary-foreground/95">{label}</p>
     <div className="font-body text-[12px] text-primary-foreground/80 mt-0.5">{value}</div>
   </div>
 );

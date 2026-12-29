@@ -186,7 +186,7 @@ const AnamneseTab = () => {
  const statusBadge = (st: Status) => {
  if (st === "aprovada") return { label: "Aprovada", cls: "bg-green-500/10 text-green-400 border-green-500/20" };
  if (st === "negada") return { label: "Negada", cls: "bg-red-500/10 text-red-400 border-red-500/20" };
- return { label: "Nova", cls: "bg-gold/15 text-gold border-gold/20" };
+ return { label: "Nova", cls: "bg-brand/15 text-brand-soft border-brand/20" };
  };
 
  return (
@@ -204,10 +204,10 @@ const AnamneseTab = () => {
  </div>
  <div className="text-right shrink-0">
  <p className="font-heading text-2xl font-bold text-gold tabular-nums leading-none">{totalPendentes}</p>
- <p className="font-body text-[9px] text-primary-foreground/75 uppercase tracking-wider mt-1">Pendentes</p>
+ <p className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider mt-1">Pendentes</p>
  <div className="mt-1.5 inline-flex items-center gap-1">
  <span className={`w-1.5 h-1.5 rounded-full ${live ? "bg-green-400 animate-pulse" : "bg-primary-foreground/30"}`} />
- <span className={`text-[9px] font-body uppercase tracking-wider ${live ? "text-green-400/80" : "text-primary-foreground/75"}`}>
+ <span className={`text-[10px] font-body uppercase tracking-wider ${live ? "text-green-400/80" : "text-primary-foreground/75"}`}>
  {live ? "Ao vivo" : "Conectando"}
  </span>
  </div>
@@ -222,7 +222,7 @@ const AnamneseTab = () => {
  value={search}
  onChange={(e) => setSearch(e.target.value)}
  placeholder="Buscar por nome ou WhatsApp..."
- className="w-full h-11 pl-10 pr-3 rounded-xl bg-white/[0.05] border border-white/10 text-white text-[13px] font-body placeholder:text-white/50 focus:border-gold/40 focus:outline-none"
+ className="w-full h-11 pl-10 pr-3 rounded-xl bg-white/[0.05] border border-white/10 text-white text-[13px] font-body placeholder:text-white/50 focus:border-brand/40 focus:outline-none"
  />
  </div>
  <div className="flex gap-1 rounded-xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.08] p-1 overflow-x-auto">
@@ -236,7 +236,7 @@ const AnamneseTab = () => {
  key={k}
  onClick={() => setFilter(k)}
  className={`flex-1 sm:flex-initial px-3 h-9 rounded-lg font-body text-[12px] font-medium transition-all whitespace-nowrap ${
- filter === k ? "bg-gold/15 text-gold" : "text-primary-foreground/55 hover:text-primary-foreground/80"
+ filter === k ? "bg-brand/15 text-brand-soft" : "text-primary-foreground/55 hover:text-primary-foreground/80"
  }`}
  >
  {label}
@@ -267,7 +267,7 @@ const AnamneseTab = () => {
  key={a.id}
  className={`rounded-2xl border p-4 transition-all ${
  st === "pendente"
- ? "border-gold/15 bg-gold/[0.04]"
+ ? "border-brand/15 bg-brand/[0.04]"
  : st === "negada"
  ? "border-red-500/15 bg-red-500/[0.04]"
  : "border-primary-foreground/[0.06] bg-primary-foreground/[0.02]"
@@ -280,7 +280,7 @@ const AnamneseTab = () => {
  <User className="w-3.5 h-3.5 text-primary-foreground/75 shrink-0" />
  {a.cliente_nome || "Sem nome"}
  </p>
- <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#25D366]/10 border border-[#25D366]/20 text-[#25D366] text-[10px] font-body font-medium">
+ <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#25D366]/10 border border-[#25D366]/20 text-[#25D366] text-[11px] font-body font-medium">
  <WhatsAppIcon className="w-3 h-3" />
  WhatsApp
  </span>
@@ -296,7 +296,7 @@ const AnamneseTab = () => {
  </span>
  </div>
  </div>
- <span className={`shrink-0 px-2 py-0.5 rounded-full text-[9px] font-body font-bold border uppercase tracking-wider ${badge.cls}`}>
+ <span className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-body font-bold border uppercase tracking-wider ${badge.cls}`}>
  {badge.label}
  </span>
  </div>
@@ -312,7 +312,7 @@ const AnamneseTab = () => {
  {(a.pdf_url || a.pdf_path) && (
  <button
  onClick={() => openPdf(a)}
- className="h-9 px-3 rounded-lg bg-gold/10 hover:bg-gold/15 border border-gold/20 text-gold text-[12px] font-body font-medium flex items-center gap-1.5 active:scale-95 transition-all"
+ className="h-9 px-3 rounded-lg bg-brand/10 hover:bg-brand/15 border border-brand/20 text-brand-soft text-[12px] font-body font-medium flex items-center gap-1.5 active:scale-95 transition-all"
  >
  <Download className="w-3.5 h-3.5" /> PDF
  </button>
@@ -405,14 +405,14 @@ const AnamneseTab = () => {
  </div>
 
  <div>
- <p className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-widest mb-2">Respostas</p>
+ <p className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-widest mb-2">Respostas</p>
  {Object.keys(selected.dados || {}).length === 0 ? (
  <p className="font-body text-[12px] text-primary-foreground/75">Sem dados estruturados.</p>
  ) : (
  <div className="space-y-2">
  {Object.entries(selected.dados).map(([k, v]) => (
  <div key={k} className="rounded-lg bg-primary-foreground/[0.03] border border-primary-foreground/[0.06] p-3">
- <p className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-wider">{k.replace(/_/g, " ")}</p>
+ <p className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-wider">{k.replace(/_/g, " ")}</p>
  <p className="font-body text-[13px] text-primary-foreground mt-1 whitespace-pre-wrap break-words">
  {typeof v === "object" ? JSON.stringify(v, null, 2) : String(v)}
  </p>
@@ -424,7 +424,7 @@ const AnamneseTab = () => {
 
  {selected.observacao && (
  <div>
- <p className="font-body text-[10px] text-primary-foreground/75 uppercase tracking-widest mb-1">Observação</p>
+ <p className="font-body text-[11px] text-primary-foreground/75 uppercase tracking-widest mb-1">Observação</p>
  <p className="font-body text-[13px] text-primary-foreground/80 whitespace-pre-wrap">{selected.observacao}</p>
  </div>
  )}
@@ -433,7 +433,7 @@ const AnamneseTab = () => {
  {(selected.pdf_url || selected.pdf_path) && (
  <button
  onClick={() => openPdf(selected)}
- className="h-10 px-4 rounded-xl bg-gold/15 hover:bg-gold/20 border border-gold/30 text-gold text-[13px] font-body font-medium flex items-center gap-2 active:scale-95 transition-all"
+ className="h-10 px-4 rounded-xl bg-brand/15 hover:bg-brand/20 border border-brand/30 text-brand-soft text-[13px] font-body font-medium flex items-center gap-2 active:scale-95 transition-all"
  >
  <Download className="w-4 h-4" /> Baixar PDF
  </button>

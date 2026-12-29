@@ -136,8 +136,8 @@ const AnamneseFormModal = ({ open, onClose, onSubmitted, tipo, servico }: Props)
  onClick={() => onChange(value)}
  className={`px-3 h-9 rounded-lg border text-[12px] font-body font-medium transition-all ${
  current === value
- ? "border-gold bg-gold/15 text-gold"
- : "border-border/60 bg-card text-foreground/70 hover:border-gold/40"
+ ? "border-brand bg-brand/15 text-brand-soft"
+ : "border-border/60 bg-card text-foreground/70 hover:border-brand/40"
  }`}
  >
  {label}
@@ -156,7 +156,7 @@ const AnamneseFormModal = ({ open, onClose, onSubmitted, tipo, servico }: Props)
 
  {tipo === "labial" && (
  <div className="rounded-2xl border border-rose/30 bg-rose/5 p-4 space-y-2">
- <div className="flex items-center gap-2 text-rose">
+ <div className="flex items-center gap-2 text-brand-soft">
  <Pill className="w-4 h-4" />
  <p className="font-body text-[13px] font-semibold">Pré-procedimento obrigatório</p>
  </div>
@@ -179,7 +179,7 @@ const AnamneseFormModal = ({ open, onClose, onSubmitted, tipo, servico }: Props)
  value={idade}
  onChange={(e) => setIdade(e.target.value.replace(/\D/g, "").slice(0, 3))}
  inputMode="numeric"
- className="mt-1 w-full h-10 px-3 rounded-lg bg-card border border-border text-foreground text-[13px] font-body focus:border-gold/60 focus:outline-none"
+ className="mt-1 w-full h-10 px-3 rounded-lg bg-card border border-border text-foreground text-[13px] font-body focus:border-brand/60 focus:outline-none"
  placeholder="Ex: 28"
  />
  </div>
@@ -219,7 +219,7 @@ const AnamneseFormModal = ({ open, onClose, onSubmitted, tipo, servico }: Props)
  <input
  value={localPiercing}
  onChange={(e) => setLocalPiercing(e.target.value.slice(0, 80))}
- className="mt-1 w-full h-10 px-3 rounded-lg bg-card border border-border text-foreground text-[13px] font-body focus:border-gold/60 focus:outline-none"
+ className="mt-1 w-full h-10 px-3 rounded-lg bg-card border border-border text-foreground text-[13px] font-body focus:border-brand/60 focus:outline-none"
  placeholder="Ex: orelha, septo, umbigo..."
  />
  </div>
@@ -242,7 +242,7 @@ const AnamneseFormModal = ({ open, onClose, onSubmitted, tipo, servico }: Props)
  value={alergia}
  onChange={(e) => setAlergia(e.target.value.slice(0, 300))}
  rows={2}
- className="mt-1 w-full p-3 rounded-lg bg-card border border-border text-foreground text-[13px] font-body focus:border-gold/60 focus:outline-none resize-none"
+ className="mt-1 w-full p-3 rounded-lg bg-card border border-border text-foreground text-[13px] font-body focus:border-brand/60 focus:outline-none resize-none"
  placeholder="Liste alergias conhecidas ou escreva 'nenhuma'"
  />
  </div>
@@ -252,7 +252,7 @@ const AnamneseFormModal = ({ open, onClose, onSubmitted, tipo, servico }: Props)
  value={medicamentos}
  onChange={(e) => setMedicamentos(e.target.value.slice(0, 300))}
  rows={2}
- className="mt-1 w-full p-3 rounded-lg bg-card border border-border text-foreground text-[13px] font-body focus:border-gold/60 focus:outline-none resize-none"
+ className="mt-1 w-full p-3 rounded-lg bg-card border border-border text-foreground text-[13px] font-body focus:border-brand/60 focus:outline-none resize-none"
  placeholder="Quais? Há quanto tempo?"
  />
  </div>
@@ -262,7 +262,7 @@ const AnamneseFormModal = ({ open, onClose, onSubmitted, tipo, servico }: Props)
  value={doencas}
  onChange={(e) => setDoencas(e.target.value.slice(0, 300))}
  rows={2}
- className="mt-1 w-full p-3 rounded-lg bg-card border border-border text-foreground text-[13px] font-body focus:border-gold/60 focus:outline-none resize-none"
+ className="mt-1 w-full p-3 rounded-lg bg-card border border-border text-foreground text-[13px] font-body focus:border-brand/60 focus:outline-none resize-none"
  placeholder="Descreva ou escreva 'nenhuma'"
  />
  </div>
@@ -272,7 +272,7 @@ const AnamneseFormModal = ({ open, onClose, onSubmitted, tipo, servico }: Props)
  value={problemasPele}
  onChange={(e) => setProblemasPele(e.target.value.slice(0, 300))}
  rows={2}
- className="mt-1 w-full p-3 rounded-lg bg-card border border-border text-foreground text-[13px] font-body focus:border-gold/60 focus:outline-none resize-none"
+ className="mt-1 w-full p-3 rounded-lg bg-card border border-border text-foreground text-[13px] font-body focus:border-brand/60 focus:outline-none resize-none"
  placeholder="Descreva ou escreva 'nenhum'"
  />
  </div>
@@ -291,7 +291,7 @@ const AnamneseFormModal = ({ open, onClose, onSubmitted, tipo, servico }: Props)
  type="checkbox"
  checked={aceitouAciclovir}
  onChange={(e) => setAceitouAciclovir(e.target.checked)}
- className="mt-0.5 accent-gold"
+ className="mt-0.5 accent-brand"
  />
  <span className="font-body text-[12px] text-foreground/80 leading-relaxed">
  Estou ciente e me comprometo a fazer uso de <strong>Aciclovir 8/8h por 3 dias antes</strong> do procedimento de micropigmentação labial.
@@ -304,7 +304,7 @@ const AnamneseFormModal = ({ open, onClose, onSubmitted, tipo, servico }: Props)
  type="checkbox"
  checked={aceitouTermos}
  onChange={(e) => setAceitouTermos(e.target.checked)}
- className="mt-0.5 accent-gold"
+ className="mt-0.5 accent-brand"
  />
  <span className="font-body text-[12px] text-foreground/80 leading-relaxed">
  Declaro que as informações acima são verdadeiras e autorizo o atendimento. *
@@ -312,7 +312,7 @@ const AnamneseFormModal = ({ open, onClose, onSubmitted, tipo, servico }: Props)
  </label>
 
  {(gestante === "sim" || amamentando === "sim") && (
- <div className="flex items-start gap-2 p-3 rounded-xl border border-rose/30 bg-rose/5 text-rose">
+ <div className="flex items-start gap-2 p-3 rounded-xl border border-rose/30 bg-rose/5 text-brand-soft">
  <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
  <p className="font-body text-[12px] leading-relaxed">
  Procedimentos estéticos invasivos não são recomendados durante gestação/amamentação. Sua ficha será analisada e a profissional entrará em contato.

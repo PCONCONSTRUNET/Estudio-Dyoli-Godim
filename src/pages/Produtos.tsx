@@ -67,7 +67,7 @@ const Produtos = () => {
               placeholder="Buscar produto..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-primary-foreground/[0.06] border border-primary-foreground/[0.06] rounded-xl py-2.5 pl-9 pr-4 font-body text-[14px] text-primary-foreground placeholder:text-primary-foreground/50 focus:outline-none focus:border-gold/30 focus:ring-1 focus:ring-gold/30 transition-all"
+              className="w-full bg-primary-foreground/[0.06] border border-primary-foreground/[0.06] rounded-xl py-2.5 pl-9 pr-4 font-body text-[14px] text-primary-foreground placeholder:text-primary-foreground/50 focus:outline-none focus:border-brand/30 focus:ring-1 focus:ring-brand/30 transition-all"
             />
           </div>
         </div>
@@ -82,7 +82,7 @@ const Produtos = () => {
         ) : filteredProdutos.length === 0 ? (
           <div className="text-center py-20">
             <ShoppingBag className="w-10 h-10 text-primary-foreground/10 mx-auto mb-3" />
-            <p className="font-body text-[14px] text-primary-foreground/30">
+            <p className="font-body text-[14px] text-primary-foreground/55">
               {produtos.length === 0 ? "Nenhum produto disponível no momento" : "Nenhum produto encontrado"}
             </p>
           </div>
@@ -91,7 +91,7 @@ const Produtos = () => {
             {filteredProdutos.map((p) => (
               <div
                 key={p.id}
-                className="group rounded-2xl border border-primary-foreground/[0.06] bg-primary-foreground/[0.02] overflow-hidden transition-all hover:border-gold/20"
+                className="group rounded-2xl border border-primary-foreground/[0.06] bg-primary-foreground/[0.02] overflow-hidden transition-all hover:border-brand/20"
               >
                 {/* Image */}
                 <div className="aspect-square bg-primary-foreground/[0.03] overflow-hidden">
@@ -114,7 +114,7 @@ const Produtos = () => {
                     {p.nome}
                   </h3>
                   {p.descricao && (
-                    <p className="font-body text-[11px] text-primary-foreground/40 leading-relaxed line-clamp-2">
+                    <p className="font-body text-[11px] text-primary-foreground/55 leading-relaxed line-clamp-2">
                       {p.descricao}
                     </p>
                   )}
