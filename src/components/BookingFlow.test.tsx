@@ -239,4 +239,20 @@ describe("BookingFlow - resiliência contra travamento de carregamento", () => {
       );
     });
   });
+
+  it("volta para a escolha de horário quando outra cliente reservou antes", async () => {
+    buildDefaultFromMock({
+      insertResult: { data: null, error: { code: "23P01", message: "Horário não está mais disponível" } },
+    });
+    getUserMock.mockResolvedValue({ data: { user: { id: "user-1", user_metadata: {} } }, error: null });
+    const onConfirm = vi.fn();
+
+    render(<BookingFlow service="Design" onBack={vi.fn()} onConfirm={onConfirm} />);
+    await advanceToConfirmScreen("recepcao");
+    fireEvent.click(await screen.findByRole("button", { name: /Confirmar Agendamento/i }));
+
+    expect(await screen.findByText(/Selecione o dia/i)).toBeInTheDocument();
+    expect(toastErrorMock).toHaveBeenCalledWith(expect.stringMatching(/acabou de ser reservado/i));
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
 });

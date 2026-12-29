@@ -3915,10 +3915,11 @@ const HorariosTab = () => {
     const dayHours = hours.find(h => h.day === d.getDay());
     if (!dayHours || !dayHours.open) return [];
     const result: string[] = [];
-    const [oh] = dayHours.start.split(":").map(Number);
-    const [ch] = dayHours.end.split(":").map(Number);
-    for (let h = oh; h < ch; h++) {
-      result.push(`${String(h).padStart(2, "0")}:00`);
+    const [oh, om] = dayHours.start.split(":").map(Number);
+    const [ch, cm] = dayHours.end.split(":").map(Number);
+    // De 30 em 30 min, igual à agenda das clientes (só horas cheias deixava as meias horas livres)
+    for (let t = oh * 60 + (om || 0); t < ch * 60 + (cm || 0); t += 30) {
+      result.push(`${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`);
     }
     return result;
   };
@@ -3938,11 +3939,12 @@ const HorariosTab = () => {
     const slots = getBlockDateSlots();
     const unblockedSlots = slots.filter(s => !blockedSlots.find(b => b.horario === s));
     if (unblockedSlots.length === 0) {
-      // Unblock all
-      for (const b of blockedSlots) {
+      // Desbloqueia só o que foi bloqueado à mão; horários com atendimento continuam ocupados
+      const manuais = blockedSlots.filter(b => !b.motivo?.startsWith("agendamento:"));
+      for (const b of manuais) {
         await supabase.from("horarios_bloqueados").delete().eq("id", b.id);
       }
-      setBlockedSlots([]);
+      setBlockedSlots(prev => prev.filter(b => b.motivo?.startsWith("agendamento:")));
     } else {
       // Block all remaining
       for (const s of unblockedSlots) {

@@ -159,6 +159,20 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
     void loadInitialBookingData();
   }, []);
 
+  // O banco recusa (23P01) quando outra cliente reservou o mesmo horário antes
+  const handleSlotTaken = async (error: { code?: string } | null) => {
+    if (error?.code !== "23P01") return false;
+    toast.error("Este horário acabou de ser reservado. Escolha outro, por favor.");
+    setSelectedTime("");
+    setStep("date");
+    try {
+      await loadBookedSlots();
+    } catch (err) {
+      console.error("Erro ao atualizar horários:", err);
+    }
+    return true;
+  };
+
   const loadBookedSlots = async () => {
     const today = new Date();
     const futureDate = new Date(today);
@@ -184,8 +198,8 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
       const dur = a.duracao_minutos || 60;
       const [h, m] = a.horario.split(":").map(Number);
       const startMin = h * 60 + m;
-      for (let t = 0; t < dur; t += 30) {
-        const slotMin = startMin + t;
+      // Alinha à grade de 30 min: um encaixe às 09:15 também ocupa 09:00
+      for (let slotMin = Math.floor(startMin / 30) * 30; slotMin < startMin + dur; slotMin += 30) {
         const slotStr = `${String(Math.floor(slotMin / 60)).padStart(2, "0")}:${String(slotMin % 60).padStart(2, "0")}`;
         if (!map[a.data_agendamento].includes(slotStr)) map[a.data_agendamento].push(slotStr);
       }
@@ -386,6 +400,7 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
       }).select("id").single();
 
       if (agError || !agData) {
+        if (await handleSlotTaken(agError)) return;
         toast.error("Erro ao criar agendamento. Tente novamente.");
         return;
       }
@@ -485,6 +500,7 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
       }).select("id").single();
 
       if (agError || !agData) {
+        if (await handleSlotTaken(agError)) return null;
         console.error("Erro insert agendamento:", agError);
         toast.error("Erro ao criar agendamento. Tente novamente.");
         return null;
