@@ -521,6 +521,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
   const logPagamento = async (a: Agendamento, valor_novo: number, acao: "registro" | "quitar" | "estorno", observacao?: string) => {
     const valor_anterior = Number(a.valor_pago || 0);
     const total = Number(a.valor);
+    const desconto = Number(a.valor_desconto_credito || 0);
     try {
       const { data: userRes } = await supabase.auth.getUser();
       const autor_id = userRes?.user?.id || null;
@@ -530,8 +531,8 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
         "Admin";
       await supabase.from("pagamento_historico").insert({
         agendamento_id: a.id,
-        status_anterior: statusFromValor(valor_anterior, total),
-        status_novo: statusFromValor(valor_novo, total),
+        status_anterior: statusFromValor(valor_anterior + desconto, total),
+        status_novo: statusFromValor(valor_novo + desconto, total),
         valor_anterior,
         valor_novo,
         valor_delta: valor_novo - valor_anterior,
@@ -556,13 +557,17 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
   const confirmarQuitarTudo = async () => {
     if (!quitarAg) return;
     if (!quitarForma) { toast.error("Selecione a forma de pagamento"); return; }
-    const total = Number(quitarAg.valor);
+    // O crédito da carteira já abateu parte do valor: só o restante entra como dinheiro recebido.
+    const total = Math.max(0, Number(quitarAg.valor) - Number(quitarAg.valor_desconto_credito || 0));
     const paidAt = new Date().toISOString();
     const updatePayload: any = { valor_pago: total, forma_pagamento: quitarForma, paid_at: paidAt };
-    if (quitarAg.origem === "venda") {
-      await (supabase.from as any)("vendas").update({ pago: true, forma_pagamento: quitarForma, paid_at: paidAt }).eq("id", quitarAg.id);
-    } else {
-      await supabase.from("agendamentos").update(updatePayload).eq("id", quitarAg.id);
+    const { error } = quitarAg.origem === "venda"
+      ? await (supabase.from as any)("vendas").update({ pago: true, valor_pago: total, forma_pagamento: quitarForma, paid_at: paidAt }).eq("id", quitarAg.id)
+      : await supabase.from("agendamentos").update(updatePayload).eq("id", quitarAg.id);
+    if (error) {
+      console.error("Erro ao salvar pagamento:", error);
+      toast.error("Não foi possível salvar. Nenhum valor foi alterado, tente novamente.");
+      return;
     }
     await logPagamento(quitarAg, total, "quitar");
     onUpdate();
@@ -643,7 +648,13 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
           ...(paymentChanged ? { paid_at: new Date().toISOString() } : {}),
         };
 
-    await supabase.from(table).update(updatePayload).eq("id", editAg.id);
+    const { error } = await supabase.from(table).update(updatePayload).eq("id", editAg.id);
+    if (error) {
+      console.error("Erro ao salvar pagamento:", error);
+      toast.error("Não foi possível salvar. Nenhum valor foi alterado, tente novamente.");
+      setSavingEdit(false);
+      return;
+    }
 
     try {
       const { data: userRes } = await supabase.auth.getUser();
@@ -681,8 +692,13 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
       return;
     }
     const novoTotal = Number(addValorAg.valor) + valorAdicional;
-    await supabase.from("agendamentos").update({ valor: novoTotal }).eq("id", addValorAg.id);
-    
+    const { error } = await supabase.from("agendamentos").update({ valor: novoTotal }).eq("id", addValorAg.id);
+    if (error) {
+      console.error("Erro ao salvar pagamento:", error);
+      toast.error("Não foi possível salvar. Nenhum valor foi alterado, tente novamente.");
+      return;
+    }
+
     try {
       const { data: userRes } = await supabase.auth.getUser();
       await supabase.from("pagamento_historico").insert({
@@ -730,8 +746,10 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
 
     // Se o valor pago superar o valor do serviço (ex: serviço cadastrado como R$1 placeholder),
     // atualiza o valor total do serviço para refletir o que foi realmente cobrado.
-    const novoValorServico = novoTotalPago > valorServico ? novoTotalPago : valorServico;
-    const totalAgora = Math.min(novoValorServico, novoTotalPago);
+    const desconto = Number(pagamentoAg.valor_desconto_credito || 0);
+    const novoValorServico = Math.max(valorServico, Math.round((novoTotalPago + desconto) * 100) / 100);
+    const totalAgora = novoTotalPago;
+    const falta = novoValorServico - totalAgora - desconto;
 
     const updatePayload: any = {
       valor_pago: totalAgora,
@@ -740,17 +758,22 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
     };
     if (novoValorServico > valorServico) updatePayload.valor = novoValorServico;
 
-    await supabase.from("agendamentos").update(updatePayload).eq("id", pagamentoAg.id);
-    await logPagamento(pagamentoAg, totalAgora, totalAgora >= novoValorServico ? "quitar" : "registro", pagamentoObs.trim());
+    const { error } = await supabase.from("agendamentos").update(updatePayload).eq("id", pagamentoAg.id);
+    if (error) {
+      console.error("Erro ao salvar pagamento:", error);
+      toast.error("Não foi possível salvar. Nenhum valor foi alterado, tente novamente.");
+      return;
+    }
+    await logPagamento(pagamentoAg, totalAgora, falta < 0.01 ? "quitar" : "registro", pagamentoObs.trim());
     onUpdate();
     setPagamentoAg(null);
     setPagamentoInput("");
     setPagamentoForma("");
     setPagamentoObs("");
-    if (totalAgora >= novoValorServico) {
+    if (falta < 0.01) {
       toast.success("Pagamento quitado integralmente ✅");
     } else {
-      toast.success(`Pagamento parcial registrado · ainda falta ${formatCurrency(novoValorServico - totalAgora - Number(pagamentoAg.valor_desconto_credito || 0))}`);
+      toast.success(`Pagamento parcial registrado · ainda falta ${formatCurrency(falta)}`);
     }
   };
 
@@ -1697,7 +1720,7 @@ const PedidosTab = ({ agendamentos, getClientName, clientes = [], onUpdate }: Pr
                     {getClientName(quitarAg.user_id, quitarAg.cliente_nome)} · {quitarAg.servico}
                   </p>
                   <p className="font-heading text-[15px] font-bold text-green-400 mt-1">
-                    Total: {formatCurrency(Number(quitarAg.valor))}
+                    Total: {formatCurrency(Math.max(0, Number(quitarAg.valor) - Number(quitarAg.valor_desconto_credito || 0)))}
                   </p>
                 </div>
 

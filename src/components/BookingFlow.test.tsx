@@ -43,6 +43,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 function buildDefaultFromMock(opts?: {
   gatewayEnabled?: boolean;
   insertResult?: { data: any; error: any };
+  preco?: number;
 }) {
   const updateEqMock = vi.fn().mockResolvedValue({ error: null });
   const updateMock = vi.fn(() => ({ eq: updateEqMock }));
@@ -66,7 +67,7 @@ function buildDefaultFromMock(opts?: {
         select: () => ({
           eq: () => ({
             maybeSingle: vi.fn().mockResolvedValue({
-              data: { duracao_minutos: 60, nome: "Design", preco: 170, descricao: "", categoria: "Sobrancelhas" },
+              data: { duracao_minutos: 60, nome: "Design", preco: opts?.preco ?? 170, descricao: "", categoria: "Sobrancelhas" },
               error: null,
             }),
           }),
@@ -216,6 +217,26 @@ describe("BookingFlow - resiliência contra travamento de carregamento", () => {
 
     await waitFor(() => {
       expect(onConfirmMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("cobra o valor exato de serviços com centavos (49,90 não vira 499)", async () => {
+    buildDefaultFromMock({ gatewayEnabled: true, preco: 49.9 });
+    getUserMock.mockResolvedValue({
+      data: { user: { id: "user-1", email: "c@test.com", user_metadata: { nome: "Maria" } } },
+      error: null,
+    });
+    invokeMock.mockResolvedValue({ data: null, error: new Error("offline") });
+
+    render(<BookingFlow service="Design" onBack={vi.fn()} onConfirm={vi.fn()} />);
+    await advanceToConfirmScreen("pix");
+    fireEvent.click(await screen.findByRole("button", { name: /Gerar PIX — R\$ 49,90/i }));
+
+    await waitFor(() => {
+      expect(invokeMock).toHaveBeenCalledWith(
+        "create-payment",
+        expect.objectContaining({ body: expect.objectContaining({ amount: 49.9 }) }),
+      );
     });
   });
 });

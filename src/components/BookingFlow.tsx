@@ -130,7 +130,7 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
       }
 
       if (svcRes.data?.duracao_minutos) setServiceDuration(svcRes.data.duracao_minutos);
-      if (svcRes.data?.preco) setServicePrice(svcRes.data.preco);
+      if (svcRes.data?.preco != null) setServicePrice(Number(svcRes.data.preco));
       if ((svcRes.data as any)?.descricao) setServiceDescricao((svcRes.data as any).descricao);
       if ((svcRes.data as any)?.categoria) setServiceCategoria((svcRes.data as any).categoria);
 
@@ -273,17 +273,20 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
   };
 
   const getPrice = () => {
-    if (servicePrice !== null) return `R$ ${servicePrice}`;
-    if (variation === "Básica") return "R$ 170";
-    if (variation === "Padrão") return "R$ 180";
-    if (variation === "Premium") return "R$ 300";
-    if (service.includes("Fio")) return "R$ 550";
-    if (service.includes("Labial")) return "R$ 480";
-    return "R$ 170";
+    if (servicePrice !== null) return servicePrice;
+    if (variation === "Básica") return 170;
+    if (variation === "Padrão") return 180;
+    if (variation === "Premium") return 300;
+    if (service.includes("Fio")) return 550;
+    if (service.includes("Labial")) return 480;
+    return 170;
   };
 
-  const price = getPrice();
-  const numericPrice = parseInt(price.replace(/\D/g, ""));
+  const formatPrice = (value: number) =>
+    `R$ ${Number.isInteger(value) ? value : value.toFixed(2).replace(".", ",")}`;
+
+  const numericPrice = Math.round(getPrice() * 100) / 100;
+  const price = formatPrice(numericPrice);
   const requiresDeposit = numericPrice > 300;
   const depositAmount = requiresDeposit ? `R$ ${Math.round(numericPrice * 0.3)}` : null;
 
@@ -313,7 +316,14 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
         toast.error("Tempo de pagamento expirado. Agendamento cancelado.");
         // Cancel the agendamento
         if (agendamentoId) {
-          supabase.from("agendamentos").update({ status: "cancelado" }).eq("id", agendamentoId);
+          // O .then() dispara a requisição (o client do Supabase é lazy). O filtro de
+          // status impede cancelar um pagamento confirmado no último segundo.
+          supabase.from("agendamentos").update({ status: "cancelado" })
+            .eq("id", agendamentoId)
+            .eq("status", "aguardando_pagamento")
+            .then(({ error }) => {
+              if (error) console.error("Erro ao cancelar agendamento expirado:", error);
+            });
         }
         setStep("confirm");
         setPaymentData(null);
@@ -748,7 +758,7 @@ const BookingFlow = ({ service, variation, onBack, onConfirm }: BookingFlowProps
             ) : exigeAnamnese && !anamneseEnviada ? (
               <><ClipboardList className="w-5 h-5" /> Preencha a anamnese</>
             ) : paymentChoice === "pix" ? (
-              <><img src={pixIcon} alt="PIX" className="w-5 h-5" /> Gerar PIX — R$ {paymentAmount}</>
+              <><img src={pixIcon} alt="PIX" className="w-5 h-5" /> Gerar PIX — {formatPrice(paymentAmount)}</>
             ) : (
               <><CheckCircle2 className="w-5 h-5" /> Confirmar Agendamento</>
             )}

@@ -1,3 +1,4 @@
+import { distribuirPagamentos } from "@/lib/faturas";
 import { useState, useMemo, useRef, useEffect } from "react";
 import { BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from "recharts";
 import { Calendar, Download, FileText, Table2, TrendingUp, Wallet, X, Percent, Settings, ArrowDown, ChevronLeft, ChevronRight, Sparkles, CheckCircle2, Clock, FileSpreadsheet, Brain, Plus } from "lucide-react";
@@ -112,7 +113,8 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
     });
     // pagamento_historico para regime de caixa
     // FIX: de SELECT * / 2000 linhas → colunas necessárias / 1000 linhas (reduz I/O no Nano)
-    (supabase.from as any)("pagamento_historico").select("agendamento_id,valor,forma_pagamento,created_at,paid_at,descricao,valor_delta,acao").order("created_at", { ascending: false }).limit(1000).then(({ data }: any) => {
+    (supabase.from as any)("pagamento_historico").select("agendamento_id,created_at,valor_delta,acao").order("created_at", { ascending: false }).limit(1000).then(({ data, error }: any) => {
+      if (error) console.error("Erro ao carregar histórico de pagamentos:", error);
       if (data) setHistorico(data);
     });
   };
@@ -168,7 +170,7 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
       }
       return true;
     });
-  }, [agendamentos, period, customStart, customEnd, ciclo]);
+  }, [allAgendamentos, period, customStart, customEnd, ciclo]);
 
 
   // Intervalo ativo do filtro (para também filtrar despesas pelo mesmo período)
@@ -199,43 +201,24 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
         return;
       }
 
-      const hists = historico.filter((h) => h.agendamento_id === a.id && h.valor_delta > 0 && h.acao !== "acrescimo");
-      
-      if (hists.length > 0) {
-        let totalPaidInHistory = 0;
-        hists.forEach((h) => {
-          list.push({
-            ...a,
-            fatura_tipo: "pagamento",
-            valor_fatura: h.valor_delta,
-            data_fatura: getPaymentDate({ paid_at: h.created_at, data_agendamento: a.data_agendamento }),
-          });
-          totalPaidInHistory += h.valor_delta;
+      const valorPago = Number(a.valor_pago || 0) + Number(a.valor_desconto_credito || 0);
+      const { pagamentos, restante } = distribuirPagamentos(
+        valorPago,
+        historico.filter((h) => h.agendamento_id === a.id),
+      );
+      pagamentos.forEach((p) => {
+        list.push({
+          ...a,
+          fatura_tipo: "pagamento",
+          valor_fatura: p.valor,
+          data_fatura: getPaymentDate({ paid_at: p.created_at, data_agendamento: a.data_agendamento }),
         });
-        
-        const valorPagoAtual = Number(a.valor_pago || 0) + Number(a.valor_desconto_credito || 0);
-        const initialPayment = valorPagoAtual - totalPaidInHistory;
-        
-        if (initialPayment > 0) {
-           list.push({
-             ...a,
-             fatura_tipo: "pagamento",
-             valor_fatura: initialPayment,
-             data_fatura: getPaymentDate(a), // Pagamento inicial fica com a data real da transação
-           });
-        }
-      } else {
-        const valorPago = Number(a.valor_pago || 0) + Number(a.valor_desconto_credito || 0);
-        if (valorPago > 0) {
-           list.push({
-             ...a, 
-             fatura_tipo: "pagamento", 
-             valor_fatura: valorPago, 
-             data_fatura: getPaymentDate(a) // Data real da transação (paid_at || created_at)
-           });
-        }
+      });
+      if (restante > 0) {
+        // Parte sem registro no histórico fica com a data real da transação (paid_at || created_at)
+        list.push({ ...a, fatura_tipo: "pagamento", valor_fatura: restante, data_fatura: getPaymentDate(a) });
       }
-      
+
       if (Number(a.valor_gorjeta) > 0) {
         list.push({ ...a, fatura_tipo: "pagamento", valor_fatura: Number(a.valor_gorjeta), data_fatura: getPaymentDate(a), is_gorjeta: true });
       }
@@ -255,7 +238,7 @@ const FinanceiroTab = ({ agendamentos, getClientName }: Props) => {
   
   const totalPendente = validServices.reduce((s, a) => {
     const devido = Number(a.valor) + Number(a.valor_gorjeta || 0);
-    const quitado = Number(a.valor_pago || 0) + Number(a.valor_gorjeta || 0) + Number(a.valor_credito || 0);
+    const quitado = Number(a.valor_pago || 0) + Number(a.valor_gorjeta || 0) + Number(a.valor_credito || 0) + Number(a.valor_desconto_credito || 0);
     return s + Math.max(0, devido - quitado);
   }, 0);
   

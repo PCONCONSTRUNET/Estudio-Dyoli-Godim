@@ -709,20 +709,27 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
     const a = pagamentoAg;
     const valorTotal = Number(a.valor);
     const pagoAnterior = Number(a.valor_pago || 0);
-    const totalAgora = Math.min(valorTotal, pagoAnterior + valorDigitado);
+    const descontoCredito = Number(a.valor_desconto_credito || 0);
+    const totalAgora = Math.max(pagoAnterior, Math.min(valorTotal - descontoCredito, pagoAnterior + valorDigitado));
 
-    await (supabase as any).from("agendamentos").update({
+    const { error } = await (supabase as any).from("agendamentos").update({
       valor_pago: totalAgora,
       paid_at: new Date().toISOString(),
     }).eq("id", a.id);
+    if (error) {
+      console.error("Erro ao salvar pagamento:", error);
+      toast.error("Não foi possível salvar. Nenhum valor foi alterado, tente novamente.");
+      return;
+    }
     setAgendamentos((prev) => prev.map((item) => (item.id === a.id ? { ...item, valor_pago: totalAgora } : item)));
     setPagamentoAg(null);
     setPagamentoInput("");
     
-    if (totalAgora >= valorTotal) {
+    const falta = valorTotal - totalAgora - descontoCredito;
+    if (falta < 0.01) {
       toast.success("Pagamento quitado integralmente ✅");
     } else {
-      toast.success(`Sinal/Parcial registrado · ainda falta R$ ${(valorTotal - totalAgora).toFixed(2).replace(".", ",")}`);
+      toast.success(`Sinal/Parcial registrado · ainda falta R$ ${falta.toFixed(2).replace(".", ",")}`);
     }
   };
 
