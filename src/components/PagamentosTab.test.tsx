@@ -216,4 +216,24 @@ describe("PagamentosTab - sync após baixa e cobrança via WhatsApp", () => {
       );
     });
   });
+
+  it("mostra 30 clientes, carrega mais 50 e mantém o total completo", async () => {
+    const agendamentos = Array.from({ length: 200 }, (_, i) => ({
+      id: `ag-${i}`, servico: "Lash", variacao: null, data_agendamento: "2026-12-01", horario: "10:00",
+      valor: 10, valor_pago: 0, status: "confirmado", user_id: `u-${i}`, cliente_nome: `Cliente ${i}`,
+      created_at: "2026-12-01T10:00:00Z",
+    }));
+    render(<PagamentosTab agendamentos={agendamentos} getClientName={(_, nome) => nome || ""} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Pendente/i }));
+    const limpar = screen.queryByTitle("Limpar data");
+    if (limpar) fireEvent.click(limpar);
+
+    await waitFor(() => expect(screen.getAllByTitle("Registrar pagamento")).toHaveLength(30));
+    expect(screen.getByText(/R\$\s*2\.000,00/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Carregar mais 50"));
+    expect(screen.getAllByTitle("Registrar pagamento")).toHaveLength(80);
+    expect(screen.getByText("Carregar mais 100")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Ver tudo"));
+    expect(screen.getAllByTitle("Registrar pagamento")).toHaveLength(200);
+  });
 });

@@ -49,3 +49,23 @@ export function distribuirPagamentos(
     temNovos: novos.length > 0,
   };
 }
+
+/** process-payment-link grava "Link MP #<pagamento>" na observação do histórico. */
+export const isHistoricoPagoPorLink = (h: { observacao?: string | null }) =>
+  (h.observacao || "").includes("Link MP #");
+
+/** Pagamentos por link gravam payment_id "<pagamento>:<fatura>"; o pagamento direto no app grava só o número. */
+export const isAtendimentoPagoPorLink = (a: { origem?: string | null; payment_id?: string | null }) =>
+  a.origem === "link_pagamento" || /^\d+:/.test(a.payment_id || "");
+
+/** Vendas não guardam a origem do pagamento; ela fica nas faturas abatidas pelo link. */
+export const vendasPagasPorLink = (links: { status?: string; faturas_abatidas?: unknown }[]) => {
+  const ids = new Set<string>();
+  for (const link of links) {
+    if (link.status !== "pago" || !Array.isArray(link.faturas_abatidas)) continue;
+    for (const f of link.faturas_abatidas as { id?: string; tipo?: string }[]) {
+      if (f?.tipo === "venda" && f.id) ids.add(String(f.id));
+    }
+  }
+  return ids;
+};

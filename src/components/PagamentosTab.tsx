@@ -1,3 +1,5 @@
+import { isAtendimentoPagoPorLink, isHistoricoPagoPorLink, vendasPagasPorLink } from "@/lib/faturas";
+import ClienteAvatar from "@/components/ClienteAvatar";
 import { useState, useMemo, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -102,6 +104,8 @@ interface GroupedFaturasResult {
   groups: ClienteGroup[];
   saidas: any[];
 }
+
+const PRIMEIRA_PAGINA = 30;
 
 const PagamentosTab = ({ agendamentos, getClientName, onUpdate, onEdit, clientes = [] }: Props) => {
   const { confirm } = useConfirm();
@@ -270,6 +274,7 @@ const PagamentosTab = ({ agendamentos, getClientName, onUpdate, onEdit, clientes
   const [historico, setHistorico] = useState<any[]>([]);
   const [despesas, setDespesas] = useState<any[]>([]);
   const [vendas, setVendas] = useState<any[]>([]);
+  const [vendasViaLink, setVendasViaLink] = useState<Set<string>>(new Set());
   const [despesasLimit, setDespesasLimit] = useState(500);
   const [vendasLimit, setVendasLimit] = useState(500);
   const [hasMoreDespesas, setHasMoreDespesas] = useState(false);
@@ -294,18 +299,19 @@ const PagamentosTab = ({ agendamentos, getClientName, onUpdate, onEdit, clientes
 
     const fetchHistoricoEDespesas = async () => {
       let queryDespesas = (supabase.from("despesas") as any)
-        .select("*")
+        .select("id,valor,pago,tipo,descricao,categoria,observacao,data_pagamento,data_vencimento,created_at")
         .eq("pago", true)
         .neq("tipo", "pessoal")
         .order("data_vencimento", { ascending: false });
 
       let queryVendas = (supabase.from("vendas") as any)
-        .select("*")
+        .select("id,cliente_id,cliente_nome,valor_total,valor_pago,pago,forma_pagamento,data_venda,paid_at,created_at")
         .order("created_at", { ascending: false });
 
       if (debouncedSearch.trim()) {
         const term = `%${debouncedSearch.trim()}%`;
-        queryDespesas = queryDespesas.or(`descricao.ilike.${term},categoria.ilike.${term}`);
+        const termOr = term.replace(/[,()"\\]/g, " ");
+        queryDespesas = queryDespesas.or(`descricao.ilike.${termOr},categoria.ilike.${termOr}`);
         queryVendas = queryVendas.ilike("cliente_nome", term);
       }
 
@@ -332,15 +338,23 @@ const PagamentosTab = ({ agendamentos, getClientName, onUpdate, onEdit, clientes
       // Substitui as rajadas de N requisições paralelas concorrentes por uma única consulta leve
       let matchedAgsPromise: Promise<any[] | null> = Promise.resolve(null);
       if (debouncedSearch.trim()) {
-        const term = `%${debouncedSearch.trim()}%`;
+        // Vírgula, parênteses e aspas quebram a sintaxe do filtro .or()
+        const termo = debouncedSearch.trim().replace(/[,()"\\]/g, " ");
+        const term = `%${termo}%`;
+        const isUuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(termo);
         const searchLower = debouncedSearch.trim().toLowerCase();
         const matchingUserIds = clientes
           .filter(c => (c.nome || "").toLowerCase().includes(searchLower) || (c.whatsapp || "").includes(searchLower))
           .map(c => c.id)
           .slice(0, 50);
-        const orFilter = matchingUserIds.length > 0
-          ? `cliente_nome.ilike.${term},servico.ilike.${term},id.ilike.${term},forma_pagamento.ilike.${term},user_id.in.(${matchingUserIds.join(",")})`
-          : `cliente_nome.ilike.${term},servico.ilike.${term},id.ilike.${term},forma_pagamento.ilike.${term}`;
+        // id é uuid: ilike nele faz o banco recusar a consulta inteira
+        const orFilter = [
+          `cliente_nome.ilike.${term}`,
+          `servico.ilike.${term}`,
+          `forma_pagamento.ilike.${term}`,
+          ...(isUuid ? [`id.eq.${termo}`] : []),
+          ...(matchingUserIds.length > 0 ? [`user_id.in.(${matchingUserIds.join(",")})`] : []),
+        ].join(",");
 
         matchedAgsPromise = Promise.resolve(
           supabase
@@ -350,24 +364,49 @@ const PagamentosTab = ({ agendamentos, getClientName, onUpdate, onEdit, clientes
             .or(orFilter)
             .order("data_agendamento", { ascending: false })
             .limit(200)
-            .then(({ data }) => (data as any[]) || null)
+            .then(({ data, error }) => {
+              if (error) {
+                console.error("Erro na busca de pagamentos:", error);
+                toast.error("Não foi possível buscar no histórico completo. Tente novamente.");
+              }
+              return (data as any[]) || null;
+            })
         );
       }
 
-      const [matchedAgs, histRes] = await Promise.all([
+      const [matchedAgs, histRes, linksRes] = await Promise.all([
         matchedAgsPromise,
         supabase
           .from("pagamento_historico")
           .select("id,agendamento_id,valor_delta,acao,observacao,created_at")
           .order("created_at", { ascending: false })
           .limit(500),
+        (supabase.from as any)("payment_links")
+          .select("status,faturas_abatidas")
+          .order("created_at", { ascending: false })
+          .limit(500),
       ]);
 
       if (isCancelled) return;
 
-      if (histRes.data) {
-        setHistorico(histRes.data);
+      // Resultados antigos da busca podem estar fora dos 500 históricos mais recentes
+      let historicoCompleto: any[] | null = histRes.data;
+      if (matchedAgs?.length) {
+        const { data: histBusca } = await supabase
+          .from("pagamento_historico")
+          .select("id,agendamento_id,valor_delta,acao,observacao,created_at")
+          .in("agendamento_id", matchedAgs.map((a) => a.id))
+          .order("created_at", { ascending: false })
+          .limit(1000);
+        if (isCancelled) return;
+        if (histBusca) {
+          historicoCompleto = Array.from(
+            new Map([...(histRes.data || []), ...histBusca].map((h) => [h.id, h])).values(),
+          );
+        }
       }
+      if (historicoCompleto) setHistorico(historicoCompleto);
+      if (linksRes.data) setVendasViaLink(vendasPagasPorLink(linksRes.data));
 
       // Só sobrescreve localAgendamentos quando veio busca remota fresca no banco;
       // caso contrário, preserva o estado otimista até a prop `agendamentos` atualizar.
@@ -411,18 +450,20 @@ const PagamentosTab = ({ agendamentos, getClientName, onUpdate, onEdit, clientes
       }
 
       const hists = historico.filter((h) => h.agendamento_id === a.id && h.valor_delta > 0 && h.acao !== "acrescimo");
+      // Sem registro no histórico carregado, vale a marca gravada no próprio atendimento
+      const linkNoAtendimento = isAtendimentoPagoPorLink(a) && !hists.some(isHistoricoPagoPorLink);
 
       if (hists.length > 0) {
         let totalPaidInHistory = 0;
         hists.forEach((h) => {
           const histDate = getPaymentDate({ paid_at: h.created_at, data_agendamento: a.data_agendamento });
-          list.push({ ...a, _faturaId: `${a.id}-hist-${h.id}`, fatura_tipo: "pagamento", valor_fatura: h.valor_delta, data_fatura: histDate, _is_partial: true, _desc_pagamento: "Fatura Paga", _historico_obs: h.observacao || "", _historico_date: histDate });
+          list.push({ ...a, _faturaId: `${a.id}-hist-${h.id}`, fatura_tipo: "pagamento", valor_fatura: h.valor_delta, data_fatura: histDate, _is_partial: true, _desc_pagamento: "Fatura Paga", _historico_obs: h.observacao || "", _historico_date: histDate, _via_link: isHistoricoPagoPorLink(h) });
           totalPaidInHistory += h.valor_delta;
         });
         const valorPagoAtual = Number(a.valor_pago || 0) + Number(a.valor_desconto_credito || 0);
         const initialPayment = valorPagoAtual - totalPaidInHistory;
         if (initialPayment > 0) {
-          list.push({ ...a, _faturaId: `${a.id}-initial`, fatura_tipo: "pagamento", valor_fatura: initialPayment, data_fatura: getPaymentDate(a), _is_partial: true, _desc_pagamento: "Pagamento Inicial" });
+          list.push({ ...a, _faturaId: `${a.id}-initial`, fatura_tipo: "pagamento", valor_fatura: initialPayment, data_fatura: getPaymentDate(a), _is_partial: true, _desc_pagamento: "Pagamento Inicial", _via_link: linkNoAtendimento });
         }
         const efetivamentePago = Math.max(valorPagoAtual, totalPaidInHistory);
         const restante = Number(a.valor) - efetivamentePago;
@@ -434,10 +475,10 @@ const PagamentosTab = ({ agendamentos, getClientName, onUpdate, onEdit, clientes
         if (valorPago === 0) {
           if (Number(a.valor) > 0) list.push({ ...a, _faturaId: a.id, fatura_tipo: "pendente", valor_fatura: a.valor, data_fatura: a.data_agendamento });
         } else if (valorPago < a.valor) {
-          list.push({ ...a, _faturaId: `${a.id}-pago`, fatura_tipo: "pagamento", valor_fatura: valorPago, data_fatura: getPaymentDate(a), _is_partial: true, _desc_pagamento: "Fatura Paga" });
+          list.push({ ...a, _faturaId: `${a.id}-pago`, fatura_tipo: "pagamento", valor_fatura: valorPago, data_fatura: getPaymentDate(a), _is_partial: true, _desc_pagamento: "Fatura Paga", _via_link: linkNoAtendimento });
           list.push({ ...a, _faturaId: `${a.id}-restante`, fatura_tipo: "pendente", valor_fatura: a.valor - valorPago, data_fatura: a.data_agendamento, _is_partial: true, _desc_pagamento: "Restante Pendente" });
         } else {
-          list.push({ ...a, _faturaId: a.id, fatura_tipo: "pagamento", valor_fatura: a.valor, data_fatura: getPaymentDate(a) });
+          list.push({ ...a, _faturaId: a.id, fatura_tipo: "pagamento", valor_fatura: a.valor, data_fatura: getPaymentDate(a), _via_link: linkNoAtendimento });
         }
       }
 
@@ -479,7 +520,7 @@ const PagamentosTab = ({ agendamentos, getClientName, onUpdate, onEdit, clientes
           cliente_nome: v.cliente_nome, servico: "Venda de Produtos", variacao: "Loja",
           horario: v.created_at ? `${String(new Date(v.created_at).getHours()).padStart(2, "0")}:${String(new Date(v.created_at).getMinutes()).padStart(2, "0")}` : "00:00",
           forma_pagamento: v.forma_pagamento,
-          _is_saida: false, _is_venda: true, _desc_pagamento: "Venda de Produtos",
+          _is_saida: false, _is_venda: true, _desc_pagamento: "Venda de Produtos", _via_link: vendasViaLink.has(String(v.id)),
           user_id: v.cliente_id || "admin",
         });
       } else {
@@ -495,7 +536,7 @@ const PagamentosTab = ({ agendamentos, getClientName, onUpdate, onEdit, clientes
             cliente_nome: v.cliente_nome, servico: "Venda de Produtos", variacao: "Loja",
             horario: v.created_at ? `${String(new Date(v.created_at).getHours()).padStart(2, "0")}:${String(new Date(v.created_at).getMinutes()).padStart(2, "0")}` : "00:00",
             forma_pagamento: v.forma_pagamento,
-            _is_saida: false, _is_venda: true, _desc_pagamento: "Venda Paga (Parcial)",
+            _is_saida: false, _is_venda: true, _desc_pagamento: "Venda Paga (Parcial)", _via_link: vendasViaLink.has(String(v.id)),
             _is_partial: true,
             user_id: v.cliente_id || "admin",
           });
@@ -519,7 +560,7 @@ const PagamentosTab = ({ agendamentos, getClientName, onUpdate, onEdit, clientes
     });
 
     return list;
-  }, [localAgendamentos, historico, despesas, vendas]);
+  }, [localAgendamentos, historico, despesas, vendas, vendasViaLink]);
 
   const pendingByUserId = useMemo(() => {
     const map: Record<string, number> = {};
@@ -790,6 +831,21 @@ Qualquer dúvida, estamos à disposição! 🙏`;
   }, [filtered, debouncedSearch]);
 
   // ── Distribution preview for "livre" mode ─────────────────────────────
+  // ── Exibição aos poucos: 30, depois +50, depois +100 ──────────────────
+  // Só limita o que vai para a tela; os totais continuam somando tudo. Na busca, mostra todos os resultados.
+  const [visiveis, setVisiveis] = useState(PRIMEIRA_PAGINA);
+  useEffect(() => {
+    setVisiveis(PRIMEIRA_PAGINA);
+  }, [debouncedSearch, statusFilter, dateFilter, sortField, sortDir]);
+  const limite = debouncedSearch.trim() ? Infinity : visiveis;
+  const gruposVisiveis = groupedFaturas?.groups.slice(0, limite) ?? [];
+  const saidasVisiveis = groupedFaturas?.saidas.slice(0, Math.max(0, limite - groupedFaturas.groups.length)) ?? [];
+  const totalItens = groupedFaturas
+    ? groupedFaturas.groups.length + groupedFaturas.saidas.length
+    : searchSortedFaturas.length;
+  const faltamMostrar = Math.max(0, totalItens - limite);
+  const proximoLote = Math.min(faltamMostrar, visiveis === PRIMEIRA_PAGINA ? 50 : 100);
+
   const payDistribuicaoPreview = useMemo(() => {
     if (payMode !== "livre" || !smartPayModal || !payValor.trim()) return [];
     const valor = parseCurrencyInput(payValor);
@@ -947,98 +1003,66 @@ Qualquer dúvida, estamos à disposição! 🙏`;
   );
 
   // ── Fatura card renderer ───────────────────────────────────────────────
-  const renderFaturaCard = (ag: any) => {
+  const renderFaturaCard = (ag: any, grouped = false) => {
     const isPendingAmount = ag.fatura_tipo === "pendente" && !["cancelado", "falta"].includes(ag.status);
     const cfg = isPendingAmount ? statusConfig.pendente : (statusConfig[ag.status] || statusConfig.pendente);
     const StatusIcon = cfg.icon;
     const isExpanded = expandedId === ag._faturaId;
     const isPartial = !!ag._is_partial;
 
+    const statusLabel = isPendingAmount
+      ? (isPartial ? "Falta pagar" : "Pendente")
+      : ag._is_saida && ag._despesa_tipo === "comissao" ? "Retirado" : "Pago";
+    const servicoLabel = `${ag.servico}${ag.variacao ? ` · ${ag.variacao}` : ""}`;
+    const tipoLabel = ag._is_despesa
+      ? ag._despesa_tipo === "comissao" ? "Retirada (comissão)" : ag._despesa_tipo === "estudio" ? "Gasto do estúdio" : "Despesa"
+      : ag._is_venda ? "Venda" : isPartial && !isPendingAmount ? ag._desc_pagamento || null : null;
+    const titulo = grouped
+      ? servicoLabel
+      : ag._is_saida ? ag.cliente_nome : getClientName(ag.user_id, ag.cliente_nome);
+    const corValor = ag._is_saida ? "text-red-300" : isPendingAmount ? "text-amber-300" : "text-emerald-300";
+    const comDesconto = Number(ag.valor_desconto_credito) > 0 && !ag._is_saida && !ag.is_extra && ag.valor_fatura === Number(ag.valor);
+
     return (
-      <div
-        className={`rounded-2xl border overflow-hidden transition-all ${
-          ag._is_saida
-            ? "border-red-500/20 bg-gradient-to-br from-red-500/[0.08] via-primary-foreground/[0.02] to-red-500/[0.02] hover:border-red-500/40 hover:shadow-[0_4px_16px_-8px_rgba(239,68,68,0.3)]"
-            : isPendingAmount
-            ? "border-amber-500/40 bg-gradient-to-br from-amber-500/[0.08] via-primary-foreground/[0.02] to-amber-500/[0.04] hover:border-amber-500/60 hover:shadow-[0_4px_16px_-8px_rgba(245,158,11,0.4)]"
-            : "border-brand/15 bg-gradient-to-br from-brand/[0.05] via-primary-foreground/[0.02] to-nude/[0.03] hover:border-brand/25 hover:shadow-[0_4px_16px_-8px_hsl(var(--brand)/0.25)]"
-        }`}
-      >
+      <div className={grouped ? "" : "overflow-hidden rounded-2xl bg-primary-foreground/[0.05]"}>
         <button
           onClick={() => setExpandedId(isExpanded ? null : ag._faturaId)}
-          className="flex w-full items-center gap-3 p-4 text-left"
+          aria-expanded={isExpanded}
+          className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-primary-foreground/[0.04]"
         >
-          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${cfg.bg} border shadow-[0_2px_8px_-4px_hsl(var(--brand)/0.2)]`}>
-            <StatusIcon className={`h-4 w-4 ${cfg.text}`} />
+          <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+            ag._is_saida ? "bg-red-400/15 text-red-300" : isPendingAmount ? "bg-amber-400/15 text-amber-300" : "bg-emerald-400/15 text-emerald-300"
+          }`}>
+            <StatusIcon className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <p className="font-body text-[14px] font-medium text-primary-foreground truncate">
-                {ag._is_saida ? ag.cliente_nome : getClientName(ag.user_id, ag.cliente_nome)}
-              </p>
-              {ag._is_despesa && (
-                <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                  ag._despesa_tipo === "comissao" ? "bg-brand/20 border-brand/40 text-brand-soft"
-                  : ag._despesa_tipo === "estudio" ? "bg-amber-500/20 border-amber-500/40 text-amber-300"
-                  : "bg-rose/20 border-rose/40 text-brand-soft"
-                }`}>
-                  {ag._despesa_tipo === "comissao" ? "👤 Retirada (Comissão)" : ag._despesa_tipo === "estudio" ? "📦 Registro de Gasto" : "🏛 Pagamento de Despesa"}
-                </span>
-              )}
-              {ag._is_venda && (
-                <span className="inline-flex items-center gap-1 rounded-full border bg-sky-500/20 border-sky-500/40 text-sky-400 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">🛒 Venda</span>
-              )}
-              {isPendingAmount && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-500/40 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300 animate-pulse">
-                  <AlertCircle className="h-2.5 w-2.5" /> A receber
-                </span>
-              )}
-              {isPartial && (
-                <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                  ag.is_extra ? "bg-brand/20 border-brand/40 text-brand-soft"
-                  : isPendingAmount ? "bg-amber-500/20 border-amber-500/40 text-amber-300"
-                  : "bg-emerald-500/20 border-emerald-500/40 text-emerald-400"
-                }`}>
-                  <Wallet className="h-2.5 w-2.5" />
-                  {ag._desc_pagamento || (isPendingAmount ? "Restante Parcial" : "Fatura Paga")}
-                </span>
-              )}
-            </div>
-            <p className="font-body text-[11px] text-primary-foreground/75 truncate">
-              {ag.servico}{ag.variacao ? ` · ${ag.variacao}` : ""} · {formatDate(ag.data_fatura)}
+            <p className="truncate font-body text-[14px] font-medium text-primary-foreground">{titulo}</p>
+            <p className="truncate font-body text-[12px] text-primary-foreground/60">
+              {grouped ? "" : `${servicoLabel} · `}{formatDate(ag.data_fatura)}{tipoLabel ? ` · ${tipoLabel}` : ""}
             </p>
+            {ag._via_link && (
+              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-brand/20 px-2 py-0.5 font-body text-[11px] font-medium text-brand-soft">
+                <Link2 className="h-3 w-3" /> Pago pelo link
+              </span>
+            )}
           </div>
           <div className="shrink-0 text-right">
-            {Number(ag.valor_desconto_credito) > 0 && !ag._is_saida && !ag.is_extra && ag.valor_fatura === Number(ag.valor) ? (
-              <div className="flex flex-col items-end">
-                <p className="font-heading text-[15px] font-bold text-green-400">{formatCurrency(Math.max(0, ag.valor_fatura - Number(ag.valor_desconto_credito)))}</p>
-                <p className="font-heading text-[11px] font-medium text-primary-foreground/75 line-through">{formatCurrency(ag.valor_fatura)}</p>
-              </div>
-            ) : (
-              <p className={`font-heading text-[15px] font-bold ${ag._is_saida ? "text-red-400" : isPendingAmount ? "text-amber-300" : "text-gold"}`}>
-                {ag._is_saida && "-"} {formatCurrency(ag.valor_fatura)}
-              </p>
-            )}
-            <div className="flex items-center justify-end gap-1">
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-body text-[10px] font-bold uppercase tracking-wider border relative ${
-                isPendingAmount ? "bg-amber-500/10 text-amber-400 border-amber-500/30"
-                : ag._is_saida ? "bg-red-500/10 text-red-400 border-red-500/30"
-                : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-              }`}>
-                <span className={`absolute inset-0 rounded-full animate-pulse border ${isPendingAmount ? "border-amber-500/50" : ag._is_saida ? "border-red-500/50" : "border-emerald-500/50"}`} />
-                <StatusIcon className="h-3 w-3 relative z-10" />
-                <span className="relative z-10">{isPendingAmount ? "Pendente" : (ag._is_saida && ag._despesa_tipo === "comissao" ? "Retirado" : "Pago")}</span>
-              </span>
-            </div>
+            <p className={`font-heading text-[15px] font-semibold tabular-nums ${corValor}`}>
+              {ag._is_saida && "- "}{formatCurrency(comDesconto ? Math.max(0, ag.valor_fatura - Number(ag.valor_desconto_credito)) : ag.valor_fatura)}
+            </p>
+            <p className="font-body text-[11px] text-primary-foreground/55">
+              {comDesconto && <span className="mr-1 line-through">{formatCurrency(ag.valor_fatura)}</span>}
+              {statusLabel}
+            </p>
           </div>
-          <ChevronDown className={`h-4 w-4 shrink-0 text-primary-foreground/95 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+          <ChevronDown className={`h-4 w-4 shrink-0 text-primary-foreground/50 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
         </button>
 
         {isExpanded && (
-          <div className="border-t border-primary-foreground/[0.06] bg-primary-foreground/[0.02] px-4 py-3 space-y-3">
-            <div className="grid grid-cols-2 gap-3">
-              <Detail label={ag._is_saida ? "ID da Despesa" : "ID do Pedido (Original)"} value={ag.id.slice(0, 8) + "..."} />
-              <Detail label={ag._is_saida ? "Data do Gasto" : "Data Base do Agend."} value={`${formatDate(ag.data_agendamento || ag.data_fatura)}${ag.horario !== "00:00" ? ` às ${ag.horario}` : ""}`} />
+          <div className="bg-black/20 px-4 py-4 space-y-4">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+              <Detail label={ag._is_saida ? "ID da Despesa" : "ID do pedido"} value={ag.id.slice(0, 8) + "..."} />
+              <Detail label={ag._is_saida ? "Data do Gasto" : "Data do atendimento"} value={`${formatDate(ag.data_agendamento || ag.data_fatura)}${ag.horario !== "00:00" ? ` às ${ag.horario}` : ""}`} />
               {(ag.variacao || ag.observacao) && <Detail label="Detalhes / Origem" value={ag.variacao || ag.observacao} />}
               <Detail label="Método de Pagamento" value={
                 <span className="flex items-center gap-1.5">
@@ -1056,8 +1080,8 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                 </span>
               } />
               {!ag._is_saida && !ag._is_venda && <Detail label="Duração" value={`${ag.duracao_minutos} min`} />}
-              <Detail label={ag._is_saida ? "Valor da Saída" : "Valor Desta Fatura"} value={formatCurrency(ag.valor_fatura)} />
-              {!ag._is_saida && <Detail label="Valor Total Original" value={
+              <Detail label={ag._is_saida ? "Valor da Saída" : "Valor desta fatura"} value={formatCurrency(ag.valor_fatura)} />
+              {!ag._is_saida && <Detail label="Valor total" value={
                 Number(ag.valor_desconto_credito) > 0 ? (
                   <div className="flex items-center gap-2 mt-0.5">
                     <span className="text-primary-foreground/75 text-[12px] line-through">{formatCurrency(ag.valor || ag.valor_fatura)}</span>
@@ -1074,17 +1098,6 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                   } />
                 );
               })()}
-              <Detail label={ag._is_saida ? "Status" : "Status da Fatura"} value={
-                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-body text-[10px] font-bold uppercase tracking-wider border relative ${
-                  isPendingAmount ? "bg-amber-500/10 text-amber-400 border-amber-500/30"
-                  : ag._is_saida ? "bg-red-500/10 text-red-400 border-red-500/30"
-                  : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                }`}>
-                  <span className={`absolute inset-0 rounded-full animate-pulse border ${isPendingAmount ? "border-amber-500/50" : ag._is_saida ? "border-red-500/50" : "border-emerald-500/50"}`} />
-                  <StatusIcon className="h-3 w-3 relative z-10" />
-                  <span className="relative z-10">{isPendingAmount ? "Pendente" : (ag._is_saida && ag._despesa_tipo === "comissao" ? "Retirado" : "Pago")}</span>
-                </span>
-              } />
               {!ag._is_saida && !ag._is_venda && ag.status && <Detail label="Status do Serviço" value={ag.status.charAt(0).toUpperCase() + ag.status.slice(1)} />}
               {Number(ag.valor_desconto_credito) > 0 && <Detail label="Desc. de Crédito Utilizado" value={<span className="text-amber-400">- {formatCurrency(Number(ag.valor_desconto_credito))}</span>} />}
               {Number(ag.valor_gorjeta) > 0 && <Detail label="Gorjeta" value={<span className="text-brand-soft">{formatCurrency(Number(ag.valor_gorjeta))}</span>} />}
@@ -1104,7 +1117,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
               {onEdit && !ag._is_saida && !ag._is_venda && !ag._faturaId?.includes("-hist-") && (
                 <button
                   onClick={(e) => { e.stopPropagation(); onEdit(ag); }}
-                  className="px-3 py-1.5 rounded-lg bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 font-body text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+                  className="px-3.5 py-2 rounded-full bg-primary-foreground/[0.08] text-primary-foreground/90 hover:bg-primary-foreground/[0.14] font-body text-[12px] font-medium flex items-center gap-1.5 transition-colors"
                 >
                   <Edit3 className="w-3.5 h-3.5" /> Editar
                 </button>
@@ -1118,7 +1131,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                     handleDelete(ag.id, ag._is_saida ? "despesas" : ag._is_venda ? "vendas" : "agendamentos");
                   }
                 }}
-                className="px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 font-body text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+                className="px-3.5 py-2 rounded-full bg-red-400/10 text-red-300 hover:bg-red-400/20 font-body text-[12px] font-medium flex items-center gap-1.5 transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" /> {ag._faturaId?.includes("-hist-") ? "Reverter" : "Excluir"}
               </button>
@@ -1141,18 +1154,18 @@ Qualquer dúvida, estamos à disposição! 🙏`;
     <div className="space-y-4">
       {/* Summary cards */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/[0.12] via-emerald-500/[0.05] to-transparent p-4 shadow-[0_4px_16px_-8px_hsl(142_76%_45%/0.3)]">
+        <div className="rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/[0.12] via-emerald-500/[0.05] to-transparent p-3 sm:p-4 shadow-[0_4px_16px_-8px_hsl(142_76%_45%/0.3)]">
           <p className="font-body text-[11px] text-emerald-400/70 uppercase tracking-wider">Total Recebido</p>
-          <p className="font-heading text-lg font-bold text-emerald-400 mt-1">{formatCurrency(totalPago)}</p>
+          <p className="whitespace-nowrap font-heading text-[13px] min-[420px]:text-[15px] sm:text-lg font-bold tabular-nums text-emerald-400 mt-1">{formatCurrency(totalPago)}</p>
         </div>
-        <div className="rounded-2xl border border-sky-500/25 bg-gradient-to-br from-sky-500/[0.12] via-sky-500/[0.05] to-transparent p-4 shadow-[0_4px_16px_-8px_hsl(199_89%_48%/0.3)]">
+        <div className="rounded-2xl border border-sky-500/25 bg-gradient-to-br from-sky-500/[0.12] via-sky-500/[0.05] to-transparent p-3 sm:p-4 shadow-[0_4px_16px_-8px_hsl(199_89%_48%/0.3)]">
           <p className="font-body text-[11px] text-sky-400/70 uppercase tracking-wider">Saldo Líquido</p>
-          <p className="font-heading text-lg font-bold text-sky-400 mt-1">{formatCurrency(saldoLiquido)}</p>
+          <p className="whitespace-nowrap font-heading text-[13px] min-[420px]:text-[15px] sm:text-lg font-bold tabular-nums text-sky-400 mt-1">{formatCurrency(saldoLiquido)}</p>
           {totalDespesas > 0 && <p className="font-body text-[10px] text-brand-soft/70 mt-0.5">-{formatCurrency(totalDespesas)} em despesas</p>}
         </div>
-        <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/[0.12] via-amber-500/[0.05] to-transparent p-4 shadow-[0_4px_16px_-8px_hsl(38_92%_50%/0.3)]">
+        <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/[0.12] via-amber-500/[0.05] to-transparent p-3 sm:p-4 shadow-[0_4px_16px_-8px_hsl(38_92%_50%/0.3)]">
           <p className="font-body text-[11px] text-amber-400/70 uppercase tracking-wider">Pendente</p>
-          <p className="font-heading text-lg font-bold text-amber-400 mt-1">{formatCurrency(totalPendente)}</p>
+          <p className="whitespace-nowrap font-heading text-[13px] min-[420px]:text-[15px] sm:text-lg font-bold tabular-nums text-amber-400 mt-1">{formatCurrency(totalPendente)}</p>
         </div>
       </div>
 
@@ -1239,40 +1252,47 @@ Qualquer dúvida, estamos à disposição! 🙏`;
           <>
             {groupedFaturas.groups.length === 0 && groupedFaturas.saidas.length === 0 && <EmptyState />}
 
-            {groupedFaturas.groups.map(group => {
+            {gruposVisiveis.map(group => {
               const isExpandedGroup = !!debouncedSearch.trim() || expandedGroups.has(group.key);
               return (
-                <div key={group.key} className="space-y-1.5">
-                  {/* Group header */}
-                  <div className="flex items-center gap-2 rounded-xl bg-primary-foreground/[0.04] border border-primary-foreground/[0.07] hover:border-primary-foreground/[0.12] transition-all overflow-hidden">
+                <div
+                  key={group.key}
+                  className={`overflow-hidden rounded-2xl border transition-colors ${
+                    isExpandedGroup
+                      ? "border-brand/40 bg-primary-foreground/[0.06]"
+                      : "border-transparent bg-primary-foreground/[0.05] hover:bg-primary-foreground/[0.07]"
+                  }`}
+                >
+                  {/* Cabeçalho da cliente */}
+                  <div className="flex flex-col sm:flex-row sm:items-center">
                     <button
                       onClick={() => toggleGroup(group.key)}
-                      className="flex items-center gap-2.5 px-3 py-2.5 flex-1 min-w-0 text-left"
+                      aria-expanded={isExpandedGroup}
+                      className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3.5 text-left"
                     >
-                      <div className="w-7 h-7 rounded-full bg-brand/12 border border-brand/25 flex items-center justify-center shrink-0">
-                        <Users className="h-3.5 w-3.5 text-gold/80" />
+                      <ClienteAvatar nome={group.clienteNome} className="h-11 w-11 text-[14px]" />
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words font-heading text-[15px] font-semibold leading-snug text-primary-foreground">{group.clienteNome}</p>
+                        <p className="mt-0.5 font-body text-[12px] text-primary-foreground/60">
+                          {group.countPendente > 0
+                            ? `${group.countPendente} pendente${group.countPendente > 1 ? "s" : ""}`
+                            : "Nenhuma pendência"}
+                          {group.countPendente > 0 && group.totalPago > 0 && (
+                            <span className="block whitespace-nowrap sm:inline"><span className="hidden sm:inline"> · </span>já pagou {formatCurrency(group.totalPago)}</span>
+                          )}
+                        </p>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <span className="font-body text-[13px] font-semibold text-primary-foreground text-left break-words">{group.clienteNome}</span>
-                        <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                          {group.totalPago > 0 && (
-                            <span className="font-heading text-[11px] font-bold text-emerald-400/80" title="Já pago">✓ {formatCurrency(group.totalPago)}</span>
-                          )}
-                          {group.totalPendente > 0 && (
-                            <span className="font-heading text-[12px] font-bold text-amber-300">{formatCurrency(group.totalPendente)}</span>
-                          )}
-                          {group.countPendente > 0 ? (
-                            <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 font-body text-[10px] font-bold text-amber-300">
-                              {group.countPendente} pendente{group.countPendente > 1 ? "s" : ""}
-                            </span>
-                          ) : (
-                            <span className="rounded-full bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 font-body text-[10px] font-bold text-emerald-400">Em dia ✓</span>
-                          )}
-                        </div>
+                      <div className="shrink-0 text-right">
+                        <p className={`font-heading text-[17px] font-semibold leading-tight tabular-nums ${group.countPendente > 0 ? "text-amber-300" : "text-emerald-300"}`}>
+                          {formatCurrency(group.countPendente > 0 ? group.totalPendente : group.totalPago)}
+                        </p>
+                        <p className="font-body text-[11px] text-primary-foreground/55">{group.countPendente > 0 ? "a receber" : "em dia"}</p>
                       </div>
-                      <ChevronDown className={`h-4 w-4 shrink-0 text-primary-foreground/50 transition-transform duration-200 ${!isExpandedGroup ? "" : "rotate-180"}`} />
+                      <ChevronDown className={`h-4 w-4 shrink-0 text-primary-foreground/50 transition-transform duration-200 ${isExpandedGroup ? "rotate-180" : ""}`} />
                     </button>
 
+                    {/* Ações */}
+                    <div className="flex gap-2 px-4 pb-3.5 sm:shrink-0 sm:pb-0 sm:pl-0">
                     {group.countPendente > 0 && (
                       <button
                         onClick={(e) => {
@@ -1300,11 +1320,11 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                           setSmartPayModal({ clienteNome: group.clienteNome, pendentes });
                           setPayMode("livre"); setPayValor(""); setPayForma("pix"); setPayObs(""); setPaySelectedIds([]);
                         }}
-                        className="shrink-0 flex items-center gap-1.5 border-l border-primary-foreground/[0.07] px-3 py-2.5 hover:bg-amber-500/10 transition-all group"
+                        className="ios-press flex flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 py-2 font-body text-[12px] sm:flex-none bg-brand font-semibold text-white hover:bg-brand/90"
                         title="Registrar pagamento"
                       >
-                        <Wallet className="h-4 w-4 text-amber-400/70 group-hover:text-amber-300 transition-colors" />
-                        <span className="font-body text-[10px] font-bold text-amber-400/70 group-hover:text-amber-300 uppercase tracking-wider transition-colors hidden sm:block">Pagar</span>
+                        <Wallet className="h-3.5 w-3.5" />
+                        Pagar
                       </button>
                     )}
 
@@ -1316,17 +1336,15 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                           handleEnviarCobrancaWpp(group);
                         }}
                         disabled={wppLoadingKey === group.key}
-                        className="shrink-0 flex items-center gap-1.5 border-l border-primary-foreground/[0.07] px-3 py-2.5 hover:bg-green-500/10 transition-all group disabled:opacity-50"
+                        className="ios-press flex flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 py-2 font-body text-[12px] sm:flex-none bg-green-400/10 font-medium text-green-300 hover:bg-green-400/20 disabled:opacity-50"
                         title="Enviar cobrança via WhatsApp"
                       >
                         {wppLoadingKey === group.key ? (
-                          <div className="h-4 w-4 border-2 border-green-400/40 border-t-green-400 rounded-full animate-spin" />
+                          <div className="h-3.5 w-3.5 border-2 border-green-400/40 border-t-green-400 rounded-full animate-spin" />
                         ) : (
-                          <WhatsAppIcon className="h-4 w-4 text-green-500/70 group-hover:text-green-400 transition-colors" />
+                          <WhatsAppIcon className="h-3.5 w-3.5" />
                         )}
-                        <span className="font-body text-[10px] font-bold text-green-500/70 group-hover:text-green-400 uppercase tracking-wider transition-colors hidden sm:block">
-                          {wppLoadingKey === group.key ? "Enviando..." : "Cobrar"}
-                        </span>
+                        {wppLoadingKey === group.key ? "Enviando..." : "Cobrar"}
                       </button>
                     )}
 
@@ -1377,21 +1395,20 @@ Qualquer dúvida, estamos à disposição! 🙏`;
                         });
                         setPaymentLinkOpen(true);
                       }}
-                      className="shrink-0 flex items-center gap-1.5 border-l border-primary-foreground/[0.07] px-3 py-2.5 hover:bg-brand/10 transition-all group"
+                      className="ios-press flex flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 py-2 font-body text-[12px] sm:flex-none bg-primary-foreground/[0.08] font-medium text-primary-foreground/90 hover:bg-primary-foreground/[0.14]"
                       title="Gerar link de pagamento para este cliente"
                     >
-                      <Link2 className="h-4 w-4 text-gold/75 group-hover:text-brand-soft transition-colors" />
-                      <span className="font-body text-[10px] font-bold text-gold/75 group-hover:text-brand-soft uppercase tracking-wider transition-colors hidden sm:block">
-                        Link
-                      </span>
+                      <Link2 className="h-3.5 w-3.5" />
+                      Link
                     </button>
+                    </div>
                   </div>
 
                   {/* Group faturas */}
                   {isExpandedGroup && (
-                    <div className="space-y-1.5 pl-2 border-l border-primary-foreground/[0.06] ml-3">
+                    <div className="divide-y divide-primary-foreground/[0.07] border-t border-primary-foreground/[0.07] bg-black/15">
                       {group.faturas.map(ag => (
-                        <div key={ag._faturaId}>{renderFaturaCard(ag)}</div>
+                        <div key={ag._faturaId}>{renderFaturaCard(ag, true)}</div>
                       ))}
                     </div>
                   )}
@@ -1400,14 +1417,14 @@ Qualquer dúvida, estamos à disposição! 🙏`;
             })}
 
             {/* Saidas section in grouped view */}
-            {groupedFaturas.saidas.length > 0 && (
+            {saidasVisiveis.length > 0 && (
               <div className="space-y-1.5 pt-1">
                 <div className="flex items-center gap-2">
                   <div className="flex-1 h-px bg-red-500/20" />
                   <span className="font-body text-[10px] text-red-400/60 uppercase tracking-wider shrink-0">📤 Saídas ({groupedFaturas.saidas.length})</span>
                   <div className="flex-1 h-px bg-red-500/20" />
                 </div>
-                {groupedFaturas.saidas.map(ag => (
+                {saidasVisiveis.map(ag => (
                   <div key={ag._faturaId}>{renderFaturaCard(ag)}</div>
                 ))}
               </div>
@@ -1429,7 +1446,7 @@ Qualquer dúvida, estamos à disposição! 🙏`;
               </div>
             )}
 
-            {searchSortedFaturas.map((ag, idx) => {
+            {searchSortedFaturas.slice(0, limite).map((ag, idx) => {
               const isPend = ag.fatura_tipo === "pendente" && !["cancelado", "falta"].includes(ag.status);
               const prevIsPend = idx > 0 && searchSortedFaturas[idx - 1].fatura_tipo === "pendente" && !["cancelado", "falta"].includes(searchSortedFaturas[idx - 1].status);
               const showPaidDivider = !!debouncedSearch.trim() && !isPend && prevIsPend;
@@ -1451,7 +1468,33 @@ Qualquer dúvida, estamos à disposição! 🙏`;
         )}
       </div>
 
-      {(hasMoreVendas || hasMoreDespesas) && (
+      {faltamMostrar > 0 && (
+        <div className="flex flex-col items-center gap-2.5 pt-2">
+          <p className="font-body text-[12px] text-primary-foreground/60">
+            Mostrando {totalItens - faltamMostrar} de {totalItens}
+          </p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setVisiveis((v) => v + proximoLote)}
+              className="ios-press rounded-full bg-brand px-5 py-2.5 font-body text-[13px] font-semibold text-white hover:bg-brand/90"
+            >
+              Carregar mais {proximoLote}
+            </button>
+            {faltamMostrar > proximoLote && (
+              <button
+                type="button"
+                onClick={() => setVisiveis(Infinity)}
+                className="ios-press rounded-full bg-primary-foreground/[0.08] px-5 py-2.5 font-body text-[13px] font-medium text-primary-foreground/90 hover:bg-primary-foreground/[0.14]"
+              >
+                Ver tudo
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {faltamMostrar === 0 && (hasMoreVendas || hasMoreDespesas) && (
         <div className="pt-2 pb-4 flex justify-center">
           <Button
             onClick={() => {
@@ -1467,14 +1510,14 @@ Qualquer dúvida, estamos à disposição! 🙏`;
       )}
 
       <p className="text-center font-body text-[11px] text-primary-foreground/85 pb-4">
-        Exibindo {filtered.length} faturas de {localAgendamentos.length} pedidos
+        {filtered.length} faturas de {localAgendamentos.length} pedidos
       </p>
 
       {/* ── SMART PAYMENT MODAL ───────────────────────────────────────────── */}
       {smartPayModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/65 backdrop-blur-sm" onClick={() => !payLoading && setSmartPayModal(null)} />
-          <div className="relative w-full max-w-md rounded-2xl border border-gold/25 bg-[hsl(var(--primary))] shadow-[0_24px_64px_-12px_hsl(var(--brand)/0.45)] overflow-hidden max-h-[92vh] flex flex-col">
+          <div className="relative w-full max-w-md rounded-[28px] border border-white/10 bg-charcoal shadow-2xl shadow-black/60 overflow-hidden max-h-[92vh] flex flex-col">
 
             {/* Modal Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-primary-foreground/[0.07] bg-gradient-to-r from-brand/[0.08] to-transparent">
@@ -1724,8 +1767,8 @@ Qualquer dúvida, estamos à disposição! 🙏`;
 
 const Detail = ({ label, value }: { label: string; value: React.ReactNode }) => (
   <div>
-    <p className="font-body text-[11px] text-primary-foreground/95">{label}</p>
-    <div className="font-body text-[12px] text-primary-foreground/80 mt-0.5">{value}</div>
+    <p className="font-body text-[11px] text-primary-foreground/55">{label}</p>
+    <div className="font-body text-[13px] text-primary-foreground/90 mt-0.5">{value}</div>
   </div>
 );
 

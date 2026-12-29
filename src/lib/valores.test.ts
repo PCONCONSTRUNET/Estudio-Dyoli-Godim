@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fetchAllRows } from "./fetch-all";
-import { distribuirPagamentos } from "./faturas";
+import { distribuirPagamentos, isAtendimentoPagoPorLink, isHistoricoPagoPorLink, vendasPagasPorLink } from "./faturas";
 
 describe("fetchAllRows", () => {
   it("junta todas as páginas além de 1.000 linhas", async () => {
@@ -44,5 +44,24 @@ describe("distribuirPagamentos", () => {
   it("estorno novo não gera valor a mais", () => {
     const r = distribuirPagamentos(100, [h(100, ANTES1), h(50, DEPOIS1), h(-50, DEPOIS2)]);
     expect(r).toMatchObject({ anterior: 100, pagamentos: [] });
+  });
+});
+
+describe("pago pelo link", () => {
+  it("reconhece o link e não confunde com pagamento manual ou direto no app", () => {
+    expect(isHistoricoPagoPorLink({ observacao: "Link MP #123 · Tatuagem" })).toBe(true);
+    expect(isHistoricoPagoPorLink({ observacao: "pagou em dinheiro" })).toBe(false);
+    expect(isAtendimentoPagoPorLink({ payment_id: "123:abc" })).toBe(true);
+    expect(isAtendimentoPagoPorLink({ origem: "link_pagamento" })).toBe(true);
+    expect(isAtendimentoPagoPorLink({ origem: "app", payment_id: "123" })).toBe(false);
+  });
+
+  it("lista só vendas de links realmente pagos", () => {
+    const abatidas = [{ id: "v1", tipo: "venda" }, { id: "a1", tipo: "agendamento" }];
+    expect([...vendasPagasPorLink([
+      { status: "pago", faturas_abatidas: abatidas },
+      { status: "pendente", faturas_abatidas: [{ id: "v2", tipo: "venda" }] },
+      { status: "pago", faturas_abatidas: null },
+    ])]).toEqual(["v1"]);
   });
 });

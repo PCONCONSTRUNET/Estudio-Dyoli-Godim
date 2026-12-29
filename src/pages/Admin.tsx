@@ -46,6 +46,7 @@ import AnamneseTab from "@/components/AnamneseTab";
 import AvaliacoesTab from "@/components/AvaliacoesTab";
 import RelatoriosTab from "@/components/RelatoriosTab";
 import { Star } from "lucide-react";
+import { AgendamentoCardContent, AgendamentoDetalhes } from "@/components/AgendamentoVisual";
 import AdminDashboard from "@/components/AdminDashboard";
 import PaymentLinkModal, { type PaymentLinkInitialClient } from "@/components/PaymentLinkModal";
 import { useAdminNotifications } from "@/hooks/use-admin-notifications";
@@ -263,11 +264,8 @@ const SwipeableTimelineCard = ({
   idx,
   cardHeight,
   topOffset,
-  isCancelado,
   barColor,
-  duracao,
   endTimeString,
-  startingApptsLength,
   clientName,
   onClick,
   onDelete,
@@ -290,7 +288,7 @@ const SwipeableTimelineCard = ({
         marginTop: topOffset,
         zIndex: 10 + idx 
       }}
-      className="group/card flex flex-col relative overflow-hidden mb-2 w-full shadow-md rounded-xl"
+      className="group/card flex flex-col relative overflow-hidden mb-2 w-full rounded-2xl"
     >
       <motion.div
         drag="x"
@@ -307,42 +305,11 @@ const SwipeableTimelineCard = ({
             onClick(a);
           }}
           style={{ minHeight: Math.max(cardHeight, 88) }}
-          className="w-full shrink-0 flex-1 relative overflow-hidden rounded-xl bg-[#1A1A1A]/60 backdrop-blur-md border border-white/10 hover:border-white/20 hover:bg-[#1E1E1E]/70 shadow-sm transition-colors cursor-pointer"
+          className="w-full shrink-0 flex-1 relative overflow-hidden rounded-2xl bg-[#262626] border border-white/[0.08] hover:border-white/20 hover:bg-[#2c2c2c] transition-colors cursor-pointer"
         >
-          <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${barColor}`} />
+          <div className={`absolute left-0 top-0 bottom-0 w-1 ${barColor}`} />
           
-          <div className="pl-3.5 pr-2 py-2.5 h-full flex flex-col min-w-0">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2 mb-1 min-w-0 flex-1">
-                <span className="font-heading text-[12px] font-bold text-primary-foreground/90">{a.horario} - {endTimeString}</span>
-                <span className="px-1.5 py-0.5 rounded text-[10px] bg-primary-foreground/[0.05] text-primary-foreground/50 border border-primary-foreground/10">{duracao}min</span>
-                {a.origem === "whatsapp_bot" && (
-                  <span className="text-green-400" title="Origem: WhatsApp"><WhatsAppIcon className="h-3 w-3" /></span>
-                )}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5 min-w-0 mt-0.5">
-              <p className="font-heading text-[14px] font-semibold text-primary-foreground truncate flex-1">
-                {clientName}
-              </p>
-            </div>
-
-            <p className="font-body text-[11px] text-primary-foreground/60 truncate mt-1">
-              {a.servico}{a.variacao ? ` · ${a.variacao}` : ""}
-            </p>
-            
-            <div className="flex items-center gap-2 mt-auto pt-2">
-              {Number(a.valor_desconto_credito) > 0 ? (
-                <span className="font-heading text-[12px] font-bold text-green-400">R$ {Math.max(0, Number(a.valor) - Number(a.valor_desconto_credito)).toFixed(2).replace(".", ",")}</span>
-              ) : (
-                <span className="font-heading text-[12px] font-bold text-red-400">R$ {Number(a.valor).toFixed(2).replace(".", ",")}</span>
-              )}
-              {(Number(a.valor_pago || 0) + Number(a.valor_desconto_credito || 0)) < Number(a.valor) && !isCancelado && (
-                <span className="font-body text-[11px] font-semibold text-orange-400/80">(Falta R$ {(Number(a.valor) - Number(a.valor_pago || 0) - Number(a.valor_desconto_credito || 0)).toFixed(2).replace(".", ",")})</span>
-              )}
-            </div>
-          </div>
+          <AgendamentoCardContent a={a} clientName={clientName} endTime={endTimeString} />
         </article>
 
         {/* Action Buttons Container */}
@@ -2136,18 +2103,18 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                   const startMins = timeToMinutes(a.horario);
                                   const duracao = a.duracao_minutos || 60;
                                   const slotsSpan = duracao / INTERVAL_MINS;
-                                  const cardHeight = Math.max(50, (slotsSpan * 50) + ((slotsSpan - 1) * 2));
+                                  // Cresce com a duração, com teto: atendimento longo não vira um bloco vazio
+                                  const cardHeight = Math.min(112, Math.max(50, (slotsSpan * 50) + ((slotsSpan - 1) * 2)));
                                   const offsetMins = startMins - slotMins;
                                   const topOffset = (offsetMins / INTERVAL_MINS) * 52;
                                   const endTimeString = calcFim(a.horario, duracao);
                                   
-                                  const isCancelado = a.status === "cancelado" || a.status === "falta";
                                   const barColor = a.status === "confirmado"
-                                    ? "bg-blue-500"
+                                    ? "bg-sky-400"
                                     : a.status === "concluido"
-                                    ? "bg-green-500"
+                                    ? "bg-emerald-400"
                                     : a.status === "cancelado"
-                                    ? "bg-rose"
+                                    ? "bg-red-400"
                                     : a.status === "falta"
                                     ? "bg-orange-500"
                                     : "bg-primary-foreground/15";
@@ -2159,11 +2126,8 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                       idx={idx}
                                       cardHeight={cardHeight}
                                       topOffset={topOffset}
-                                      isCancelado={isCancelado}
                                       barColor={barColor}
-                                      duracao={duracao}
                                       endTimeString={endTimeString}
-                                      startingApptsLength={startingAppts.length}
                                       clientName={getClientName(a.user_id, a.cliente_nome)}
                                       onClick={(appt: any) => setDetalheAgendamento(appt)}
                                       onDelete={deleteAgendamento}
@@ -2182,185 +2146,28 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
 
               {/* Modal de detalhes do agendamento */}
               <Dialog open={!!detalheAgendamento} onOpenChange={(o) => !o && setDetalheAgendamento(null)}>
-                <DialogContent className="w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] sm:max-w-md max-h-[calc(100dvh-1rem)] overflow-y-auto overflow-x-hidden rounded-2xl border border-gold/20 bg-charcoal p-4 sm:p-5">
-                  <DialogHeader>
-                    <DialogTitle className="font-heading text-[17px] font-semibold text-primary-foreground">
-                      Detalhes do agendamento
-                    </DialogTitle>
+                <DialogContent aria-describedby={undefined} className="block w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] sm:max-w-md max-h-[calc(100dvh-1rem)] overflow-y-auto overflow-x-hidden rounded-[28px] border border-white/10 bg-charcoal p-0 sm:p-0">
+                  <DialogHeader className="sr-only">
+                    <DialogTitle>Detalhes do agendamento</DialogTitle>
                   </DialogHeader>
                   {detalheAgendamento && (() => {
                     const a = detalheAgendamento;
                     const cliente = clientes.find((c) => c.id === a.user_id);
-                    const valorPago = Number(a.valor_pago || 0);
-                    const valorTotal = Number(a.valor);
-                    const valorDescontoCredito = Number(a.valor_desconto_credito || 0);
-                    const restante = Math.max(0, valorTotal - valorPago - valorDescontoCredito);
                     return (
-                      <div className="space-y-3">
-                        {/* Cliente */}
-                        <div className="rounded-2xl border border-brand/20 bg-brand/5 p-3">
-                          <p className="font-body text-[11px] uppercase tracking-wider text-gold/70 mb-1">Cliente</p>
-                          <p className="font-heading text-[16px] font-semibold text-primary-foreground">{getClientName(a.user_id, a.cliente_nome)}</p>
-                          {cliente?.whatsapp && (
-                            <a
-                              href={`https://wa.me/${normalizeWhatsappNumber(cliente.whatsapp)}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="mt-1 inline-flex items-center gap-1.5 font-body text-[12px] text-green-400 hover:text-green-300"
-                            >
-                              <WhatsAppIcon className="h-3.5 w-3.5" />
-                              {formatWhatsapp(cliente.whatsapp)}
-                            </a>
-                          )}
-                        </div>
-
-                        {/* Serviço + data/hora */}
-                        <div className="grid grid-cols-2 gap-2">
-                          <div className="col-span-2 rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.04] p-3">
-                            <p className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/55 mb-1">Serviço</p>
-                            <p className="font-body text-[14px] font-medium text-primary-foreground">{a.servico}{a.variacao ? ` · ${a.variacao}` : ""}</p>
-                            <p className="font-body text-[11px] text-primary-foreground/50 mt-0.5">Duração: {a.duracao_minutos || 60} min{(a as any).foi_estendido ? " (estendido)" : ""}</p>
-                          </div>
-                          <div className="rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.04] p-3">
-                            <p className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/55 mb-1">Data</p>
-                            <p className="font-body text-[13px] font-medium text-primary-foreground">{formatDate(a.data_agendamento)}</p>
-                          </div>
-                          <div className="rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.04] p-3">
-                            <p className="font-body text-[11px] uppercase tracking-wider text-primary-foreground/55 mb-1">Horário</p>
-                            <p className="font-body text-[13px] font-medium text-primary-foreground">{a.horario}</p>
-                          </div>
-                        </div>
-
-                        {/* Observações */}
-                        {a.observacao && (
-                          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
-                            <p className="font-body text-[11px] uppercase tracking-wider text-amber-400/80 mb-1">📝 Observações do cliente</p>
-                            <p className="font-body text-[13px] text-amber-100/95 leading-relaxed whitespace-pre-wrap break-words">{a.observacao}</p>
-                          </div>
-                        )}
-
-                        {/* Pagamento */}
-                        <div className="rounded-xl border border-brand/15 bg-gradient-to-br from-brand/[0.08] to-brand/[0.02] p-3 space-y-1.5">
-                          <p className="font-body text-[11px] uppercase tracking-wider text-gold/70">Pagamento</p>
-                          <div className="flex items-center justify-between">
-                            <p className="font-body text-[12px] text-primary-foreground/60">Valor total</p>
-                            <p className="font-heading text-[15px] font-semibold text-gold">R$ {valorTotal.toFixed(2).replace(".", ",")}</p>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <p className="font-body text-[12px] text-primary-foreground/60">Já recebido</p>
-                            <p className="font-body text-[13px] font-medium text-green-400">R$ {valorPago.toFixed(2).replace(".", ",")}</p>
-                          </div>
-                          {restante > 0 && (
-                            <div className="flex items-center justify-between border-t border-gold/10 pt-1.5">
-                              <p className="font-body text-[12px] text-primary-foreground/60">A receber</p>
-                              <p className="font-body text-[13px] font-medium text-red-400">R$ {restante.toFixed(2).replace(".", ",")}</p>
-                            </div>
-                          )}
-                          {(a.valor_gorjeta || a.valor_troco || a.valor_credito || (a as any).valor_desconto_credito) ? (
-                            <div className="border-t border-gold/10 pt-1.5 mt-1.5 space-y-1.5">
-                              {Number((a as any).valor_desconto_credito) > 0 && (
-                                <div className="flex items-center justify-between rounded-lg bg-blue-500/10 border border-blue-400/20 px-2 py-1.5">
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="text-[12px]">💳</span>
-                                    <p className="font-body text-[12px] text-blue-300 font-medium">Desconto crédito a haver</p>
-                                  </div>
-                                  <p className="font-body text-[12px] font-bold text-blue-300">- R$ {Number((a as any).valor_desconto_credito).toFixed(2).replace(".", ",")}</p>
-                                </div>
-                              )}
-                              {Number(a.valor_gorjeta) > 0 && (
-                                <div className="flex items-center justify-between">
-                                  <p className="font-body text-[12px] text-primary-foreground/60">Gorjeta (extra)</p>
-                                  <p className="font-body text-[12px] font-medium text-brand-soft">R$ {Number(a.valor_gorjeta).toFixed(2).replace(".", ",")}</p>
-                                </div>
-                              )}
-                              {Number(a.valor_troco) > 0 && (
-                                <div className="flex items-center justify-between">
-                                  <p className="font-body text-[12px] text-primary-foreground/60">Troco pago</p>
-                                  <p className="font-body text-[12px] font-medium text-blue-400">R$ {Number(a.valor_troco).toFixed(2).replace(".", ",")}</p>
-                                </div>
-                              )}
-                              {Number(a.valor_credito) > 0 && (
-                                <div className="flex items-center justify-between">
-                                  <p className="font-body text-[12px] text-primary-foreground/60">Crédito concedido</p>
-                                  <p className="font-body text-[12px] font-medium text-green-400">R$ {Number(a.valor_credito).toFixed(2).replace(".", ",")}</p>
-                                </div>
-                              )}
-                              {Number((a as any).valor_desconto_credito) > 0 && (
-                                <div className="flex items-center justify-between border-t border-blue-400/20 pt-1.5">
-                                  <p className="font-body text-[12px] font-semibold text-primary-foreground/70">Total efetivo cobrado</p>
-                                  <p className="font-heading text-[14px] font-bold text-green-300">
-                                    R$ {Math.max(0, valorTotal - Number((a as any).valor_desconto_credito)).toFixed(2).replace(".", ",")}
-                                  </p>
-                                </div>
-                              )}
-                            </div>
-                          ) : null}
-                          <div className="flex items-center justify-between border-t border-gold/10 pt-1.5 mt-1.5">
-                            <p className="font-body text-[12px] text-primary-foreground/60">Forma</p>
-                            <p className="font-body text-[12px] font-medium text-primary-foreground">{formatFormaPagamento(a.forma_pagamento)}</p>
-                          </div>
-                        </div>
-
-                        {/* Status + origem */}
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {statusBadge(a.status)}
-                          {pagamentoBadge(a)}
-                          {a.origem === "whatsapp_bot" && (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-green-500/30 bg-green-500/10 px-2 py-0.5 font-body text-[11px] font-semibold uppercase tracking-wide text-green-400">
-                              <WhatsAppIcon className="h-3 w-3" /> WhatsApp
-                            </span>
-                          )}
-                          {a.origem === "admin_manual" && (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-brand/30 bg-brand/10 px-2 py-0.5 font-body text-[11px] font-semibold uppercase tracking-wide text-brand-soft">Presencial</span>
-                          )}
-                          {a.origem === "app" && (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-blue-400/30 bg-blue-400/10 px-2 py-0.5 font-body text-[11px] font-semibold uppercase tracking-wide text-blue-400">App</span>
-                          )}
-                        </div>
-
-                        {/* Metadados */}
-                        <div className="rounded-xl border border-primary-foreground/[0.06] bg-primary-foreground/[0.02] p-3 space-y-1">
-                          <div className="flex items-center justify-between">
-                            <p className="font-body text-[11px] text-primary-foreground/55">Criado em</p>
-                            <p className="font-body text-[11px] text-primary-foreground/70">{new Date(a.created_at).toLocaleString("pt-BR")}</p>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <p className="font-body text-[11px] text-primary-foreground/55">ID</p>
-                            <p className="font-body text-[11px] text-primary-foreground/55 font-mono">{a.id.slice(0, 8)}</p>
-                          </div>
-                        </div>
-
-                        {a.status !== "cancelado" && a.status !== "falta" && (
-                          <button
-                            type="button"
-                            onClick={() => handleEnviarConfirmacaoWpp(a)}
-                            disabled={sendingConfirmacaoId === a.id}
-                            className="w-full flex items-center justify-center gap-2 rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-2.5 font-body text-[12px] font-medium text-green-400 hover:bg-green-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                          >
-                            {sendingConfirmacaoId === a.id ? (
-                              <>
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Enviando confirmação...
-                              </>
-                            ) : (
-                              <>
-                                <WhatsAppIcon className="h-3.5 w-3.5" /> Enviar confirmação via WhatsApp (API)
-                              </>
-                            )}
-                          </button>
-                        )}
-
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => openEditAgendamento(a)}
-                            className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-blue-500/30 bg-blue-500/10 px-4 py-2.5 font-body text-[12px] font-medium text-blue-400 hover:bg-blue-500/20 transition-all"
-                          >
-                            <Edit2 className="h-3.5 w-3.5" /> Editar Agendamento
-                          </button>
-                          {a.status !== "cancelado" && a.status !== "falta" && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const restante = Math.max(
+                      <AgendamentoDetalhes
+                        a={a}
+                        clientName={getClientName(a.user_id, a.cliente_nome)}
+                        endTime={calcFim(a.horario, a.duracao_minutos || 60)}
+                        formaPagamento={formatFormaPagamento(a.forma_pagamento)}
+                        whatsapp={cliente?.whatsapp ? {
+                          label: formatWhatsapp(cliente.whatsapp),
+                          href: `https://wa.me/${normalizeWhatsappNumber(cliente.whatsapp)}`,
+                        } : null}
+                        enviando={sendingConfirmacaoId === a.id}
+                        onEnviarConfirmacao={() => handleEnviarConfirmacaoWpp(a)}
+                        onEditar={() => openEditAgendamento(a)}
+                        onGerarLink={() => {
+                          const restante = Math.max(
                                   0,
                                   Math.round(
                                     (Number(a.valor || 0) -
@@ -2379,23 +2186,13 @@ const AdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                                   initialDescricao: a.variacao ? `${a.servico} · ${a.variacao}` : a.servico,
                                 });
                                 setAgendaLinkOpen(true);
-                              }}
-                              className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-brand/30 bg-brand/10 px-4 py-2.5 font-body text-[12px] font-medium text-brand-soft hover:bg-brand/20 transition-all"
-                            >
-                              <Link2 className="h-3.5 w-3.5" /> Gerar Link
-                            </button>
-                          )}
-                        </div>
-
-                        {cliente && (
-                          <button
-                            onClick={() => { setDetalheAgendamento(null); setTab("clientes"); setSelectedClient(cliente.id); }}
-                            className="w-full flex items-center justify-center gap-2 rounded-xl border border-brand/30 bg-brand/10 px-4 py-2.5 font-body text-[12px] font-medium text-brand-soft hover:bg-brand/20 transition-all"
-                          >
-                            <Users className="h-3.5 w-3.5" /> Ver perfil completo do cliente
-                          </button>
-                        )}
-                      </div>
+                        }}
+                        onVerPerfil={cliente ? () => {
+                          setDetalheAgendamento(null);
+                          setTab("clientes");
+                          setSelectedClient(cliente.id);
+                        } : undefined}
+                      />
                     );
                   })()}
                 </DialogContent>
