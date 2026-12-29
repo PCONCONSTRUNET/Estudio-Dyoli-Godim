@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
   Search, CreditCard, Barcode, Clock, CheckCircle, XCircle,
-  ChevronDown, ChevronUp, Filter, AlertCircle, Trash2, Wallet,
+  ChevronDown, ChevronUp, AlertCircle, Trash2, Wallet,
   Edit3, DollarSign, Zap, ListChecks, X, Users, Link2,
 } from "lucide-react";
 import pixIcon from "@/assets/pix-icon.png";
@@ -106,6 +106,16 @@ interface GroupedFaturasResult {
 }
 
 const PRIMEIRA_PAGINA = 30;
+
+const FILTROS_STATUS: { value: StatusFilter; label: string; dot?: string }[] = [
+  { value: "todos", label: "Todos" },
+  { value: "pendente", label: "Pendente", dot: "bg-amber-400" },
+  { value: "confirmado", label: "Confirmado", dot: "bg-sky-400" },
+  { value: "concluido", label: "Concluído", dot: "bg-emerald-400" },
+  { value: "cancelado", label: "Cancelado", dot: "bg-red-400" },
+  { value: "falta", label: "Falta", dot: "bg-orange-400" },
+  { value: "saidas", label: "Saídas", dot: "bg-brand" },
+];
 
 const PagamentosTab = ({ agendamentos, getClientName, onUpdate, onEdit, clientes = [] }: Props) => {
   const { confirm } = useConfirm();
@@ -1169,80 +1179,111 @@ Qualquer dúvida, estamos à disposição! 🙏`;
         </div>
       </div>
 
-      {/* Search & Date Filter */}
-      <div className="flex flex-col sm:flex-row items-center gap-3">
-        <div className="relative flex-1 w-full">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary-foreground/95" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por cliente, serviço, ID..."
-            className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] pl-10 pr-4 py-3 text-primary-foreground font-body text-[13px] placeholder:text-primary-foreground/85 focus:outline-none focus:ring-2 focus:ring-brand/20"
-          />
-        </div>
-        <div className="w-full sm:w-auto flex items-center gap-2">
-          <div className="relative flex-1 sm:w-40">
+      {/* Busca, data e link */}
+      <div className="space-y-3">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-primary-foreground/55" />
             <input
-              type="date"
-              value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
-              className="w-full rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] px-4 py-3 text-primary-foreground font-body text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/20 [color-scheme:dark]"
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar por cliente, serviço, ID..."
+              className="h-12 w-full rounded-full border border-transparent bg-primary-foreground/[0.07] pl-11 pr-11 font-body text-[14px] text-primary-foreground placeholder:text-primary-foreground/50 focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="Limpar busca"
+                className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-primary-foreground/60 hover:bg-primary-foreground/10 hover:text-primary-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
-          {dateFilter && (
-            <button onClick={() => setDateFilter("")} className="p-3 rounded-xl bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] hover:bg-primary-foreground/[0.1] transition-colors shrink-0" title="Limpar data">
-              <XCircle className="h-4 w-4 text-primary-foreground/80" />
+          <div className="flex gap-2">
+            <div className={`flex h-12 min-w-0 flex-1 items-center rounded-full pl-4 pr-2 transition-colors sm:flex-none ${dateFilter ? "bg-brand/20" : "bg-primary-foreground/[0.07]"}`}>
+              <input
+                type="date"
+                aria-label="Filtrar por data"
+                value={dateFilter}
+                onChange={(e) => setDateFilter(e.target.value)}
+                className={`min-w-0 flex-1 bg-transparent font-body text-[13px] [color-scheme:dark] focus:outline-none ${dateFilter ? "font-medium text-brand-soft" : "text-primary-foreground/70"}`}
+              />
+              {dateFilter && (
+                <button
+                  type="button"
+                  onClick={() => setDateFilter("")}
+                  title="Limpar data"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-brand-soft hover:bg-brand/25"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setPaymentLinkClient(null);
+                setPaymentLinkOpen(true);
+              }}
+              className="ios-press flex h-12 shrink-0 items-center gap-2 rounded-full bg-brand px-5 font-body text-[13px] font-semibold text-white hover:bg-brand/90"
+              title="Gerar link de pagamento (Mercado Pago)"
+            >
+              <Link2 className="h-4 w-4" />
+              Gerar link
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              setPaymentLinkClient(null);
-              setPaymentLinkOpen(true);
-            }}
-            className="flex items-center gap-1.5 rounded-xl bg-brand/15 border border-brand/30 hover:bg-brand/25 px-3.5 py-3 text-brand-soft font-body text-[12px] font-semibold transition-colors shrink-0"
-            title="Gerar link de pagamento (Mercado Pago)"
-          >
-            <Link2 className="h-4 w-4" />
-            <span>Gerar Link</span>
-          </button>
+          </div>
+        </div>
+
+        {/* Filtro por situação */}
+        <div className="scrollbar-hide -mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5 sm:flex-wrap">
+          {FILTROS_STATUS.map(({ value, label, dot }) => {
+            const ativo = statusFilter === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={ativo}
+                onClick={() => setStatusFilter(value)}
+                className={`ios-press flex shrink-0 items-center gap-1.5 rounded-full py-1.5 pl-3 pr-1.5 font-body text-[13px] font-medium sm:text-[12px] ${
+                  ativo
+                    ? "bg-primary-foreground text-charcoal"
+                    : "bg-primary-foreground/[0.07] text-primary-foreground/75 hover:bg-primary-foreground/[0.12] hover:text-primary-foreground"
+                }`}
+              >
+                {dot && <span className={`h-2 w-2 rounded-full ${dot}`} />}
+                {label}
+                <span className={`min-w-[26px] rounded-full px-2 py-0.5 text-center text-[11px] font-semibold tabular-nums ${ativo ? "bg-charcoal/10 text-charcoal" : "bg-primary-foreground/[0.08] text-primary-foreground/65"}`}>
+                  {counts[value]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Ordenação */}
+        <div className="scrollbar-hide flex items-center gap-1 overflow-x-auto">
+          <span className="mr-1 shrink-0 font-body text-[12px] text-primary-foreground/55">Ordenar por</span>
+          {([{ field: "data" as SortField, label: "Data" }, { field: "valor" as SortField, label: "Valor" }, { field: "cliente" as SortField, label: "Cliente" }, { field: "status" as SortField, label: "Status" }]).map((s) => (
+            <button
+              key={s.field}
+              type="button"
+              aria-pressed={sortField === s.field}
+              onClick={() => toggleSort(s.field)}
+              className={`flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 font-body text-[12px] transition-colors ${
+                sortField === s.field
+                  ? "bg-brand/20 font-medium text-brand-soft"
+                  : "text-primary-foreground/65 hover:bg-primary-foreground/[0.07] hover:text-primary-foreground"
+              }`}
+            >
+              {s.label}
+              {sortField === s.field && <SortIcon field={s.field} />}
+            </button>
+          ))}
         </div>
       </div>
-
-      {/* Status filters */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
-        <Filter className="h-3.5 w-3.5 shrink-0 text-primary-foreground/95" />
-        {(["todos", "pendente", "confirmado", "concluido", "cancelado", "falta", "saidas"] as StatusFilter[]).map((s) => {
-          const colors: Record<StatusFilter, { active: string; inactive: string }> = {
-            todos: { active: "bg-brand/15 text-brand-soft border-brand/40", inactive: "bg-brand/[0.04] text-brand-soft/60 border-brand/20 hover:bg-brand/10 hover:text-brand-soft/80" },
-            pendente: { active: "bg-amber-500/15 text-amber-400 border-amber-500/40", inactive: "bg-amber-500/[0.05] text-amber-400/70 border-amber-500/20 hover:bg-amber-500/10 hover:text-amber-400" },
-            confirmado: { active: "bg-blue-500/15 text-blue-400 border-blue-500/40", inactive: "bg-blue-500/[0.05] text-blue-400/70 border-blue-500/20 hover:bg-blue-500/10 hover:text-blue-400" },
-            concluido: { active: "bg-green-500/15 text-green-400 border-green-500/40", inactive: "bg-green-500/[0.05] text-green-400/70 border-green-500/20 hover:bg-green-500/10 hover:text-green-400" },
-            cancelado: { active: "bg-red-500/15 text-red-400 border-red-500/40", inactive: "bg-red-500/[0.05] text-red-400/70 border-red-500/20 hover:bg-red-500/10 hover:text-red-400" },
-            falta: { active: "bg-orange-500/15 text-orange-400 border-orange-500/40", inactive: "bg-orange-500/[0.05] text-orange-400/70 border-orange-500/20 hover:bg-orange-500/10 hover:text-orange-400" },
-            saidas: { active: "bg-rose/15 text-brand-soft border-rose/40", inactive: "bg-rose/[0.05] text-brand-soft/70 border-rose/20 hover:bg-rose/10 hover:text-brand-soft" },
-          };
-          const c = colors[s];
-          return (
-            <button key={s} onClick={() => setStatusFilter(s)} className={`shrink-0 rounded-lg px-3 py-1.5 font-body text-[11px] font-medium border transition-all ${statusFilter === s ? c.active : c.inactive}`}>
-              {s === "todos" ? "Todos" : s.charAt(0).toUpperCase() + s.slice(1)} ({counts[s]})
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Sort bar */}
-      <div className="flex items-center gap-2 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
-        <span className="font-body text-[11px] text-primary-foreground/95 shrink-0">Ordenar:</span>
-        {([{ field: "data" as SortField, label: "Data" }, { field: "valor" as SortField, label: "Valor" }, { field: "cliente" as SortField, label: "Cliente" }, { field: "status" as SortField, label: "Status" }]).map((s) => (
-          <button key={s.field} onClick={() => toggleSort(s.field)} className={`flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 font-body text-[11px] transition-all ${sortField === s.field ? "text-gold" : "text-primary-foreground/95"}`}>
-            {s.label} <SortIcon field={s.field} />
-          </button>
-        ))}
-      </div>
-
-
 
       {/* ── PAYMENT LIST ──────────────────────────────────────────────────── */}
       <div className="space-y-2">
